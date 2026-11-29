@@ -142,11 +142,7 @@
                  («Dell Inc.»); solo la AUSENCIA («None», «No Enclosure N/A») va
                  en Archivo. -->
             <q-item-section
-              :class="{
-                'obs-ui-text': ['None', 'No Enclosure N/A'].includes(
-                  summary.make_model,
-                ),
-              }"
+              :class="{ 'obs-ui-text': esAusente(summary.make_model) }"
               >{{ summary.make_model }}</q-item-section
             >
           </q-item>
@@ -186,6 +182,7 @@
               <q-icon name="fas fa-tv" />
             </q-item-section>
             <q-item-section
+              :class="{ 'obs-ui-text': esAusente(summary.graphics) }"
               >{{ summary.graphics }}</q-item-section
             >
           </q-item>
@@ -197,8 +194,10 @@
             <!-- V2-G08 (2026-11-20): el serial de FAZOCAR mide 202 px en una caja
                  de 182 y se cortaba sin ningún canal. Mismo trato que el disco y
                  la IP LAN: entero, alcanzable por scroll, y con el valor en title. -->
+            <!-- V2-G01 (enmienda 2026-11-29 C): «None» es marcador de ausencia ⇒ Archivo. -->
             <q-item-section
-              class="mono obs-token-entero"
+              class="obs-token-entero"
+              :class="esAusente(serial_number) ? 'obs-ui-text' : 'mono'"
               :title="serial_number"
               >{{ serial_number }}</q-item-section
             >
@@ -435,6 +434,11 @@ export default {
     const loading = ref(false);
     const showLocation = ref(false); // feature 023: diálogo de ubicación
 
+    // V2-G01 (enmienda 2026-11-29 C): marcador de ausencia del agente en una
+    // fila de especificaciones ⇒ Archivo; cualquier otro valor ⇒ Mono (clase 7).
+    const AUSENCIA = ["None", "No Enclosure N/A", "N/A"];
+    const esAusente = (v) => AUSENCIA.includes(String(v ?? "").trim());
+
     const serial_number = computed(() => {
       if (summary.value.plat === "windows") {
         return summary.value.wmi_detail.bios?.[0]?.[0]?.SerialNumber;
@@ -542,6 +546,7 @@ export default {
     });
 
     return {
+      esAusente,
       // reactive data
       summary,
       customFields,
