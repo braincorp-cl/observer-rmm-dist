@@ -167,8 +167,9 @@ export default {
     // Archivo. Va antes de CLAVES_DATO porque DeviceID trae las dos formas: el
     // PNPDeviceID, la ruta \\.\PHYSICALDRIVE0 y el índice suelto «0» no
     // calzan con el patrón y siguen en mono.
+    // Enmienda 2026-11-29 B: DeviceID va en mono por su ranura (clase 10),
+    // también cuando vale «CPU0» o «VideoController1».
     const CLAVES_ROTULO_ZOCALO = new Set([
-      "DeviceID",
       "Tag",
       "DeviceLocator",
       "BankLabel",

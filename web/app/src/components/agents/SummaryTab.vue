@@ -153,7 +153,10 @@
             <q-item-section avatar>
               <q-icon name="fas fa-microchip" />
             </q-item-section>
-            <q-item-section>{{
+            <!-- V2-G01 (tanda 95fe3fa): el nombre de la CPU («Intel(R) Xeon(R)
+                 CPU E5-2690 v4 @ 2.60GHz») es un nombre con versión embebida y va
+                 en Archivo, igual que su Name/Caption en Activos (enmienda C). -->
+            <q-item-section class="obs-ui-text">{{
               cpu
             }}</q-item-section>
           </q-item>
