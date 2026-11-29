@@ -137,9 +137,10 @@
             <q-item-section avatar>
               <q-icon name="fas fa-desktop" />
             </q-item-section>
-            <!-- V2-G01 (2026-11-21): modelo = especificación (clase 7) ⇒ mono,
-                 aunque sea solo palabras; solo la AUSENCIA («None», «No
-                 Enclosure N/A») va en Archivo. -->
+            <!-- V2-G01 (2026-11-21; enmienda 2026-11-29 C): la fila entera es
+                 especificación (clase 7) ⇒ mono, aunque traiga solo el fabricante
+                 («Dell Inc.»); solo la AUSENCIA («None», «No Enclosure N/A») va
+                 en Archivo. -->
             <q-item-section
               :class="{
                 'obs-ui-text': ['None', 'No Enclosure N/A'].includes(
@@ -153,12 +154,11 @@
             <q-item-section avatar>
               <q-icon name="fas fa-microchip" />
             </q-item-section>
-            <!-- V2-G01 (tanda 95fe3fa): el nombre de la CPU («Intel(R) Xeon(R)
-                 CPU E5-2690 v4 @ 2.60GHz») es un nombre con versión embebida y va
-                 en Archivo, igual que su Name/Caption en Activos (enmienda C). -->
-            <q-item-section class="obs-ui-text">{{
-              cpu
-            }}</q-item-section>
+            <!-- V2-G01 (enmienda 2026-11-29 C): en esta lista de especificaciones
+                 el CPU es modelo de hardware (clase 7) ⇒ hereda mono, como GPU,
+                 disco y RAM. El Name/Caption del detalle WMI de Activos es otra
+                 ranura (descripción del dispositivo) y sigue en Archivo. -->
+            <q-item-section>{{ cpu }}</q-item-section>
           </q-item>
           <q-item>
             <q-item-section avatar>
