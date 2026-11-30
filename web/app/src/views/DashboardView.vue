@@ -71,10 +71,13 @@
           @update:selected="$store.dispatch('refreshDashboard')"
         >
           <template v-slot:default-header="props">
-            <div class="row items-center no-wrap full-width obs-fleet__node">
+            <div class="row items-center full-width obs-fleet__node">
               <!-- V2-G06 (2026-11-20): a 1024 el nombre del sitio se cortaba y
                    solo lo devolvían el title o un tooltip de ratón (con foco de
-                   teclado, 0 tooltips). Ahora salta de línea y se lee entero. -->
+                   teclado, 0 tooltips). Ahora salta de línea y se lee entero.
+                   V2-G06 (sondas f5df9ee, c244): la fila puede plegar; si una
+                   palabra del nombre no cabe junto a íconos y conteo, estos
+                   bajan a la línea siguiente y la palabra no se parte. -->
               <span
                 class="col obs-fleet__label"
                 :class="props.node.children ? 'obs-fleet__client' : 'obs-fleet__site'"
@@ -1281,8 +1284,13 @@ export default {
   background: var(--obs-selected)
   color: var(--q-accent)
 .obs-fleet__node
-  gap: 8px
+  gap: 0 8px
   min-width: 0
+// V2-G06 (sondas f5df9ee, c244): lo que viene tras el rótulo se alinea a la
+// derecha cuando la fila pliega; en una sola línea el rótulo crece y el margen
+// automático no mueve nada.
+.obs-fleet__label + *
+  margin-left: auto
 .obs-fleet__client
   font-weight: 600
   color: var(--obs-text)

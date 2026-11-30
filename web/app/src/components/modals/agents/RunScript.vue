@@ -44,6 +44,7 @@
             outlined
             mapOptions
             filterable
+            class="obs-select-envuelve"
           >
             <template v-slot:after>
               <q-btn size="sm" round dense flat icon="info">

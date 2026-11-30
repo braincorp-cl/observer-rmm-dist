@@ -78,8 +78,10 @@
             </q-list>
           </q-menu>
           <!-- name -->
-          <!-- 050 (V2-G06, 2026-11-26): nombre entero, pliega en la celda. -->
-          <q-td class="obs-mgr__desc">
+          <!-- 050 (V2-G06, 2026-11-26): nombre entero, pliega en la celda.
+               V2-G06 (sondas f5df9ee, c228): un token que no cabe queda entero
+               con scroll propio en vez de partirse. -->
+          <q-td class="obs-mgr__desc"><div class="obs-prosa-tokens">
             <span
               class="obs-rej__host"
               :data-fila="props.rowIndex"
@@ -88,10 +90,12 @@
               @keyup.enter="editURLAction(props.row)"
               >{{ props.row.name }}</span
             >
-          </q-td>
+          </div></q-td>
           <!-- desc -->
           <!-- 050 (V2-G06): sin corte a 20; la descripción pliega en espacios. -->
-          <q-td class="obs-mgr__desc">{{ props.row.desc }}</q-td>
+          <q-td class="obs-mgr__desc"
+            ><div class="obs-prosa-tokens">{{ props.row.desc }}</div></q-td
+          >
           <!-- pattern -->
           <!-- 050 (V2-G06): patrón entero, lo que sobra con su propio scroll. -->
           <q-td class="mono"

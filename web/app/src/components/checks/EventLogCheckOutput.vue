@@ -1,8 +1,10 @@
 <template>
   <q-dialog ref="dialogRef" @hide="onDialogHide">
     <q-card class="q-dialog-plugin" style="min-width: 80vw">
-      <q-bar>
-        {{ evtLogData.readable_desc }}
+      <!-- V2-G06 (sondas f5df9ee, c178): el nombre del chequeo es dato libre
+           (hasta 255 caracteres): el título pliega y la barra crece. -->
+      <q-bar class="obs-bar-pliega">
+        <div class="obs-bar-pliega__titulo">{{ evtLogData.readable_desc }}</div>
         <q-space />
         <q-btn dense flat icon="close" v-close-popup>
           <q-tooltip>{{ $t("eventLogCheckOutput.close") }}</q-tooltip>

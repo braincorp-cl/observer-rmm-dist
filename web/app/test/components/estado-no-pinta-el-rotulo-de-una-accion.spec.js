@@ -210,7 +210,7 @@ const DECLARADOS = {
     "y SIN rotulo, asi que el icono es la superficie del control.",
   "src/components/scripts/ScriptManager.vue:416":
     "la misma estrella de la excepcion (b), en el arbol del gestor.",
-  "src/views/DashboardView.vue:83":
+  "src/views/DashboardView.vue:86":
     "MARCADOR: reporta un dato (failing_checks.error / failing_checks.warning / " +
     "maintenance_mode del nodo), nombra el estado en su propio aria-label y " +
     "tooltip (fleet.stateError / stateWarning / stateMaintenance) y viene " +
@@ -233,9 +233,9 @@ const DECLARADOS = {
   // conviene saberlo antes de culpar al producto.
   "src/components/agents/ConfirmWipeOrderDialog.vue:46":
     "q-badge: trae fondo propio y reporta order.dry_run.",
-  "src/components/agents/LostCaseTimelineDialog.vue:222":
+  "src/components/agents/LostCaseTimelineDialog.vue:224":
     "q-chip: fondo propio, reporta screen.note del caso.",
-  "src/components/agents/LostCaseTimelineDialog.vue:239":
+  "src/components/agents/LostCaseTimelineDialog.vue:242":
     "q-chip: fondo propio, reporta webcam.note del caso.",
   "src/components/automation/AutomationManager.vue:53":
     "q-badge Activa/Inactiva: fondo propio y liga declarada al campo `active` " +

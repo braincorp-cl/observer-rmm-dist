@@ -425,9 +425,13 @@
             <q-td v-else>{{ $t("agentTabs.tasks.hasNotRun") }}</q-td>
             <!-- 050 (V2-G06, 2026-11-26): programación y chequeo enteros; pliegan
                  en la celda en vez de cortarse en JS con el resto solo en tooltip. -->
-            <q-td class="obs-mgr__desc">{{ props.row.schedule }}</q-td>
+            <!-- V2-G06 (sondas f5df9ee, c208): pliegan entre palabras; un token
+                 que no cabe queda entero con scroll propio en la celda. -->
+            <q-td class="obs-mgr__desc"
+              ><div class="obs-prosa-tokens">{{ props.row.schedule }}</div></q-td
+            >
             <q-td class="obs-mgr__desc">
-              <span v-if="props.row.check_name">{{ props.row.check_name }}</span>
+              <div v-if="props.row.check_name" class="obs-prosa-tokens">{{ props.row.check_name }}</div>
             </q-td>
           </q-tr>
         </template>

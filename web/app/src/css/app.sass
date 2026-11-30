@@ -668,10 +668,13 @@ body .q-field.q-field--error .q-field__label
 // V2-G06 (2026-11-20): el valor elegido de un select largo («Ordenar
 // alfabéticamente, moviendo los clientes con fallos al inicio») se cortaba 43 px
 // a 1024 y solo quedaba el title. Con esta clase salta de línea y el campo crece.
+// V2-G06 (sondas f5df9ee, c244): una palabra no se parte. Con `min-content`
+// el rótulo no baja de su palabra más larga y la fila del nodo pliega (íconos,
+// conteo y menú pasan abajo) en vez de partir «Otorrinolaringológico».
 .obs-fleet__label
   white-space: normal
-  overflow-wrap: break-word
-  min-width: 0
+  overflow-wrap: normal
+  min-width: min-content
 .obs-select-envuelve
   .q-field__control, .q-field__native
     height: auto
@@ -692,6 +695,35 @@ body .q-field.q-field--error .q-field__label
   .q-chip__content > span.ellipsis
     text-overflow: clip
     overflow-x: auto
+// V2-G06 (sondas f5df9ee, c107): un chip con una frase (el motivo de un ciclo
+// sin captura) tenía 1,5em de alto fijo y nowrap de Quasar: a 1024 el texto
+// salía 2,4 px del fondo del chip. Con esta clase la frase pliega entre
+// palabras y el chip crece en alto.
+.q-chip.obs-chip-pliega
+  height: auto
+  max-width: 100%
+  padding-top: 2px
+  padding-bottom: 2px
+  .q-chip__content
+    min-width: 0
+    white-space: normal
+    overflow-wrap: break-word
+// V2-G06 (sondas f5df9ee, c199): sección de q-item que no crece con su
+// contenido; lo que no cabe se resuelve dentro (scroll propio o pliegue).
+.obs-min-w-0
+  min-width: 0
+// V2-G06 (sondas f5df9ee, c233): rótulo de un campo personalizado como texto
+// encima del control (el nombre lo escribe el administrador, hasta 100
+// caracteres). Pliega entre palabras; una palabra que no cabe va entera con
+// scroll propio.
+.obs-cf__rotulo
+  font-size: 13px
+  line-height: 1.35
+  color: var(--obs-text-2)
+  margin-bottom: 6px
+  white-space: normal
+  overflow-wrap: normal
+  overflow-x: auto
 body .leaflet-container
   background: var(--obs-raised)
   color: var(--obs-text)
@@ -887,6 +919,16 @@ body.body--dark
 // ganaba a la clase sola y la descripción de Acciones de URL se cortaba.
 .q-table td.obs-mgr__desc
   white-space: normal
+// V2-G06 (sondas f5df9ee, c208/c228): en una celda de prosa el texto pliega
+// entre palabras, pero un token sin espacios que no cabe («IntegracionService
+// DeskProduccion…») ya no se parte por dentro: queda entero y el bloque tiene
+// scroll propio, igual que .obs-token-entero. El max-width acota el aporte del
+// token al ancho de la columna, así que la celda no crece con él.
+.obs-prosa-tokens
+  max-width: 260px
+  white-space: normal
+  overflow-wrap: normal
+  overflow-x: auto
 // V2-G02 (tanda sobre 3e2c666): el <svg> de q-spinner no declara `fill` y
 // computa el negro inicial (rgb(0,0,0)), fuera del set de tokens, aunque sus
 // trazos usen currentColor. Con `fill: currentColor` el computado es el token

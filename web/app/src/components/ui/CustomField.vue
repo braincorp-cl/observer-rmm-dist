@@ -1,61 +1,79 @@
 <template>
-  <q-input
-    :class="longTextClass(field)"
-    :input-class="field.type === 'number' ? 'mono' : ''"
-    v-if="field.type === 'text' || field.type === 'number'"
-    ref="input"
-    outlined
-    dense
-    :label="field.name"
-    :type="field.type === 'text' ? 'text' : 'number'"
-    :hint="hintText(field)"
-    :model-value="modelValue"
-    @update:model-value="(value) => $emit('update:modelValue', value)"
-    :rules="[...validationRules]"
-    reactive-rules
-    autogrow
-  />
-
+  <!-- V2-G06 (sondas f5df9ee, c233): el nombre del campo lo escribe el
+       administrador (hasta 100 caracteres) y como rótulo interno del q-field se
+       cortaba con elipsis a 1024. Va como texto encima del control, que pliega;
+       el control lo recibe como aria-label. El toggle conserva su rótulo al
+       lado: ese ya pliega. -->
   <q-toggle
-    v-else-if="field.type === 'checkbox'"
+    v-if="field.type === 'checkbox'"
     ref="input"
     :label="field.name"
-    :hint="hintText(field)"
     :model-value="modelValue"
     @update:model-value="(value) => $emit('update:modelValue', value)"
   />
+  <div v-else class="obs-cf">
+    <div :id="rotuloId" class="obs-cf__rotulo">{{ field.name }}</div>
+    <q-input
+      :class="longTextClass(field)"
+      :input-class="field.type === 'number' ? 'mono' : ''"
+      v-if="field.type === 'text' || field.type === 'number'"
+      ref="input"
+      outlined
+      dense
+      :aria-labelledby="rotuloId"
+      :type="field.type === 'text' ? 'text' : 'number'"
+      :bottom-slots="!!valorDefecto(field)"
+      :model-value="modelValue"
+      @update:model-value="(value) => $emit('update:modelValue', value)"
+      :rules="[...validationRules]"
+      reactive-rules
+      autogrow
+    >
+      <template v-if="valorDefecto(field)" #hint>
+        <div>
+          <i18n-t keypath="customField.defaultValue" tag="span"
+            ><template #value
+              ><template v-for="(t, i) in trozos(valorDefecto(field))" :key="i"
+                ><span v-if="t.tok" class="obs-token-entero">{{ t.s }}</span
+                ><template v-else>{{ t.s }}</template></template
+              ></template
+            ></i18n-t
+          >
+        </div>
+      </template>
+    </q-input>
 
-  <q-input
-    v-else-if="field.type === 'datetime'"
-    :label="field.name"
-    :hint="hintText(field)"
-    ref="input"
-    type="datetime-local"
-    dense
-    stack-label
-    outlined
-    :model-value="modelValue"
-    @update:model-value="(value) => $emit('update:modelValue', value)"
-    :rules="[...validationRules]"
-    reactive-rules
-  />
+    <q-input
+      v-else-if="field.type === 'datetime'"
+      :aria-labelledby="rotuloId"
+      :hint="hintText(field) || undefined"
+      ref="input"
+      type="datetime-local"
+      dense
+      outlined
+      :model-value="modelValue"
+      @update:model-value="(value) => $emit('update:modelValue', value)"
+      :rules="[...validationRules]"
+      reactive-rules
+    />
 
-  <q-select
-    v-else-if="field.type === 'single' || field.type === 'multiple'"
-    ref="input"
-    :model-value="modelValue"
-    @update:model-value="(value) => $emit('update:modelValue', value)"
-    outlined
-    dense
-    :hint="hintText(field)"
-    :label="field.name"
-    :options="field.options"
-    class="obs-select-envuelve"
-    :multiple="field.type === 'multiple'"
-    :rules="[...validationRules]"
-    reactive-rules
-    clearable
-  />
+    <q-select
+      v-else-if="field.type === 'single' || field.type === 'multiple'"
+      ref="input"
+      :model-value="modelValue"
+      @update:model-value="(value) => $emit('update:modelValue', value)"
+      outlined
+      dense
+      :aria-labelledby="rotuloId"
+      :hint="hintText(field) || undefined"
+      :options="field.options"
+      class="obs-select-envuelve"
+      :multiple="field.type === 'multiple'"
+      :rules="[...validationRules]"
+      reactive-rules
+      clearable
+    />
+  </div>
 </template>
 
 <script>
@@ -63,6 +81,19 @@ export default {
   name: "CustomField",
   props: ["field", "modelValue"],
   methods: {
+    // Valor por defecto de un campo de texto o número, como texto; "" si no hay.
+    valorDefecto(field) {
+      return field.default_value_string ? String(field.default_value_string) : "";
+    },
+    // V2-G06 (sondas f5df9ee, c235): el aviso pliega entre palabras, pero un
+    // token sin espacios (una ruta) va entero en .obs-token-entero, con scroll
+    // propio si no cabe, en vez de partirse por dentro.
+    trozos(txt) {
+      return String(txt)
+        .split(/(\s+)/)
+        .filter((x) => x !== "")
+        .map((x) => ({ s: x, tok: !/\s/.test(x) }));
+    },
     validate(...args) {
       return this.$refs.input.validate(...args);
     },
@@ -100,6 +131,9 @@ export default {
     },
   },
   computed: {
+    rotuloId() {
+      return `obs-cf-${this.field.id ?? this.field.name}`;
+    },
     validationRules() {
       const rules = [];
 

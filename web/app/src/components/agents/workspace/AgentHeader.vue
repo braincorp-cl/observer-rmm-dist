@@ -68,7 +68,7 @@
         </div>
         <!-- 046 (UI-D01): solo el valor de especificación (RAM) va en mono; nombres
              con versión y frases quedan en Archivo. El separador lo pone el CSS. -->
-        <div class="obs-agenthdr__sys" :title="sysLine">
+        <div class="obs-agenthdr__sys">
           <span
             v-for="(part, i) in sysParts"
             :key="i"
@@ -326,22 +326,6 @@ const sysParts = computed(() => {
     });
   return parts;
 });
-
-const sysLine = computed(() => {
-  const a = props.agent;
-  const parts = [a.operating_system, a.make_model];
-  if (a.total_ram)
-    parts.push(t("agentWorkspace.header.ram", { gb: a.total_ram }));
-  if (a.version)
-    parts.push(`${t("agentWorkspace.header.agentLabel")} v${a.version}`);
-  if (a.boot_time)
-    parts.push(
-      t("agentWorkspace.header.bootedAgo", {
-        ago: ago(now.value / 1000 - a.boot_time),
-      }),
-    );
-  return parts.filter(Boolean).join(" · ");
-});
 </script>
 
 <style lang="sass" scoped>
@@ -386,15 +370,12 @@ const sysLine = computed(() => {
   color: var(--obs-text-2)
 .obs-sys-part + .obs-sys-part::before
   content: " · "
-// Hasta 2 líneas: con la versión del agente la línea no cabía a 1440 px y el
-// tiempo encendido quedaba oculto tras la elipsis (UI-E06).
+// V2-G06 (sondas f5df9ee, c176): sin tope de líneas. El clamp de 2 líneas
+// (UI-E06) cortaba un SO y un modelo largos a 1024 y el resto solo salía por
+// el title, que no es un control. La línea pliega entera.
 .obs-agenthdr__sys
   font-size: 13px
   color: var(--obs-text-2)
-  display: -webkit-box
-  -webkit-line-clamp: 2
-  -webkit-box-orient: vertical
-  overflow: hidden
 .obs-agenthdr__btns
   flex: none
   color: var(--obs-text-2)
@@ -409,9 +390,6 @@ const sysLine = computed(() => {
     flex-wrap: wrap
   .obs-agenthdr .row.no-wrap
     flex-wrap: wrap
-  .obs-agenthdr__sys
-    -webkit-line-clamp: unset
-    display: block
 .obs-badge
   display: inline-flex
   align-items: center

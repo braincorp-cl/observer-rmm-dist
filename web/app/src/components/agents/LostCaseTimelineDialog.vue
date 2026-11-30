@@ -219,12 +219,15 @@
                        "este equipo nunca va a dar capturas" es la razón de que la
                        fila se guarde aunque no haya archivo. -->
                   <q-item-label caption v-if="c.screen && c.screen.note">
+                    <!-- V2-G06 (sondas f5df9ee, c107): el motivo pliega dentro
+                         del chip en vez de salirse de su fondo. -->
                     <q-chip
                       dense
                       square
                       size="sm"
                       color="warning"
                       text-color="black"
+                      class="obs-chip-pliega"
                     >
                       {{ $t(reasonKey(c.screen.note)) }}
                     </q-chip>

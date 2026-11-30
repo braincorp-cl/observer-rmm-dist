@@ -595,8 +595,16 @@ export default {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 4px 16px;
 }
+/* V2-G06 (sondas f5df9ee, c247): la lista pliega entre palabras, pero un nombre
+   de proceso que no cabe («WindowsPackageManagerServer.exe») ya no se parte:
+   queda entero y la lista tiene scroll propio. min-width 0 deja la columna en
+   su pista de la grilla. */
+.act-lista {
+  min-width: 0;
+}
 .act-lista__txt {
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
+  overflow-x: auto;
 }
 .act-lista__url {
   overflow-wrap: anywhere;
