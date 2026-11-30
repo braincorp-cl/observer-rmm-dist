@@ -385,7 +385,7 @@
                 :tabindex="props.rowIndex === filaFoco ? 0 : -1"
                 @focus="filaFoco = props.rowIndex"
                 >{{ props.row.name
-                }}<q-tooltip v-if="props.row?.win_task_name" :delay="700">{{
+                }}<q-tooltip v-if="props.row?.win_task_name" class="mono" :delay="700">{{
                   props.row.win_task_name
                 }}</q-tooltip></span
               >

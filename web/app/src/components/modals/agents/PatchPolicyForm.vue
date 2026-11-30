@@ -174,7 +174,7 @@
       <div class="col-4"></div>
       <q-select
         dense
-        class="col-5"
+        class="col-5 obs-select-envuelve"
         outlined
         v-model="winupdatepolicy.reboot_after_install"
         :options="rebootOptions"

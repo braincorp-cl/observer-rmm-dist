@@ -94,7 +94,14 @@
                     dense
                   >
                     <q-item-section>
-                      <q-item-label>{{ email }}</q-item-label>
+                      <!-- V2-G06 (wf-grupos 609e44b, c113): un correo largo
+                           desbordaba bajo el botón de borrar; entero y con
+                           scroll propio. -->
+                      <q-item-label
+                        ><span class="obs-token-entero">{{
+                          email
+                        }}</span></q-item-label
+                      >
                     </q-item-section>
                     <q-item-section side>
                       <q-btn

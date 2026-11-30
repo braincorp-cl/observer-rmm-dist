@@ -1,7 +1,7 @@
 <template>
   <q-dialog ref="dialog" @hide="onHide">
     <q-card class="q-dialog-plugin" style="min-width: 70vw">
-      <q-bar>
+      <q-bar class="obs-bar-pliega">
         <q-btn
           ref="refresh"
           @click="refresh"
@@ -11,8 +11,9 @@
           push
           icon="refresh"
         />
-        <!-- 050 (V2-G08): el título se corta con elipsis; el title lo da entero. -->
-        <span class="ellipsis" style="min-width: 0" :title="title">{{
+        <!-- V2-G06 (wf-grupos 609e44b, c231): el título pliega en vez de
+             cortarse con elipsis; el title queda solo como atajo. -->
+        <span class="obs-bar-pliega__titulo" :title="title">{{
           title
         }}</span>
         <q-space />
@@ -166,6 +167,7 @@
                   props.row.check_type === 'cpuload' ||
                   props.row.check_type === 'memory'
                 "
+                class="mono"
                 >{{ props.row.history_info }}</q-td
               >
               <q-td v-else-if="props.row.more_info">{{

@@ -235,7 +235,7 @@
                 <span
                   class="obs-mgr__args"
                   :title="props.row.args.join(' ')"
-                  >{{ props.row.args.length ? props.row.args.join(" ") : dash }}</span
+                  ><template v-if="props.row.args.length"><template v-for="(a, i) in props.row.args" :key="i"><span class="obs-token-entero">{{ a }}</span>{{ i < props.row.args.length - 1 ? " " : "" }}</template></template><template v-else>{{ dash }}</template></span
                 >
               </q-td>
               <q-td key="default_timeout" :props="props" class="mono">{{

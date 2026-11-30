@@ -255,7 +255,10 @@
             <span v-if="props.row.last_event">
               {{ labelCustodyKind(props.row.last_event.kind) }}
               <span class="text-grey-7">
-                {{ sep }} {{ formatDate(props.row.last_event.at) }}
+                {{ sep }}
+                <span class="mono">{{
+                  formatDate(props.row.last_event.at)
+                }}</span>
               </span>
             </span>
             <span v-else class="text-grey-7">

@@ -123,12 +123,15 @@
                 class="mono"
                 >{{ getNextAgentUpdateTime() }}</span
               >
-              <!-- V2-G01: mono SIEMPRE. Mi primera versión lo condicionó a
-                   schedreboot asumiendo que la otra rama no era una fecha; NO lo
-                   comprobé y lo es: `props.row.due` es una marca de tiempo sin
-                   formatear. Medidos 36 nodos «Nov 12, 2026 at 12:35 AM» en
-                   Archivo justamente por esa rama. -->
-              <span v-else class="mono">{{
+              <!-- V2-G01 (wf-grupos 609e44b, c015): mono SOLO en schedreboot,
+                   la única rama con marca de tiempo (clase 8). En el resto
+                   `due` es una frase enumerada del servidor («ASAP», «On next
+                   checkin») y va en Archivo. Los nodos «Nov 12, 2026 at 12:35
+                   AM» son de la rama agentupdate de arriba, no de esta. -->
+              <span
+                v-else
+                :class="{ mono: props.row.action_type === 'schedreboot' }"
+                >{{
                 props.row.action_type === "schedreboot"
                   ? formatDate(props.row.due)
                   : props.row.due

@@ -116,8 +116,17 @@
                unificar en el util el umbral tiene que ir escrito: sin el, el
                util no recorta y el «...» que el tooltip espera no aparece. -->
           {{ truncateText(props.row.default_value_string, 60) }}
+          <!-- V2-G01 (wf-grupos 609e44b, c031): el tooltip se teletransporta
+               fuera del td; repite la misma condición mono que la celda. -->
           <q-tooltip
             v-if="(props.row.default_value_string || '').length > 60"
+            :class="{
+              mono:
+                props.row.type !== 'single' &&
+                !/^\d{4}-\d{2}-\d{2}$/.test(
+                  String(props.row.default_value_string || '').trim(),
+                ),
+            }"
             style="font-size: 12px"
             >{{ props.row.default_value_string }}</q-tooltip
           >

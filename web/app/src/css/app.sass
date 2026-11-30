@@ -43,6 +43,15 @@ code, kbd, samp, pre
   font-family: $obs-font-mono !important
 .obs-check-graph--pct .apexcharts-tooltip-text-y-value
   font-family: $obs-font-mono
+// V2-G06 (wf-grupos 609e44b, c212): el tooltip trae nowrap + overflow hidden y
+// la card recorta en x; una línea larga de stdout quedaba cortada sin salida.
+// Con ancho tope, el <pre> pliega sus líneas largas.
+.obs-check-graph .apexcharts-tooltip
+  white-space: normal
+  max-width: min(640px, 70vw)
+.obs-check-graph .apexcharts-tooltip pre
+  white-space: pre-wrap
+  overflow-wrap: break-word
 
 // Tokens 1c por tema. Los componentes nuevos usan var(--obs-*); nunca hex sueltos
 // (UI-D02). Las marcas de Quasar (--q-*) se ajustan por tema para que el texto y
@@ -671,6 +680,18 @@ body .q-field.q-field--error .q-field__label
     white-space: normal
     overflow: visible
     text-overflow: clip
+// V2-G06 (wf-grupos 609e44b, c264): chips de valores tecleados (argumentos,
+// KEY=valor) sin menú: un valor largo se cortaba con elipsis y solo quedaba el
+// title. Mismo patrón que .obs-token-entero: entero, sin partir, con scroll.
+.obs-chips-enteros
+  .q-chip
+    height: auto
+    max-width: 100%
+  .q-chip__content
+    min-width: 0
+  .q-chip__content > span.ellipsis
+    text-overflow: clip
+    overflow-x: auto
 body .leaflet-container
   background: var(--obs-raised)
   color: var(--obs-text)
@@ -878,7 +899,10 @@ svg.q-spinner
   white-space: normal
   overflow-wrap: break-word
 // V2-G06 (tanda bd548e1): a 1024 la elipsis dejaba «-Modo verificar» solo en el
-// title. Los argumentos parten entre sí (y, si uno solo no cabe, dentro).
+// title. Los argumentos parten entre sí.
+// V2-G07 (wf-grupos 609e44b, c152): cada argumento va en su propio
+// .obs-token-entero, así que uno que no quepa («-Caracteristica») ya no se
+// parte por dentro: queda entero con scroll propio.
 .obs-mgr__args
   display: inline-block
   max-width: 110px
@@ -1095,6 +1119,19 @@ svg.q-spinner
   font-size: 17px
   font-weight: 600
   color: var(--obs-text)
+// V2-G06 (wf-grupos 609e44b, c231/c210): un título con dato libre (nombre de
+// política, nombre de script) no cabe en 56 px fijos a 1024. En estas barras el
+// título pliega y la barra crece; un title no cuenta como control.
+.q-dialog .q-card > .q-bar.obs-bar-pliega
+  height: auto
+  min-height: 56px
+  padding-top: 8px
+  padding-bottom: 8px
+.obs-bar-pliega__titulo
+  flex: 1 1 auto
+  min-width: 0
+  white-space: normal
+  overflow-wrap: break-word
 .q-dialog .q-card .text-h6
   font-size: 17px
   font-weight: 600

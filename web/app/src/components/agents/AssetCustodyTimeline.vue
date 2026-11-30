@@ -93,7 +93,7 @@
       <q-card-section>
         <div class="row q-col-gutter-sm">
           <q-select
-            class="col-12 col-sm-4"
+            class="col-12 col-sm-4 obs-select-envuelve"
             dense
             filled
             emit-value

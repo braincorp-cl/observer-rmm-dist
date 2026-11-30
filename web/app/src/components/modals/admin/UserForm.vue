@@ -96,7 +96,7 @@
               options-dense
               v-model="localUser.role"
               :options="roles"
-              class="col-10"
+              class="col-10 obs-select-envuelve"
           /></template>
         </q-card-section>
         <q-card-section>

@@ -37,9 +37,11 @@
           >
             <span class="obs-agenthdr__dot" />
             {{ statusText }}
-            <q-tooltip>{{
-              store.getters.formatDate(agent.last_seen)
-            }}</q-tooltip>
+            <q-tooltip
+              ><span class="mono">{{
+                store.getters.formatDate(agent.last_seen)
+              }}</span></q-tooltip
+            >
           </span>
           <q-badge
             v-if="agent.maintenance_mode"

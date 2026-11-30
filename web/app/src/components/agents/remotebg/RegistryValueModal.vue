@@ -29,13 +29,15 @@
         <div class="text-body2 q-mb-xs">
           {{ $t("registryValueModal.valueName") }}
         </div>
+        <!-- V2-G08 (wf-grupos 609e44b, c064): solo readonly, sin disable, para
+             que un nombre largo se pueda enfocar y recorrer con el cursor. -->
         <q-input
           v-model="localRow.name"
           ref="nameInputRef"
           dense
           outlined
           :readonly="!!row.name"
-          :disable="!!row.name"
+          :title="localRow.name"
           :autofocus="!row.name"
           :rules="[(val) => !!val || $t('registryValueModal.nameRequired')]"
           lazy-rules

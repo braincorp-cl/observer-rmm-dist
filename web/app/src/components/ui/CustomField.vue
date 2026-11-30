@@ -50,6 +50,7 @@
     :hint="hintText(field)"
     :label="field.name"
     :options="field.options"
+    class="obs-select-envuelve"
     :multiple="field.type === 'multiple'"
     :rules="[...validationRules]"
     reactive-rules

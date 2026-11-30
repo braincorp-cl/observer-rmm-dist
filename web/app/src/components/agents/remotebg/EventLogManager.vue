@@ -6,7 +6,9 @@
        oyentes de la raíz atajan el foco que el reciclaje sube al scroller. -->
   <div v-else @focusin="alEntrarFoco" @keydown="alTeclaRejilla">
     <div class="row q-pt-sm q-pl-sm">
-      <div class="col-2">
+      <!-- V2-G06 (wf-grupos 609e44b, c256): en col-2 el rótulo flotado
+           «Mostrar últimos N días» se cortaba a 1024; a md el campo cabe. -->
+      <div class="col-12 col-sm-4 col-md-3">
         <q-select
           dense
           options-dense
@@ -17,7 +19,7 @@
           :label="showDays"
         />
       </div>
-      <div class="col-7"></div>
+      <div class="col"></div>
       <div class="col-3">
         <span v-if="events">{{
           $t("eventLogManager.totalRecords", {

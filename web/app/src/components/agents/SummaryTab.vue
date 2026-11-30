@@ -37,7 +37,9 @@
         :color="dash_warning_color"
         class="q-mr-sm"
       >
-        <q-tooltip>{{ store.getters.formatDate(summary.last_seen) }}</q-tooltip>
+        <q-tooltip class="mono">{{
+          store.getters.formatDate(summary.last_seen)
+        }}</q-tooltip>
       </q-icon>
       <q-icon
         v-else
@@ -46,7 +48,9 @@
         :color="dash_positive_color"
         class="q-mr-sm"
       >
-        <q-tooltip>{{ store.getters.formatDate(summary.last_seen) }}</q-tooltip>
+        <q-tooltip class="mono">{{
+          store.getters.formatDate(summary.last_seen)
+        }}</q-tooltip>
       </q-icon>
       <b>{{ summary.hostname }}</b>
       <span v-if="summary.maintenance_mode" class="q-mr-sm">
@@ -351,12 +355,16 @@
           $t("agentTabs.summary.disks")
         }}</span>
         <div v-for="disk in disks" :key="disk.device">
-          <span class="mono">{{
-            $t("agentTabs.summary.diskDevice", {
-              device: disk.device,
-              fstype: disk.fstype,
-            })
-          }}</span>
+          <!-- V2-G01 (wf-grupos 609e44b, c005): la unidad en Mono; el
+               sistema de archivos es un valor enumerado y va en Archivo. -->
+          <i18n-t
+            keypath="agentTabs.summary.diskDevice"
+            class="obs-ui-text"
+            tag="span"
+            ><template #device
+              ><span class="mono">{{ disk.device }}</span></template
+            ><template #fstype>{{ disk.fstype }}</template></i18n-t
+          >
           <q-linear-progress
             rounded
             size="15px"

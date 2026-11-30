@@ -241,8 +241,10 @@ export default {
       { name: "usuario", classes: "obs-wrap-words", label: t("agentActivity.user"), field: "usuario", align: "left" },
       { name: "primero", classes: "mono obs-nowrap", label: t("agentActivity.firstSeen"), field: "primero", align: "left" },
       { name: "ultimo", classes: "mono obs-nowrap", label: t("agentActivity.lastSeen"), field: "ultimo", align: "left" },
-      { name: "activo", classes: "mono obs-nowrap", label: t("agentActivity.activeTime"), field: (r) => hm(r.activo_min), align: "right" },
-      { name: "inactivo", classes: "mono obs-nowrap", label: t("agentActivity.idleTime"), field: (r) => hm(r.inactivo_min), align: "right" },
+      // V2-G01 (wf-grupos 609e44b, c043/c044): activo e inactivo son duraciones
+      // medidas, fuera de las 16 clases: van en Archivo.
+      { name: "activo", classes: "obs-nowrap", label: t("agentActivity.activeTime"), field: (r) => hm(r.activo_min), align: "right" },
+      { name: "inactivo", classes: "obs-nowrap", label: t("agentActivity.idleTime"), field: (r) => hm(r.inactivo_min), align: "right" },
       {
         name: "jornada", classes: "mono obs-nowrap",
         label: t("agentActivity.workdayCol"),

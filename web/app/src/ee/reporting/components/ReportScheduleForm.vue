@@ -36,6 +36,7 @@
 
           <observer-dropdown
             v-model="localSchedule.report_template"
+            class="obs-select-envuelve"
             :options="reportTemplateOptions"
             :label="$t('reporting.scheduleForm.reportTemplateLabel')"
             dense
@@ -104,6 +105,7 @@
           <observer-dropdown
             v-if="!emailOnly"
             v-model="localSchedule.schedule"
+            class="obs-select-envuelve"
             :options="scheduleOptions"
             :label="$t('reporting.scheduleForm.scheduleLabel')"
             map-options

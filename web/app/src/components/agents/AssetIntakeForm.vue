@@ -159,7 +159,7 @@
             <!-- RF-03: el mínimo del Apéndice C exige declarar dónde quedó el
                  medio. Vacío es válido: significa que todavía no consta. -->
             <q-select
-              class="col-12 col-sm-6"
+              class="col-12 col-sm-6 obs-select-envuelve"
               dense
               filled
               clearable

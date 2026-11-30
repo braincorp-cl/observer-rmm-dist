@@ -79,8 +79,16 @@
                 <th>{{ field.label }}</th>
                 <!-- V2-G01 (tanda 97dc0ea): el «—» de un dato ausente es interfaz y va en
                      Archivo aunque la ranura sea mono. -->
+                <!-- V2-G07 (wf-grupos 609e44b, c249): un identificador (p. ej. el
+                     sha256) no se parte: va entero con scroll propio. La prosa
+                     sigue plegando con break-word. -->
                 <td :class="{ mono: VALOR_MONO.has(field.key) && field.value !== dash }">
-                  {{ field.value }}
+                  <span
+                    v-if="VALOR_MONO.has(field.key) && field.value !== dash"
+                    class="obs-token-entero"
+                    >{{ field.value }}</span
+                  >
+                  <template v-else>{{ field.value }}</template>
                 </td>
               </tr>
             </tbody>

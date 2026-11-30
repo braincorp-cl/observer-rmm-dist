@@ -91,7 +91,7 @@
           >
             <template v-slot:after>
               <q-btn size="sm" round dense flat icon="info">
-                <q-tooltip v-if="syntax" class="text-body1">{{
+                <q-tooltip v-if="syntax" class="text-body1 mono">{{
                   syntax
                 }}</q-tooltip>
               </q-btn>
@@ -101,7 +101,7 @@
         <q-card-section v-if="mode === 'script'" class="q-pt-none">
           <observer-dropdown
             v-model="state.args"
-            class="obs-mono-values"
+            class="obs-mono-values obs-chips-enteros"
             :label="$t('bulkAction.scriptArgs')"
             :hint="$t('bulkAction.scriptArgsHint')"
             filled
@@ -115,7 +115,7 @@
         <q-card-section v-if="mode === 'script'" class="q-pt-none">
           <observer-dropdown
             v-model="state.env_vars"
-            class="obs-mono-values"
+            class="obs-mono-values obs-chips-enteros"
             :label="$t('scriptsCommon.envVarsLabel')"
             :hint="$t('scriptsCommon.envVarsLabelHint')"
             filled

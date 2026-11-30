@@ -5,7 +5,9 @@
       :class="{ 'obs-check-graph--pct': isPercentCheck }"
       style="min-width: 80vw; min-height: 65vh; overflow-x: hidden"
     >
-      <q-bar>
+      <!-- V2-G06 (wf-grupos 609e44b, c210): «Historial de {desc}» lleva el
+           nombre del script (hasta 255): el título pliega y la barra crece. -->
+      <q-bar class="obs-bar-pliega">
         <q-btn
           @click="getChartData"
           class="q-mr-sm"
@@ -14,7 +16,7 @@
           push
           icon="refresh"
         />
-        {{ title }}
+        <div class="obs-bar-pliega__titulo">{{ title }}</div>
         <q-space />
         <!-- 050 (V2-G15): la barra propia de ApexCharts (div sin tabindex) se
              apaga; la descarga, que era su única acción sin otro control,
