@@ -403,6 +403,7 @@ import {
 } from "@/api/agents";
 import { notifySuccess } from "@/utils/notify";
 import { fetchCustomFields } from "@/api/core";
+import { esAusente } from "@/utils/ausencia";
 
 // ui imports
 import AgentActionMenu from "@/components/agents/AgentActionMenu.vue";
@@ -433,11 +434,6 @@ export default {
     const customFieldsDefinitions = ref(null);
     const loading = ref(false);
     const showLocation = ref(false); // feature 023: diálogo de ubicación
-
-    // V2-G01 (enmienda 2026-11-29 C): marcador de ausencia del agente en una
-    // fila de especificaciones ⇒ Archivo; cualquier otro valor ⇒ Mono (clase 7).
-    const AUSENCIA = ["None", "No Enclosure N/A", "N/A"];
-    const esAusente = (v) => AUSENCIA.includes(String(v ?? "").trim());
 
     const serial_number = computed(() => {
       if (summary.value.plat === "windows") {

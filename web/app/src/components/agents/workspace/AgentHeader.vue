@@ -228,6 +228,7 @@
 
 <script setup>
 import { computed, ref, onMounted, onBeforeUnmount } from "vue";
+import { esAusente } from "@/utils/ausencia";
 import { useStore } from "vuex";
 import { useI18n } from "vue-i18n";
 import { runTakeControl, openAgentWindow } from "@/api/agents";
@@ -299,8 +300,9 @@ const sysParts = computed(() => {
   // SO = nombre con versión (Archivo); modelo de hardware = especificación (mono).
   const parts = [];
   if (a.operating_system) parts.push({ t: a.operating_system, mono: false });
+  // V2-G01 (enmienda 2026-11-29 C): el marcador de ausencia va en Archivo.
   if (a.make_model)
-    parts.push({ t: a.make_model, mono: true });
+    parts.push({ t: a.make_model, mono: !esAusente(a.make_model) });
   if (a.total_ram)
     parts.push({
       t: t("agentWorkspace.header.ram", { gb: a.total_ram }),
