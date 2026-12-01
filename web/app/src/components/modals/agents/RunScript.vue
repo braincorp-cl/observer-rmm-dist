@@ -199,8 +199,8 @@
           <q-card-section v-if="state.run_on_server" class="scroll">
             <div>
               {{ $t("runScript.runTime") }}
-              <!-- V2-G01 (tanda 5809d7e): la duración medida no está en las 16 clases (la 15 es la duración de configuración): va en Archivo. -->
-              <span class="obs-ui-text"
+              <!-- V2-G01 (tanda 9e327c5): la duración con unidad es clase 15 y va en Mono; reemplaza la lectura de 5809d7e que la mandaba a Archivo. -->
+              <span class="mono"
                 >{{ ret.execution_time }} {{ $t("runScript.seconds") }}</span
               >
               <br />{{ $t("runScript.returnCode") }}

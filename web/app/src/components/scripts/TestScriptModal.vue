@@ -11,8 +11,8 @@
       <q-card-section style="height: 70vh" class="scroll">
         <div>
           {{ $t("testScriptModal.runTime") }}
-          <!-- V2-G01 (tanda 5809d7e): la duración medida no está en las 16 clases (la 15 es la duración de configuración): va en Archivo. -->
-          <span class="obs-ui-text">{{
+          <!-- V2-G01 (tanda 9e327c5): la duración con unidad es clase 15 y va en Mono; reemplaza la lectura de 5809d7e que la mandaba a Archivo. -->
+          <span class="mono">{{
             $t("testScriptModal.secondsValue", { n: ret.execution_time })
           }}</span>
           <br />{{ $t("testScriptModal.returnCode") }}

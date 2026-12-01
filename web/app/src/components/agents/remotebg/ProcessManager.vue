@@ -127,7 +127,10 @@
             </q-item>
           </q-list>
         </q-menu>
-        <q-td>{{ props.row.name }}</q-td>
+        <!-- V2-G01 (tanda 9e327c5): el nombre del proceso es el nombre del
+             binario que se ejecuta (cmd.exe, svchost.exe, bash): comando, clase
+             6, y es el literal que se teclea en taskkill /IM o pkill. Mono. -->
+        <q-td class="mono">{{ props.row.name }}</q-td>
         <q-td class="mono">{{
           $t("processManager.percent", { value: props.row.cpu_percent })
         }}</q-td>

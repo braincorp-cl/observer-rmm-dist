@@ -25,7 +25,13 @@ function marcar(control) {
   if (!id) return;
   const lista = document.getElementById(id);
   if (lista && !lista.classList.contains(CLASE)) lista.classList.add(CLASE);
-  if (lista) palabras(lista, ".q-item__label");
+  // V2-G01 (tanda 9e327c5): en un select cuyas opciones SON el valor (método HTTP
+  // del webhook: GET, POST…, clase 15) la regla «palabra = Archivo» no aplica: el
+  // menú salía en Archivo y el valor elegido en Mono. Se marca el campo con
+  // obs-opciones-valor y su menú queda entero en Mono.
+  if (lista && control.closest(".obs-opciones-valor")) {
+    lista.querySelectorAll(".q-item__label.obs-ui-text").forEach((el) => el.classList.remove("obs-ui-text"));
+  } else if (lista) palabras(lista, ".q-item__label");
   const campo = control.closest(".q-table__bottom .q-select");
   if (campo) palabras(campo, ".q-field__native > span");
 }

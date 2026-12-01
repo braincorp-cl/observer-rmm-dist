@@ -86,6 +86,16 @@ function escapeHtml(v) {
     .replace(/'/g, "&#39;");
 }
 
+// V2-G01 (tanda 9e327c5): hora («16:00», «18:49:00») o porcentaje («80%»).
+const DATO_EJE = /^(\d{1,2}:\d{2}(:\d{2})?|-?\d+(\.\d+)?\s?%)$/;
+function marcarEjes(ctx) {
+  const raiz = ctx && ctx.el;
+  if (!raiz) return;
+  raiz.querySelectorAll(".apexcharts-xaxis-label, .apexcharts-yaxis-label").forEach((t) => {
+    t.classList.toggle("obs-eje-dato", DATO_EJE.test((t.textContent || "").trim()));
+  });
+}
+
 export default {
   name: "CheckGraph",
   emits: ["hide", "ok", "cancel"],
@@ -112,6 +122,15 @@ export default {
           // 050 (V2-G01): sin esto ApexCharts escribe Helvetica/Arial en cada
           // texto; ejes y rótulos van en Archivo (la pila del body).
           fontFamily: getComputedStyle(document.body).fontFamily,
+          // V2-G01 (tanda 9e327c5): las marcas de los ejes que son DATO van en
+          // Mono: la hora del eje x (clase 15) y el porcentaje del eje y (clase
+          // 11). Una fecha sola («30 Nov») y los rótulos Passing/Failing siguen en
+          // Archivo. ApexCharts redibuja los ejes al cambiar tamaño o datos: se
+          // marcan en cada montaje y actualización.
+          events: {
+            mounted: marcarEjes,
+            updated: marcarEjes,
+          },
           // 050 (V2-G15): sin barra ni zoom por arrastre (sólo ratón).
           toolbar: {
             show: false,
@@ -351,10 +370,13 @@ export default {
               '<pre class="mono q-ma-none">' +
               escapeHtml(this.results[dataPointIndex].results.errout) +
               "</pre>";
+            // V2-G01 (tanda 9e327c5): la duración va en Mono (clase 15), igual
+            // que en «Salida del script».
             formatted +=
               this.$t("checkGraph.executionTime") +
-              this.results[dataPointIndex].results.execution_time +
-              "<br/>";
+              '<span class="mono">' +
+              escapeHtml(this.results[dataPointIndex].results.execution_time) +
+              "</span><br/>";
           } else if (this.check.check_type === "ping") {
             // 050 (V2-G01): la salida del ping es salida cruda (clase 16).
             formatted +=

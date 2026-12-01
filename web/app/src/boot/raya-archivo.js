@@ -16,6 +16,16 @@ function revisar(el) {
     const esRaya = h.textContent.trim() === RAYA;
     if (esRaya !== h.classList.contains(CLASE)) h.classList.toggle(CLASE, esRaya);
   }
+  // V2-G01 (tanda 9e327c5): una hoja que fue «—» y después recibió hijos (la
+  // celda de argumentos de /scripts al filtrar o editar: Vue reusa el span y le
+  // monta los argumentos adentro) dejaba de ser hoja y nadie le quitaba la marca.
+  // Con el `!important` de la regla, los argumentos heredaban Archivo. La marca
+  // sólo vale en una hoja: se le quita a todo elemento marcado que ya no lo sea.
+  const marcados = el.classList.contains(CLASE) ? [el] : [];
+  marcados.push(...el.querySelectorAll("." + CLASE));
+  for (const m of marcados) {
+    if (m.childElementCount > 0 || m.textContent.trim() !== RAYA) m.classList.remove(CLASE);
+  }
 }
 
 export default boot(() => {

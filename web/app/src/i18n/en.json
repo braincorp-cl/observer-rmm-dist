@@ -2746,7 +2746,7 @@
     "descNomesh": "Don't install the mesh agent",
     "descCert": "To use a domain CA",
     "descDesc": "Set agent description field during install",
-    "descProxy": "Use an HTTP proxy",
+    "descProxy": "Use a http proxy",
     "authNote": "Note: the auth token above will be valid for {expires} hours.",
     "downloadAgent": "Download Agent",
     "winPsIntro": "This script downloads the agent installer, installs it silently and enrolls it automatically. The client, site, enrollment token and API URL are already embedded. Run it from a PowerShell console opened as Administrator, on the device you want to add.",

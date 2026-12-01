@@ -56,7 +56,7 @@
         <q-card-section v-if="type === 'rest'">
           <q-select
             v-model="localAction.rest_method"
-            class="obs-mono-values"
+            class="obs-mono-values obs-opciones-valor"
             :label="$t('urlActionsForm.method')"
             :options="URLActionMethods"
             outlined

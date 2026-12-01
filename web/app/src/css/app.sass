@@ -18,6 +18,35 @@ body
   // mano (V2-G02). El primer plano reusa --obs-on-dark, ya invariante.
   --obs-term-bg: #{$obs-d-deep}
 
+// V2-G06 (tanda 9e327c5): un scroll propio que es la SALIDA de un texto que no
+// cabe tiene que dejar rastro visible (enmienda del 13-11: un canal sin rastro no
+// cuenta). La barra nativa no alcanza: con scrollbars superpuestas (macOS) o
+// ocultas (Chrome headless de la medición, --hide-scrollbars) el texto se veía
+// cortado a mitad de glifo sin indicio de que había más. El rastro es un
+// desvanecido en el borde por donde sigue el texto, atado al propio scroll
+// (animation-timeline: scroll(self inline)): si el texto cabe el timeline queda
+// inactivo y no hay máscara; al inicio se desvanece el borde derecho, al final
+// el izquierdo, en medio los dos. Además, barra fina y visible donde el
+// navegador la pinte.
+@keyframes obs-rastro-scroll
+  0%
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent)
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent)
+  1%, 99%
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent)
+    mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent)
+  100%
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent)
+    mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent)
+@mixin obs-rastro-scroll
+  // 🪤 el shorthand `animation` reinicia animation-timeline: va después.
+  animation: obs-rastro-scroll linear both
+  animation-timeline: scroll(self inline)
+  scrollbar-width: thin
+  scrollbar-color: var(--obs-text-2) transparent
+.obs-rastro-scroll
+  @include obs-rastro-scroll
+
 // Datos (IP, MAC, versiones, conteos, rutas): monoespaciada.
 .mono
   font-family: $obs-font-mono
@@ -43,6 +72,11 @@ code, kbd, samp, pre
   font-family: $obs-font-mono !important
 .obs-check-graph--pct .apexcharts-tooltip-text-y-value
   font-family: $obs-font-mono
+// V2-G01 (tanda 9e327c5): marcas de eje que son dato (hora del eje x, clase 15;
+// porcentaje del eje y, clase 11). Las marca CheckGraph.vue (marcarEjes);
+// ApexCharts escribe font-family como atributo del <text>, por eso !important.
+.obs-check-graph text.obs-eje-dato
+  font-family: $obs-font-mono !important
 // V2-G06 (wf-grupos 609e44b, c212): el tooltip trae nowrap + overflow hidden y
 // la card recorta en x; una línea larga de stdout quedaba cortada sin salida.
 // Con ancho tope, el <pre> pliega sus líneas largas.
@@ -298,6 +332,12 @@ body.body--dark
   .mono, .mono *
     overflow-wrap: normal
     overflow-x: auto
+    @include obs-rastro-scroll
+  // V2-G06 (tanda 9e327c5): el glifo de un ícono (fa-tv, 27 px en su caja de 24)
+  // no es texto que no cabe: sin esto el ícono era un canal de scroll propio.
+  .mono .q-icon
+    overflow: visible
+    animation: none
   .q-chip
     height: auto
     max-width: 100%
@@ -388,6 +428,7 @@ input[type="time"]
   white-space: nowrap
   overflow-x: auto
   max-width: 100%
+  @include obs-rastro-scroll
 
 // V2-G04: el color del numero de linea atenuado de Monaco lo pone ahora el
 // tema propio (src/utils/monaco-tema.ts), no un !important desde aqui. El
@@ -695,6 +736,7 @@ body .q-field.q-field--error .q-field__label
   .q-chip__content > span.ellipsis
     text-overflow: clip
     overflow-x: auto
+    @include obs-rastro-scroll
 // V2-G06 (sondas f5df9ee, c107): un chip con una frase (el motivo de un ciclo
 // sin captura) tenía 1,5em de alto fijo y nowrap de Quasar: a 1024 el texto
 // salía 2,4 px del fondo del chip. Con esta clase la frase pliega entre
@@ -724,6 +766,7 @@ body .q-field.q-field--error .q-field__label
   white-space: normal
   overflow-wrap: normal
   overflow-x: auto
+  @include obs-rastro-scroll
 body .leaflet-container
   background: var(--obs-raised)
   color: var(--obs-text)
@@ -929,6 +972,7 @@ body.body--dark
   white-space: normal
   overflow-wrap: normal
   overflow-x: auto
+  @include obs-rastro-scroll
 // V2-G02 (tanda sobre 3e2c666): el <svg> de q-spinner no declara `fill` y
 // computa el negro inicial (rgb(0,0,0)), fuera del set de tokens, aunque sus
 // trazos usen currentColor. Con `fill: currentColor` el computado es el token
@@ -1473,7 +1517,10 @@ body .q-table th.sorted .q-table__sort-icon
 
 // 050 V2-G01 (tanda 6f99005): hoja cuyo texto entero es «—» (dato ausente) =
 // interfaz, en Archivo aunque la celda sea Mono. La marca boot/raya-archivo.js.
-.obs-raya
+// V2-G01 (tanda 9e327c5): sólo en una HOJA. Un span marcado que después recibe
+// hijos (argumentos de /scripts) no les hereda Archivo aunque la marca tarde un
+// cuadro en irse.
+.obs-raya:not(:has(*))
   font-family: $typography-font-family !important
 
 // V2-S05 (tanda 8042dd7): fila de comando de agregar-tarea con la forma de v1.

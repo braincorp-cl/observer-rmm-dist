@@ -84,7 +84,7 @@
           <div class="act-listas">
             <div v-for="c in COLUMNAS_LISTA" :key="c.name" class="act-lista">
               <div class="text-caption text-grey">{{ c.label }}</div>
-              <div :class="c.name === 'urls' ? 'act-lista__url' : 'act-lista__txt'">{{ u[c.field] || "—" }}</div>
+              <div :class="c.name === 'urls' ? 'act-lista__url' : 'act-lista__txt obs-rastro-scroll'">{{ u[c.field] || "—" }}</div>
             </div>
           </div>
         </div>
@@ -241,10 +241,10 @@ export default {
       { name: "usuario", classes: "obs-wrap-words", label: t("agentActivity.user"), field: "usuario", align: "left" },
       { name: "primero", classes: "mono obs-nowrap", label: t("agentActivity.firstSeen"), field: "primero", align: "left" },
       { name: "ultimo", classes: "mono obs-nowrap", label: t("agentActivity.lastSeen"), field: "ultimo", align: "left" },
-      // V2-G01 (wf-grupos 609e44b, c043/c044): activo e inactivo son duraciones
-      // medidas, fuera de las 16 clases: van en Archivo.
-      { name: "activo", classes: "obs-nowrap", label: t("agentActivity.activeTime"), field: (r) => hm(r.activo_min), align: "right" },
-      { name: "inactivo", classes: "obs-nowrap", label: t("agentActivity.idleTime"), field: (r) => hm(r.inactivo_min), align: "right" },
+      // V2-G01 (tanda 9e327c5): activo e inactivo son duraciones con unidad
+      // (clase 15), en Mono como Primero, Último y Pausas; reemplaza c043/c044.
+      { name: "activo", classes: "mono obs-nowrap", label: t("agentActivity.activeTime"), field: (r) => hm(r.activo_min), align: "right" },
+      { name: "inactivo", classes: "mono obs-nowrap", label: t("agentActivity.idleTime"), field: (r) => hm(r.inactivo_min), align: "right" },
       {
         name: "jornada", classes: "mono obs-nowrap",
         label: t("agentActivity.workdayCol"),
@@ -602,6 +602,8 @@ export default {
 .act-lista {
   min-width: 0;
 }
+/* V2-G06 (tanda 9e327c5): el rastro visible del scroll lo da .obs-rastro-scroll
+   (app.sass). */
 .act-lista__txt {
   overflow-wrap: normal;
   overflow-x: auto;
