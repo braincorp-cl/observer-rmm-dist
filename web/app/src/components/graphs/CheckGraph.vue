@@ -91,8 +91,11 @@ const DATO_EJE = /^(\d{1,2}:\d{2}(:\d{2})?|-?\d+(\.\d+)?\s?%)$/;
 function marcarEjes(ctx) {
   const raiz = ctx && ctx.el;
   if (!raiz) return;
+  // 🪤 el <text> de ApexCharts trae <tspan> con la marca y un <title> con la
+  // misma marca: su textContent es «20:0020:00». Se lee sólo el tspan.
   raiz.querySelectorAll(".apexcharts-xaxis-label, .apexcharts-yaxis-label").forEach((t) => {
-    t.classList.toggle("obs-eje-dato", DATO_EJE.test((t.textContent || "").trim()));
+    const marca = [...t.querySelectorAll("tspan")].map((x) => x.textContent).join("") || t.textContent || "";
+    t.classList.toggle("obs-eje-dato", DATO_EJE.test(marca.trim()));
   });
 }
 
