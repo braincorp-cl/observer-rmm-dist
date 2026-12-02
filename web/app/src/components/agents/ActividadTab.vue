@@ -96,11 +96,16 @@
         <div class="text-subtitle2">
           {{ u.usuario }}
           <span v-if="u.primer_activo" class="text-caption text-grey q-ml-sm">
-            {{ $t("agentActivity.workday", { desde: u.primer_activo, hasta: u.ultimo_activo }) }}
+            <!-- V2-G01 (enmienda D): horas de la jornada en Mono, como Primero y Último. -->
+            <i18n-t keypath="agentActivity.workday" tag="span" scope="global">
+              <template #desde><span class="mono">{{ u.primer_activo }}</span></template>
+              <template #hasta><span class="mono">{{ u.ultimo_activo }}</span></template>
+            </i18n-t>
           </span>
         </div>
         <div class="tramos-horas">
-          <div v-for="h in 24" :key="h" class="tramos-hora">
+          <!-- V2-G01 (enmienda E): marcas de hora del eje = clase 15, Mono. -->
+          <div v-for="h in 24" :key="h" class="tramos-hora mono">
             {{ h % 2 === 1 ? String(h - 1).padStart(2, "0") : "" }}
           </div>
         </div>
@@ -133,11 +138,11 @@
               <div :style="{ width: `${(100 * a.a) / u.appsMax}%`, background: 'var(--obs-act-app)' }" />
               <div :style="{ width: `${(100 * a.i) / u.appsMax}%`, background: 'var(--obs-act-app-idle)' }" />
             </div>
-            <div class="q-ml-sm text-grey" style="width: 110px">{{ `${hm(a.a)} / ${hm(a.i)}` }}</div>
+            <div class="q-ml-sm text-grey mono" style="width: 110px">{{ `${hm(a.a)} / ${hm(a.i)}` }}</div>
           </div>
         </div>
         <div v-if="(u.pausas || []).length" class="text-caption text-grey q-mt-xs">
-          {{ `${$t("agentActivity.breaks")}: ${u.pausas.map((p) => `${p[0]}–${p[1]}`).join(" · ")}` }}
+          {{ `${$t("agentActivity.breaks")}: ` }}<span class="mono">{{ u.pausas.map((p) => `${p[0]}–${p[1]}`).join(" · ") }}</span>
         </div>
       </div>
       <div v-if="usuarios.some((x) => x.tramosVista)" class="row items-center q-gutter-sm q-mt-xs text-caption text-grey">

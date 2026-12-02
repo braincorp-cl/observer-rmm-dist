@@ -24,16 +24,16 @@
     "version": "v{version}",
     "updateAvailable": "v{version} disponible",
     "certExpires": "El certificado SSL expira en {days} días",
-    "agentCount": "Cantidad de agentes",
+    "agentCount": "Cantidad de Agentes",
     "servers": "Servidores",
-    "workstations": "Estaciones de trabajo",
+    "workstations": "Estaciones de Trabajo",
     "total": "Total: {count}",
-    "offline": "Sin conexión: {count}",
+    "offline": "Sin Conexión: {count}",
     "preferences": "Preferencias",
     "account": "Cuenta",
-    "resetPassword": "Restablecer contraseña",
+    "resetPassword": "Restablecer Contraseña",
     "reset2fa": "Restablecer 2FA",
-    "logout": "Cerrar sesión",
+    "logout": "Cerrar Sesión",
     "reset2faConfirm": "¿Estás seguro de que deseas restablecer tu token 2FA?",
     "maintenanceCount": "{count} equipo(s) en modo mantenimiento.",
     "maintenanceOldest": "El más antiguo, hace {days} día(s).",
@@ -1818,7 +1818,7 @@
     "required": "*Requerido",
     "user": "Usuario",
     "key": "Clave",
-    "keyExpiration": "Expiración de la clave (no requerida)",
+    "keyExpiration": "Expiración de la clave (No requerida)",
     "cancel": "Cancelar",
     "submit": "Enviar",
     "titleEdit": "Editar clave de API",
@@ -2670,13 +2670,13 @@
     "secretEmpty": "Secreto sin valor"
   },
   "alertsIcon": {
-    "noNewAlerts": "Sin alertas nuevas",
+    "noNewAlerts": "Sin Alertas Nuevas",
     "noAgent": "Sin equipo asociado",
     "agentPath": "{client} - {site} - {hostname}",
     "snoozeAlert": "Posponer alerta",
     "resolveAlert": "Resolver alerta",
-    "viewAll": "Ver todas las alertas ({count})",
-    "snoozeTitle": "Posponer alerta",
+    "viewAll": "Ver Todas las Alertas ({count})",
+    "snoozeTitle": "Posponer Alerta",
     "snoozeMsg": "¿Por cuántos días posponer la alerta?",
     "snoozedMsg": "La alerta ha sido pospuesta por {days} días",
     "resolvedMsg": "La alerta ha sido resuelta"
@@ -2689,8 +2689,8 @@
     "clients": "Clientes",
     "sites": "Sitios",
     "agents": "Agentes",
-    "appliedToServers": "Aplicada a servidores",
-    "appliedToWorkstations": "Aplicada a estaciones de trabajo"
+    "appliedToServers": "Aplicada a Servidores",
+    "appliedToWorkstations": "Aplicada a Estaciones de Trabajo"
   },
   "checkGraph": {
     "close": "Cerrar",
@@ -2893,21 +2893,21 @@
       "includeReportLinkTooltip": "El enlace se agregará automáticamente al final del cuerpo del correo."
     },
     "dataQueryForm": {
-      "editTitle": "Editar consulta de datos",
-      "newTitle": "Nueva consulta de datos",
-      "nameLabel": "Nombre de la consulta de datos",
+      "editTitle": "Editar Consulta de Datos",
+      "newTitle": "Nueva Consulta de Datos",
+      "nameLabel": "Nombre de la Consulta de Datos",
       "jsonParseError": "Hubo un error al analizar el JSON: {error}"
     },
     "dataQueryTable": {
-      "title": "Consultas de datos",
+      "title": "Consultas de Datos",
       "new": "Nueva",
       "clone": "Clonar",
-      "deleteTitle": "¿Eliminar consulta de datos: {name}?",
+      "deleteTitle": "¿Eliminar Consulta de Datos: {name}?",
       "deleteMessage": "Si esta consulta está en uso, deberás cambiarla en cada plantilla de reporte"
     },
     "dataQuerySelect": {
-      "title": "Seleccionar consulta de datos",
-      "queriesLabel": "Consultas de datos",
+      "title": "Seleccionar Consulta de Datos",
+      "queriesLabel": "Consultas de Datos",
       "select": "Seleccionar",
       "selectPrompt": "Selecciona una consulta del menú desplegable"
     },
@@ -3022,7 +3022,7 @@
       "type_client": "Cliente",
       "type_site": "Sitio",
       "type_agent": "Agente",
-      "noTemplates": "No hay plantillas de reporte que dependan de {type}. Debes seleccionar una dependencia del tipo {type} en la plantilla de reporte usando el menú desplegable de dependencias.",
+      "noTemplates": "No hay plantillas de reporte que dependan de {type}. Debes seleccionar una dependencia del tipo {type} en la Plantilla de Reporte usando el menú desplegable de dependencias.",
       "reportTemplateLabel": "Plantilla de reporte",
       "runReport": "Ejecutar reporte",
       "formatText": "Texto",
@@ -3111,9 +3111,9 @@
       "variablesError": "Error en las variables: {message}"
     },
     "helpMenu": {
-      "reportTemplateTitle": "Plantilla de reporte",
-      "reportTemplatesLabel": "Plantillas de reporte",
-      "baseTemplateTitle": "Plantilla base",
+      "reportTemplateTitle": "Plantilla de Reporte",
+      "reportTemplatesLabel": "Plantillas de Reporte",
+      "baseTemplateTitle": "Plantilla Base",
       "baseTemplatePlaceholder": "Prueba",
       "dataQueryTitle": "Consulta de Datos",
       "dataQueryIntro": "Las Consultas de Datos se usan para guardar consultas comunes a la base de datos y reutilizarlas en las plantillas. Tras bambalinas, solo estamos creando un queryset de Django. La única diferencia es que estos querysets están restringidos a solo obtener datos, no a modificarlos.",

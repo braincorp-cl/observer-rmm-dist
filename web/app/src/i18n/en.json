@@ -1926,7 +1926,7 @@
     "actAgentInstall": "Agent Installs",
     "actBulkAction": "Bulk Actions",
     "actDelete": "Delete Object",
-    "actFailedLogin": "Failed User Login",
+    "actFailedLogin": "Failed User login",
     "actLogin": "User Login",
     "actTaskRun": "Task Run Results",
     "objAgent": "Agent",
@@ -1955,8 +1955,8 @@
     "time1Year": "1 Year Ago",
     "timeEverything": "Everything",
     "noDataSearched": "No data found. Try to refine your search",
-    "noDataInitial": "Click Search to find audit logs",
-    "actEndpointResponse": "Endpoint Response",
+    "noDataInitial": "Click search to find audit logs",
+    "actEndpointResponse": "Endpoint response",
     "detail": "View log details"
   },
   "debugLog": {
@@ -2510,7 +2510,7 @@
     "everyWeekday": "Every Day of the Week",
     "everyMonth": "Every Month",
     "everyDay": "Every Day",
-    "everyWeek": "Every Week",
+    "everyWeek": "Every week",
     "ordFirst": "1st",
     "ordSecond": "2nd",
     "ordThird": "3rd",
@@ -2658,14 +2658,14 @@
   "keyStoreTable": {
     "title": "Global Key Store",
     "addKey": "Add key",
-    "noData": "No keys added yet",
+    "noData": "No Keys added yet",
     "edit": "Edit",
     "delete": "Delete",
     "close": "Close",
     "colName": "Name",
     "colValue": "Value",
     "deleteTitle": "Delete key: {name}?",
-    "keyDeleted": "Key: {name} was deleted!",
+    "keyDeleted": "key: {name} was deleted!",
     "secretSet": "Secret stored",
     "secretEmpty": "Secret without value"
   },
@@ -2716,7 +2716,7 @@
     "downloadPng": "Download chart (PNG)"
   },
   "fileBrowser": {
-    "folderEmpty": "Folder is empty",
+    "folderEmpty": "Folder is Empty",
     "colName": "Name",
     "colType": "Type",
     "colSize": "Size"

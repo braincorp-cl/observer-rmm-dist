@@ -40,6 +40,7 @@
             @click="removeAllSessions"
             size="sm"
             outline
+            color="primary"
           />
         </template>
         <!-- 050 (V2-G15): cabeceras ordenables alcanzables con TAB; `.stop`
