@@ -75,7 +75,7 @@
                       options-dense
                       v-model="timezone"
                       :options="allTimezones"
-                      class="col-8 obs-mono-values"
+                      class="col-8 obs-mono-values obs-opciones-valor"
                     />
                   </q-card-section>
                   <q-card-section class="row">

@@ -26,7 +26,7 @@ function marcar(control) {
   const lista = document.getElementById(id);
   if (lista && !lista.classList.contains(CLASE)) lista.classList.add(CLASE);
   // V2-G01 (tanda 9e327c5): en un select cuyas opciones SON el valor (método HTTP
-  // del webhook: GET, POST…, clase 15) la regla «palabra = Archivo» no aplica: el
+  // del webhook: GET, POST…, clase 15; y, tanda 03a22d2, la zona horaria IANA, clase 14) la regla «palabra = Archivo» no aplica: el
   // menú salía en Archivo y el valor elegido en Mono. Se marca el campo con
   // obs-opciones-valor y su menú queda entero en Mono.
   if (lista && control.closest(".obs-opciones-valor")) {

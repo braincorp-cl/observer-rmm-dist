@@ -186,10 +186,13 @@ export default {
       if (typeof v === "string" && /^(CIM|Win32)_\w+$/.test(v)) return true;
       // I-336: Model es modelo de hardware (clase 7) traiga o no PNPDeviceID.
       if (CLAVES_MODELO.has(clave)) return false;
-      // Ruta de dispositivo («\\.\PHYSICALDRIVE0»): clase 5 ⇒ mono, también
-      // cuando WMI la repite como Name de un dispositivo.
-      if (typeof v === "string" && v.startsWith("\\\\")) return false;
+      // V2-G01 (tanda 03a22d2): la ranura decide (enmiendas 2026-11-24 C y
+      // 2026-11-29 B). Name/Caption/Description de un dispositivo PnP van en
+      // Archivo aunque WMI repita ahí la ruta «\\.\PHYSICALDRIVE0»; la ruta en
+      // su ranura propia (DeviceID) sigue en mono por CLAVES_DATO.
       if (esDispositivo(j) && CLAVES_DESCRIPCION_PNP.has(clave)) return true;
+      // Ruta de dispositivo fuera de esas ranuras: dato ⇒ mono.
+      if (typeof v === "string" && v.startsWith("\\\\")) return false;
       // El mismo rótulo descriptivo del adaptador aparece fuera de PnP con su
       // índice delante («[00000003] WAN Miniport (IKEv2)», en
       // Win32_NetworkAdapterConfiguration): sigue siendo descripción ⇒ Archivo.

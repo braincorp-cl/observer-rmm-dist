@@ -407,6 +407,8 @@ export default {
           label: "",
           field: "sso",
           align: "left",
+          // 050 (V2-S05, tanda 03a22d2): v1 ordena por esta columna (cabecera clicable).
+          sortable: true,
         },
         {
           name: "username",

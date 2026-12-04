@@ -23,6 +23,20 @@ import { boot } from "quasar/wrappers";
 //   evento y el foco va al primer control (TAB) o al último (Shift+TAB).
 // - Si el foco salió del documento (caso 1), en la tarea siguiente se lleva al
 //   primer control (o al último con Shift+TAB).
+// 🔴 V2-G15 (tanda 03a22d2, juez de dos tonos con 4 rotas): esos dos caminos
+// llevaban el foco con `.focus()` DESPUÉS de que salió del documento (o en un
+// focusin ajeno). Con la página sin el foco del sistema, el control queda como
+// activeElement pero NO casa `:focus-visible`, y boot/anillo-foco.js oculta la
+// capa: un control enfocado SIN anillo (botón cerrar del pie de Monaco tras TAB
+// desde Guardar, input de «Nueva carpeta», Cancelar/No de las confirmaciones).
+// Por eso el caso de los BORDES se resuelve en el propio `keydown`: si el foco
+// está en el último control del diálogo de arriba (o en el primero, con
+// Shift+TAB), se cancela el TAB y el foco va al otro extremo dentro del mismo
+// evento de teclado; nunca sale del documento y Chrome le da `:focus-visible`
+// (la última interacción fue una tecla). Dentro de Monaco o de xterm el TAB es
+// del editor/terminal y no se toca. Los dos caminos de abajo quedan de red para
+// lo que la lista de controles no prevea.
+//
 // La lista de controles incluye las regiones desplazables que Chrome pone en el
 // orden de tabulación sin `tabindex` (las que no tienen controles adentro):
 // ver la lección de boot/anillo-foco.js.
@@ -56,11 +70,34 @@ function controles(dlg) {
   );
 }
 
+// Editores y terminales donde TAB es contenido (indenta, es un carácter).
+const TAB_PROPIO = ".monaco-editor, .xterm";
+
+function enfocar(el) {
+  // `focusVisible` lo pide explícito donde el navegador lo admite; donde no, se ignora.
+  el.focus({ focusVisible: true });
+}
+
 function llevar(dlg, atras) {
   const cs = controles(dlg);
   const destino = atras ? cs[cs.length - 1] : cs[0];
-  if (destino) destino.focus();
+  if (destino) enfocar(destino);
   return !!destino;
+}
+
+// TAB desde el último control (o Shift+TAB desde el primero) del diálogo de
+// arriba: se da la vuelta acá, sin dejar que el foco salga.
+function vueltaEnElBorde(ev) {
+  const dlg = dialogoDeArriba();
+  const act = document.activeElement;
+  if (!dlg || !act || act === dlg || !dlg.contains(act) || act.closest(TAB_PROPIO)) return false;
+  const cs = controles(dlg);
+  if (cs.length < 1) return false;
+  const borde = ev.shiftKey ? cs[0] : cs[cs.length - 1];
+  if (act !== borde && !borde.contains(act)) return false;
+  ev.preventDefault();
+  enfocar(ev.shiftKey ? cs[cs.length - 1] : cs[0]);
+  return true;
 }
 
 export default boot(() => {
@@ -69,6 +106,7 @@ export default boot(() => {
     "keydown",
     (ev) => {
       if (ev.key !== "Tab" || ev.altKey || ev.ctrlKey || ev.metaKey || ev.defaultPrevented) return;
+      if (vueltaEnElBorde(ev)) return;
       const marca = { atras: ev.shiftKey };
       tabPendiente = marca;
       // El navegador mueve el foco DESPUÉS del keydown; se mira en la tarea siguiente.

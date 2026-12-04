@@ -136,7 +136,7 @@
             v-model="localSchedule.timezone"
             :options="settings?.all_timezones || []"
             :label="$t('reporting.scheduleForm.timezoneLabel')"
-            class="obs-mono-values"
+            class="obs-mono-values obs-opciones-valor"
             options-dense
             dense
             filled
