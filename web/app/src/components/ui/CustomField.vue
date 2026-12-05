@@ -34,7 +34,7 @@
           <i18n-t keypath="customField.defaultValue" tag="span"
             ><template #value
               ><template v-for="(t, i) in trozos(valorDefecto(field))" :key="i"
-                ><span v-if="t.tok" class="obs-token-entero">{{ t.s }}</span
+                ><span v-if="t.tok" :class="['obs-token-entero', { mono: esRuta(t.s) }]">{{ t.s }}</span
                 ><template v-else>{{ t.s }}</template></template
               ></template
             ></i18n-t
@@ -93,6 +93,12 @@ export default {
         .split(/(\s+)/)
         .filter((x) => x !== "")
         .map((x) => ({ s: x, tok: !/\s/.test(x) }));
+    },
+    // V2-G01 (tanda 2b64e0f): una ruta dentro del aviso (C:\ProgramData\…,
+    // \\servidor\share, /etc/…) es un valor (clase 5) y va en Mono; el resto
+    // del aviso es frase y sigue en Archivo.
+    esRuta(tok) {
+      return /^[A-Za-z]:[\\/]|^\\\\|^\/[^\s/]|[\\]/.test(tok);
     },
     validate(...args) {
       return this.$refs.input.validate(...args);

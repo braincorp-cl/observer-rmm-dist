@@ -984,7 +984,7 @@
     "runScript": "Ejecutar script",
     "bulkActions": "Acciones masivas",
     "recoverAgents": "Recuperar agentes",
-    "useRegistry": "Usar el Registro de Windows",
+    "useRegistry": "Usar registro",
     "listNotes": "Listar notas",
     "manageNotes": "Gestionar notas",
     "viewGlobalSettings": "Ver configuración global",

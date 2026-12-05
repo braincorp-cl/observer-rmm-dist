@@ -19,7 +19,7 @@
               :disable="!!check"
               outlined
               v-model="state.disk"
-              class="obs-mono-values"
+              class="obs-mono-values obs-opciones-valor"
               :options="diskOptions"
               :label="$t('diskSpaceCheck.disk')"
               :rules="[(val) => !!val || $t('checksCommon.required')]"

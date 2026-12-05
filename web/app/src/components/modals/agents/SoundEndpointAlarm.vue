@@ -53,9 +53,11 @@
         hay un segundo paso donde el operador pueda leer lo que va a pasar.
       -->
       <q-card-section v-if="warning" class="q-pt-none">
-        <q-banner dense class="obs-notice">
+        <!-- V2-S05 (tanda 2b64e0f): aviso de daño, con el color de estado de v1
+             (text-negative) y del gemelo de la alarma masiva. -->
+        <q-banner dense class="obs-notice obs-notice--negative">
           <template v-slot:avatar>
-            <q-icon name="warning" />
+            <q-icon name="warning" color="negative" />
           </template>
           {{ warning }}
         </q-banner>
