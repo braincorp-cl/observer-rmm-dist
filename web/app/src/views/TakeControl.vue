@@ -18,7 +18,9 @@
   <RemoteWindowChrome
     :crumbs="crumbs"
     :hostname="hostname"
-    :title="$t('takeControl.connecting')"
+    :title="
+      fallo ? $t('takeControl.connectFailed') : $t('takeControl.connecting')
+    "
     :status="status"
     :status-text="statusText"
   >
@@ -89,6 +91,13 @@ export default {
     const hostname = ref("");
     const client = ref("");
     const site = ref("");
+    // 🔴 V2-G08 (tanda 02e6996): si GET /agents/<id>/meshcentral/ fallaba, el
+    // catch solo hacía console.error y la cabecera quedaba en «Conectando…»
+    // para siempre: un fallo pintado igual que una carga en curso. Ahora el
+    // fallo tiene su propio rótulo entero, sin «…». 🪤 La lectora de la API
+    // (fetchAgentMeshCentralURLs) se traga el error y devuelve {}, así que el
+    // fallo se reconoce por la respuesta sin URL de control, no por el catch.
+    const fallo = ref(false);
 
     const crumbs = computed(() =>
       [client.value, site.value].filter(Boolean).join(" / "),
@@ -114,8 +123,10 @@ export default {
 
     async function getMeshURLs() {
       $q.loading.show();
+      fallo.value = false;
       try {
         const data = await fetchAgentMeshCentralURLs(params.agent_id);
+        if (!data || !data.control) throw new Error("sin URL de control");
         control.value = data.control;
         status.value = data.status;
         hostname.value = data.hostname;
@@ -130,6 +141,7 @@ export default {
         });
       } catch (e) {
         console.error(e);
+        fallo.value = true;
       }
       $q.loading.hide();
     }
@@ -173,6 +185,7 @@ export default {
       status,
       statusText,
       hostname,
+      fallo,
       crumbs,
 
       // methods

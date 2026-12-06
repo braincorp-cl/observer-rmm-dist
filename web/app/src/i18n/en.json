@@ -1722,6 +1722,7 @@
     "restartingMesh": "Restarting Mesh Agent",
     "meshRestarted": "Mesh agent service was restarted",
     "connecting": "Connecting…",
+    "connectFailed": "Could not connect",
     "statusOnline": "Online",
     "statusOffline": "Offline",
     "statusUnknown": "Unknown status",
@@ -4012,6 +4013,7 @@
   },
   "webVNC": {
     "connecting": "Connecting…",
+    "connectFailed": "Could not connect",
     "frameTitle": "Device VNC session",
     "metaTitle": "{hostname} - {client} - {site} {'|'} VNC"
   },

@@ -16,7 +16,7 @@
   <RemoteWindowChrome
     :crumbs="crumbs"
     :hostname="hostname"
-    :title="$t('webVNC.connecting')"
+    :title="fallo ? $t('webVNC.connectFailed') : $t('webVNC.connecting')"
   >
     <iframe
       v-show="vnc"
@@ -45,6 +45,11 @@ const vnc = ref("");
 const hostname = ref("");
 const client = ref("");
 const site = ref("");
+// 🔴 V2-G08 (tanda 02e6996): igual que en TakeControl, un fallo de la URL de
+// VNC dejaba «Conectando…» para siempre; ahora tiene su propio rótulo. 🪤 La
+// lectora de la API se traga el error y devuelve {}: el fallo se reconoce por
+// la respuesta sin URL de VNC.
+const fallo = ref(false);
 
 const crumbs = computed(() =>
   [client.value, site.value].filter(Boolean).join(" / "),
@@ -53,6 +58,7 @@ const crumbs = computed(() =>
 async function getVNCUrl() {
   try {
     const data = await fetchAgentWebVNCUrl(params.agent_id, params.port);
+    if (!data || !data.vnc) throw new Error("sin URL de VNC");
     vnc.value = data.vnc;
     hostname.value = data.hostname;
     client.value = data.client;
@@ -66,6 +72,7 @@ async function getVNCUrl() {
     });
   } catch (e) {
     console.error(e);
+    fallo.value = true;
   }
 }
 
