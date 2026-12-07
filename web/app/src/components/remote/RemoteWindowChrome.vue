@@ -28,8 +28,11 @@
           {{ crumbs }}
         </div>
         <div class="row items-center no-wrap q-gutter-x-sm">
-          <h1 class="obs-remote__host ellipsis" :title="hostname || title">
-            {{ hostname || title }}
+          <h1
+            class="obs-remote__host ellipsis"
+            :title="hostname || fallo || title"
+          >
+            {{ hostname || fallo || title }}
           </h1>
           <!-- 046 (UI-D05) / V2-G05: el estado se dice con un punto de color de
                estado sobre píldora neutra, no pintando el texto ni el fondo. -->
@@ -66,6 +69,10 @@ defineProps({
   hostname: { type: String, default: "" },
   // Rótulo mientras no hay hostname, o en ventanas que no son de un equipo.
   title: { type: String, default: "" },
+  // 🔴 V2-G08 (tanda 02e6996): rótulo entero de FALLO («No se pudo conectar»)
+  // cuando la URL de la sesión no llegó. Manda sobre `title`, que es el rótulo
+  // de la carga en curso («Conectando…») y solo vale mientras está en vuelo.
+  fallo: { type: String, default: "" },
   // "online" | "offline" | null. Solo pinta el punto; el texto va en statusText.
   status: { type: String, default: null },
   // Sin texto no se dibuja la píldora: una ventana que no conoce el estado no

@@ -62,6 +62,30 @@ let teclado = false;
 // la enmienda b del criterio prohíbe.
 let vistoVisible = false;
 
+// 🔴 V2-G15 (tanda 6077156): el IFRAME de las ventanas remotas (tomar control,
+// administración en segundo plano, VNC web) es una parada de TAB y quedaba SIN
+// anillo, por dos razones medidas:
+// (1) un iframe nunca casa `:focus-visible` en el documento de arriba —el foco
+//     vive dentro de su propio documento—, así que `alEnfocar` lo descartaba;
+// (2) su rect es casi la ventana, y `noSenalaNingunLugar` lo ocultaba.
+// La modalidad se decide por la tecla: si el iframe recibió el foco con un TAB
+// recién pulsado, se marca. Un clic dentro del iframe no llega a este
+// documento (sin `pointerdown`), así que sin la ventana de tiempo un clic
+// posterior a una tecla vieja pintaría un anillo espurio.
+// El anillo va HACIA ADENTRO del lienzo (rect recortado `CLAMP_B` por lado),
+// por la misma razón que un control a ras del borde: un lienzo a pantalla
+// completa no tiene dónde ponerlo por fuera.
+const VENTANA_TAB_MS = 1000;
+let ultimoTab = -Infinity;
+function esMarco(el) {
+  return !!el && el.tagName === "IFRAME";
+}
+function marcoPorTeclado(el) {
+  return (
+    esMarco(el) && teclado && performance.now() - ultimoTab < VENTANA_TAB_MS
+  );
+}
+
 function crear() {
   if (capa) return capa;
   capa = document.createElement("div");
@@ -132,7 +156,11 @@ function cajaDe(el) {
   // 050 (G15, 2026-11-26): un botón del adorno del campo (ojo de contraseña,
   // quitar, deshacer) es su propia parada de TAB: el anillo marca el botón y no
   // el campo entero, que es lo que pasaba al resolver primero .q-field__control.
-  const adorno = el.closest(".q-field__marginal .q-btn");
+  // Lote T (6077156): el ícono de borrar de un campo `clearable` es un
+  // `i.q-field__focusable-action` (no un q-btn) y también es su propia parada.
+  const adorno = el.closest(
+    ".q-field__marginal .q-btn, .q-field__focusable-action",
+  );
   if (adorno) return adorno;
   const campo = el.closest(".q-field__control");
   if (campo) return campo;
@@ -399,6 +427,18 @@ function pintar() {
   // Un editor elegido como caja es un sustituto: no pasa por
   // `noSenalaNingunLugar` (un editor maximizado llena casi la ventana).
   let sustituido = caja !== objetivo && caja.matches(SUSTITUTO_EDITOR);
+  // El lienzo de una remota tampoco: es el elemento que ELEGIMOS marcar, y el
+  // anillo va por dentro de su borde.
+  if (esMarco(objetivo)) {
+    const B = CLAMP_B;
+    r = {
+      left: r.left + B,
+      top: r.top + B,
+      width: r.width - 2 * B,
+      height: r.height - 2 * B,
+    };
+    sustituido = true;
+  }
   // Si el propio enfocado no se puede dibujar, se busca su sustituto visible
   // ANTES de rendirse. Se consulta sólo en ese caso, para no cambiarle la caja
   // a nada que ya funcione.
@@ -465,6 +505,12 @@ function seguir() {
 function alEnfocar(ev) {
   const el = ev.target;
   if (!el || el === document.body || !el.matches) return ocultar();
+  if (marcoPorTeclado(el)) {
+    objetivo = el;
+    vistoVisible = true;
+    return pintar();
+  }
+  if (esMarco(el)) return ocultar();
   try {
     if (!el.matches(":focus-visible")) return ocultar();
   } catch (e) {
@@ -505,7 +551,8 @@ export default () => {
   if (typeof document === "undefined") return;
   document.addEventListener(
     "keydown",
-    () => {
+    (ev) => {
+      if (ev.key === "Tab") ultimoTab = performance.now();
       const antes = teclado;
       teclado = true;
       if (!antes) reevaluarPorTeclado();
@@ -520,6 +567,16 @@ export default () => {
     true,
   );
   document.addEventListener("focusin", alEnfocar, true);
+  // 🪤 Medido en a61aabc: un TAB que entra a un IFRAME NO dispara `focusin` en
+  // este documento (el foco pasa al documento de adentro); lo único que llega
+  // es el `blur` de la ventana, con el iframe ya como `activeElement`.
+  window.addEventListener("blur", () => {
+    const el = document.activeElement;
+    if (!marcoPorTeclado(el)) return;
+    objetivo = el;
+    vistoVisible = true;
+    pintar();
+  });
   // 🪤 Un `focusout` NO apaga la capa por sí solo: puede ser el primer tramo
   // de un cambio de foco interno (nodo reciclado) y el cuadro siguiente ya
   // dice quién lo tiene de verdad. Si el foco se fue al `body`, `pintar` la

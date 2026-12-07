@@ -16,7 +16,8 @@
   <RemoteWindowChrome
     :crumbs="crumbs"
     :hostname="hostname"
-    :title="fallo ? $t('webVNC.connectFailed') : $t('webVNC.connecting')"
+    :title="$t('webVNC.connecting')"
+    :fallo="fallo ? $t('webVNC.connectFailed') : ''"
   >
     <iframe
       v-show="vnc"

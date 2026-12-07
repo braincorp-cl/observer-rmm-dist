@@ -93,6 +93,14 @@ export default {
       // nombre, no modelo ⇒ Archivo en todas las instancias.
       "ProductName",
       "VideoProcessor",
+      // Lote Q (6077156): idiomas del firmware, como MUILanguages del SO, y
+      // nombres que elige un administrador (dominio, ámbito WINS, sufijos DNS).
+      "CurrentLanguage",
+      "LanguageEdition",
+      "ListOfLanguages",
+      "DNSDomain",
+      "WINSScopeID",
+      "DNSDomainSuffixSearchOrder",
     ]);
     // Claves cuyo valor es SIEMPRE un identificador generado (clase 10) o un
     // nombre de clase WMI: todos los hermanos van en mono, aunque alguno salga
@@ -109,6 +117,23 @@ export default {
       "IPSubnet",
       "DefaultIPGateway",
       "DNSServerSearchOrder",
+      // 🔴 V2-G01 (tanda 6077156): BIOSVersion es la lista de VERSIONES del
+      // firmware (clase 2), hermana de Version y SMBIOSBIOSVersion, que ya iban
+      // en mono; como llega en arreglo, la regla de «arreglo de nombres» la
+      // mandaba a Archivo.
+      "BIOSVersion",
+      // Lote Q (6077156): direcciones, rutas y listas de códigos por RANURA.
+      // Sus instancias vacías (null, "", []) caían unas en Archivo y otras en
+      // mono: la misma ranura en dos familias.
+      "MACAddress",
+      "DHCPServer",
+      "WINSPrimaryServer",
+      "WINSSecondaryServer",
+      "DatabasePath",
+      "WINSHostLookupFile",
+      "IPSecPermitTCPPorts",
+      "IPSecPermitUDPPorts",
+      "IPSecPermitIPProtocols",
     ]);
     // V2-G01 (tanda 2026-11-22, enmienda B): valores ENUMERADOS por WMI —el
     // nombre de clase («Win32_Processor»), el rol («CPU»), el estado («OK»)—
@@ -120,6 +145,10 @@ export default {
       "SystemCreationClassName",
       "Role",
       "Status",
+      // Lote Q (6077156): enumerados de WMI («x64-based PC», «IP», «Unknown»).
+      "SystemType",
+      "NameFormat",
+      "CompressionMethod",
     ]);
     // V2-G01 (2026-11-21): en un dispositivo PnP (la instancia trae
     // PNPDeviceID) el Name, Caption, Description o Model es su MODELO de
@@ -143,6 +172,17 @@ export default {
     // Sondas 78f5e53: el agente manda la sección de gráficos SIN PNPDeviceID
     // ni CreationClassName, así que la instancia se reconoce también por la
     // sección del inventario en que vive.
+    // 🔴 V2-G01 (tanda 6077156): Name/Caption/Description de Win32_BIOS son
+    // también la ranura de DESCRIPCIÓN, como en cpu y en los dispositivos PnP
+    // (enmiendas 2026-11-24 C y 2026-11-29 A: decide la ranura, no que el valor
+    // «parezca» una versión). Salían en mono porque traen dígitos.
+    const SECCIONES_DESCRIPCION = new Set(["bios", "os"]);
+    // Lote Q (6077156): ranuras de PROSA descriptiva (ErrorDescription,
+    // OtherFamilyDescription, SupportContactDescription, ErrorMethodology,
+    // PrimaryOwnerContact, SlotLayout, ConfigOptions…). Vacías salían en mono
+    // porque `esPalabra("")` es falso: decidía el contenido, no la ranura.
+    const RANURA_PROSA =
+      /(Description|Descriptions|Methodology|Contact|Layout|ConfigOptions)$/;
     const SECCIONES_DISPOSITIVO = new Set([
       "cpu",
       "usb",
@@ -179,7 +219,12 @@ export default {
     const ROTULO_ZOCALO = /^\p{L}+(?: \p{L}+)* ?#?\d+$/u;
     function esNombre(k, v, j) {
       const clave = String(k);
-      if (CLAVES_ROTULO_ZOCALO.has(clave) && typeof v === "string" && ROTULO_ZOCALO.test(v)) return true;
+      if (
+        CLAVES_ROTULO_ZOCALO.has(clave) &&
+        typeof v === "string" &&
+        ROTULO_ZOCALO.test(v)
+      )
+        return true;
       if (CLAVES_DATO.has(clave)) return false;
       if (CLAVES_NOMBRE.has(clave)) return true;
       if (CLAVES_ENUMERADAS.has(clave)) return true;
@@ -191,22 +236,42 @@ export default {
       // Archivo aunque WMI repita ahí la ruta «\\.\PHYSICALDRIVE0»; la ruta en
       // su ranura propia (DeviceID) sigue en mono por CLAVES_DATO.
       if (esDispositivo(j) && CLAVES_DESCRIPCION_PNP.has(clave)) return true;
+      if (
+        SECCIONES_DESCRIPCION.has(props.seccion) &&
+        CLAVES_DESCRIPCION_PNP.has(clave)
+      )
+        return true;
+      if (RANURA_PROSA.test(clave)) return true;
       // Ruta de dispositivo fuera de esas ranuras: dato ⇒ mono.
       if (typeof v === "string" && v.startsWith("\\\\")) return false;
       // El mismo rótulo descriptivo del adaptador aparece fuera de PnP con su
       // índice delante («[00000003] WAN Miniport (IKEv2)», en
       // Win32_NetworkAdapterConfiguration): sigue siendo descripción ⇒ Archivo.
-      if (CLAVES_DESCRIPCION_PNP.has(clave) && typeof v === "string" && /^\[\d+\]\s/.test(v)) return true;
+      if (
+        CLAVES_DESCRIPCION_PNP.has(clave) &&
+        typeof v === "string" &&
+        /^\[\d+\]\s/.test(v)
+      )
+        return true;
       // Tanda 5809d7e: en esa misma sección (network_config) la Description
       // viene SIN índice («WAN Miniport (IKEv2)», «vmxnet3 Ethernet Adapter») y
       // la instancia no trae PNPDeviceID; los dígitos la mandaban a mono. Es
       // la descripción del adaptador (enmienda 2026-11-24 C) ⇒ Archivo.
-      if (props.seccion === "network_config" && clave === "Description" && typeof v === "string" && !esIdentificador(v)) return true;
+      if (
+        props.seccion === "network_config" &&
+        clave === "Description" &&
+        typeof v === "string" &&
+        !esIdentificador(v)
+      )
+        return true;
       // Ruta, unidad o identificador compuesto: dato, aunque no traiga dígitos.
       if (esIdentificador(v)) return false;
       // El hostname es nombre (enmienda 2026-11-14) también cuando WMI lo
       // repite como Caption o Name de Win32_ComputerSystem.
-      if (j && [j.CSName, j.DNSHostName, j.SystemName].includes(v)) return true;
+      // Lote Q (6077156): con v null y DNSHostName null la comparación daba
+      // verdadera y mandaba a Archivo cualquier ranura vacía de la instancia.
+      if (j && v && [j.CSName, j.DNSHostName, j.SystemName].includes(v))
+        return true;
       // El nombre del SO («Microsoft Windows 10 Pro») es un nombre con versión
       // embebida; el Caption de una CPU es especificación y sigue en mono.
       const so = typeof v === "string" && /^Microsoft Windows\b/.test(v);
@@ -216,7 +281,10 @@ export default {
       const codigos =
         Array.isArray(v) &&
         v.length > 0 &&
-        v.every((n) => typeof n === "number" || (typeof n === "string" && /^\d+$/.test(n)));
+        v.every(
+          (n) =>
+            typeof n === "number" || (typeof n === "string" && /^\d+$/.test(n)),
+        );
       return esPalabra(v) || (Array.isArray(v) && !codigos) || so;
     }
 

@@ -18,9 +18,8 @@
   <RemoteWindowChrome
     :crumbs="crumbs"
     :hostname="hostname"
-    :title="
-      fallo ? $t('takeControl.connectFailed') : $t('takeControl.connecting')
-    "
+    :title="$t('takeControl.connecting')"
+    :fallo="fallo ? $t('takeControl.connectFailed') : ''"
     :status="status"
     :status-text="statusText"
   >
