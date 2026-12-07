@@ -306,9 +306,16 @@
                   </q-list>
                 </q-menu>
                 <!-- enabled checkbox -->
+                <!-- 050 (V2-G15, lote T sobre 6077156): la casilla era una
+                     parada de TAB por fila, también en las filas
+                     sobre-renderizadas fuera de la vista. Va con
+                     `tabindex="-1"` y se alcanza con las flechas
+                     izquierda/derecha desde el host del nombre; Espacio la
+                     conmuta, como antes. -->
                 <q-td>
                   <q-checkbox
                     dense
+                    tabindex="-1"
                     @update:model-value="toggleEnabled(props.row)"
                     v-model="props.row.is_active"
                   />

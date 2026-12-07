@@ -630,318 +630,378 @@
           </template>
         </q-tree>
       </div>
-      <observer-table
+      <!-- 050 (V2-G15, lote T sobre 6077156): PATRÓN DE REJILLA
+           (composables/rejillaTabla.js). El botón ⋯ de cada fila era una
+           parada de TAB, también en las filas que el desplazamiento virtual
+           sobre-renderiza fuera del contenedor, donde el anillo no se ve.
+           `observer-table` no lo implementa por dentro (sólo envuelve la
+           `q-table`), así que va aquí, como en `ScheduleTable.vue`. La tabla
+           pasa a ser UNA parada (el host del nombre): flechas arriba/abajo
+           mueven la fila con `scrollTo` por índice, la derecha llega al ⋯,
+           Enter/Espacio hacen lo mismo que el doble clic y la tecla Menú abre
+           el menú contextual de la fila.
+           🪤 El selector de columnas puede OCULTAR el nombre, y sin él la
+           tabla se quedaría sin ninguna parada. Por eso, si el nombre no está
+           entre las columnas visibles, el host pasa a ser el propio ⋯, que va
+           en una columna `required` y no se puede ocultar. -->
+      <div
         v-if="!embedded && tableView"
-        dense
-        :style="{ 'max-height': `${$q.screen.height - 182}px` }"
-        :rows="visibleScripts"
-        :columns="columns"
-        :loading="loading"
-        :pagination="{ rowsPerPage: 0, sortBy: 'favorite', descending: true }"
-        :filter="search"
-        row-key="id"
-        binary-state-sort
-        virtual-scroll
-        :rows-per-page-options="[0]"
-        column-select
-        :exclude-columns="['actions']"
-        :storage-key="storageKey"
+        @focusin="alEntrarFoco"
+        @keydown="alTeclaRejilla"
       >
-        <template v-slot:header-cell-favorite="props">
-          <q-th :props="props" auto-width>
-            <q-icon name="star" class="obs-mgr__star" size="sm" />
-          </q-th>
-        </template>
+        <observer-table
+          ref="tablaRejilla"
+          @virtual-scroll="alDesplazarVirtual"
+          :virtual-scroll-item-size="33"
+          :virtual-scroll-sticky-size-start="28"
+          dense
+          :style="{ 'max-height': `${$q.screen.height - 182}px` }"
+          :rows="visibleScripts"
+          :columns="columns"
+          :loading="loading"
+          :pagination="{ rowsPerPage: 0, sortBy: 'favorite', descending: true }"
+          :filter="search"
+          row-key="id"
+          binary-state-sort
+          virtual-scroll
+          :rows-per-page-options="[0]"
+          column-select
+          :exclude-columns="['actions']"
+          :storage-key="storageKey"
+        >
+          <template v-slot:header-cell-favorite="props">
+            <q-th :props="props" auto-width>
+              <q-icon name="star" class="obs-mgr__star" size="sm" />
+            </q-th>
+          </template>
 
-        <template v-slot:header-cell-shell="props">
-          <q-th :props="props" auto-width>{{ $t("scriptManager.shell") }}</q-th>
-        </template>
+          <template v-slot:header-cell-shell="props">
+            <q-th :props="props" auto-width>{{
+              $t("scriptManager.shell")
+            }}</q-th>
+          </template>
 
-        <template v-slot:no-data>{{
-          $t("scriptManager.noScriptsFound")
-        }}</template>
-        <template v-slot:body="props">
-          <!-- Table View -->
-          <q-tr
-            :props="props"
-            @dblclick="
-              props.row.script_type === 'builtin'
-                ? viewCodeModal(props.row)
-                : editScriptModal(props.row)
-            "
-            class="cursor-pointer"
-          >
-            <!-- Context Menu -->
-            <q-menu context-menu>
-              <q-list dense style="min-width: 200px">
-                <q-item
-                  clickable
-                  v-close-popup
-                  @click="viewCodeModal(props.row)"
-                >
-                  <q-item-section side>
-                    <q-icon name="remove_red_eye" />
-                  </q-item-section>
-                  <q-item-section>{{
-                    $t("scriptManager.viewCode")
-                  }}</q-item-section>
-                </q-item>
-
-                <q-item
-                  clickable
-                  v-close-popup
-                  @click="cloneScriptModal(props.row)"
-                >
-                  <q-item-section side>
-                    <q-icon name="content_copy" />
-                  </q-item-section>
-                  <q-item-section>{{
-                    $t("scriptManager.clone")
-                  }}</q-item-section>
-                </q-item>
-
-                <q-item
-                  clickable
-                  v-close-popup
-                  @click="editScriptModal(props.row)"
-                  :disable="props.row.script_type === 'builtin'"
-                >
-                  <q-item-section side>
-                    <q-icon name="edit" />
-                  </q-item-section>
-                  <q-item-section>{{
-                    $t("scriptsCommon.edit")
-                  }}</q-item-section>
-                </q-item>
-
-                <q-item
-                  clickable
-                  v-close-popup
-                  @click="deleteScript(props.row)"
-                  :disable="props.row.script_type === 'builtin'"
-                >
-                  <q-item-section side>
-                    <q-icon name="delete" />
-                  </q-item-section>
-                  <q-item-section>{{
-                    $t("scriptsCommon.delete")
-                  }}</q-item-section>
-                </q-item>
-
-                <q-separator></q-separator>
-
-                <q-item
-                  clickable
-                  v-close-popup
-                  @click="favoriteScript(props.row)"
-                >
-                  <q-item-section side>
-                    <q-icon name="star" />
-                  </q-item-section>
-                  <q-item-section>{{
-                    props.row.favorite
-                      ? $t("scriptManager.removeFavorite")
-                      : $t("scriptManager.addFavorite")
-                  }}</q-item-section>
-                </q-item>
-
-                <q-item
-                  clickable
-                  v-close-popup
-                  @click="exportScript(props.row)"
-                >
-                  <q-item-section side>
-                    <q-icon name="cloud_download" />
-                  </q-item-section>
-                  <q-item-section>{{
-                    $t("scriptManager.downloadScript")
-                  }}</q-item-section>
-                </q-item>
-
-                <q-separator />
-
-                <q-item clickable v-close-popup @click="hideScript(props.row)">
-                  <q-item-section side>
-                    <q-icon
-                      :name="props.row.hidden ? 'visibility' : 'visibility_off'"
-                    />
-                  </q-item-section>
-                  <q-item-section>{{
-                    props.row.hidden
-                      ? $t("scriptManager.showScript")
-                      : $t("scriptManager.hideScript")
-                  }}</q-item-section>
-                </q-item>
-
-                <q-separator></q-separator>
-
-                <q-item clickable v-close-popup>
-                  <q-item-section>{{
-                    $t("scriptsCommon.close")
-                  }}</q-item-section>
-                </q-item>
-              </q-list>
-            </q-menu>
-            <!-- favorite -->
-            <q-td key="favorite" :props="props">
-              <q-icon
-                v-if="props.row.favorite"
-                color="warning"
-                name="star"
-                size="sm"
-              />
-            </q-td>
-            <!-- shell icon -->
-            <q-td key="shell" :props="props">
-              <q-icon
-                v-if="props.row.shell === 'powershell'"
-                name="mdi-powershell"
-                class="obs-text-muted"
-                size="sm"
-              >
-                <q-tooltip>{{ $t("scriptsCommon.shellPowershell") }}</q-tooltip>
-              </q-icon>
-              <q-icon
-                v-else-if="props.row.shell === 'python'"
-                name="mdi-language-python"
-                class="obs-text-muted"
-                size="sm"
-              >
-                <q-tooltip>{{ $t("scriptsCommon.shellPython") }}</q-tooltip>
-              </q-icon>
-              <q-icon
-                v-else-if="props.row.shell === 'cmd'"
-                name="mdi-microsoft-windows"
-                class="obs-text-muted"
-                size="sm"
-              >
-                <q-tooltip>{{ $t("scriptsCommon.shellBatch") }}</q-tooltip>
-              </q-icon>
-              <q-icon
-                v-else-if="props.row.shell === 'shell'"
-                size="sm"
-                name="mdi-bash"
-                class="obs-text-muted"
-              >
-                <q-tooltip>{{ $t("scriptsCommon.shellShell") }}</q-tooltip>
-              </q-icon>
-              <q-icon
-                v-else-if="props.row.shell === 'nushell'"
-                size="sm"
-                name="mdi-code-greater-than"
-                class="obs-text-muted"
-              >
-                <q-tooltip>{{ $t("scriptsCommon.shellNushell") }}</q-tooltip>
-              </q-icon>
-              <q-icon
-                v-else-if="props.row.shell === 'deno'"
-                size="sm"
-                name="mdi-language-typescript"
-                class="obs-text-muted"
-              >
-                <q-tooltip>{{ $t("scriptsCommon.shellDeno") }}</q-tooltip>
-              </q-icon>
-            </q-td>
-            <!-- supported platforms -->
-            <q-td key="supported_platforms" :props="props">
-              <q-badge
-                v-if="
-                  !props.row.supported_platforms ||
-                  props.row.supported_platforms.length === 0
-                "
-                color="grey"
-                class="obs-chip-neutral"
-                >{{ $t("scriptManager.platformAll") }}</q-badge
-              >
-              <q-badge
-                v-else
-                v-for="plat in props.row.supported_platforms"
-                :key="plat"
-                color="grey"
-                class="obs-chip-neutral q-pr-xs"
-                >{{ capitalize(plat) }}</q-badge
-              >
-            </q-td>
-            <!-- name -->
-            <q-td
-              key="name"
+          <template v-slot:no-data>{{
+            $t("scriptManager.noScriptsFound")
+          }}</template>
+          <template v-slot:body="props">
+            <!-- Table View -->
+            <q-tr
               :props="props"
-              :class="{ 'obs-text-muted': props.row.hidden }"
+              @dblclick="
+                props.row.script_type === 'builtin'
+                  ? viewCodeModal(props.row)
+                  : editScriptModal(props.row)
+              "
+              class="cursor-pointer"
             >
-              <!-- marca de plantilla propia de Observer RMM -->
-              <img
-                v-if="props.row.script_type === 'builtin'"
-                class="obs-brand-mark vertical-middle"
-                :src="ormmMark"
-                style="height: 20px; width: 20px"
-                :alt="$t('scriptManager.templateMarkTip')"
-              />
-              {{ truncateText(props.row.name, 50) }}
-              <q-tooltip
-                v-if="props.row.name.length > 50"
-                style="font-size: 12px"
+              <!-- Context Menu -->
+              <q-menu context-menu>
+                <q-list dense style="min-width: 200px">
+                  <q-item
+                    clickable
+                    v-close-popup
+                    @click="viewCodeModal(props.row)"
+                  >
+                    <q-item-section side>
+                      <q-icon name="remove_red_eye" />
+                    </q-item-section>
+                    <q-item-section>{{
+                      $t("scriptManager.viewCode")
+                    }}</q-item-section>
+                  </q-item>
+
+                  <q-item
+                    clickable
+                    v-close-popup
+                    @click="cloneScriptModal(props.row)"
+                  >
+                    <q-item-section side>
+                      <q-icon name="content_copy" />
+                    </q-item-section>
+                    <q-item-section>{{
+                      $t("scriptManager.clone")
+                    }}</q-item-section>
+                  </q-item>
+
+                  <q-item
+                    clickable
+                    v-close-popup
+                    @click="editScriptModal(props.row)"
+                    :disable="props.row.script_type === 'builtin'"
+                  >
+                    <q-item-section side>
+                      <q-icon name="edit" />
+                    </q-item-section>
+                    <q-item-section>{{
+                      $t("scriptsCommon.edit")
+                    }}</q-item-section>
+                  </q-item>
+
+                  <q-item
+                    clickable
+                    v-close-popup
+                    @click="deleteScript(props.row)"
+                    :disable="props.row.script_type === 'builtin'"
+                  >
+                    <q-item-section side>
+                      <q-icon name="delete" />
+                    </q-item-section>
+                    <q-item-section>{{
+                      $t("scriptsCommon.delete")
+                    }}</q-item-section>
+                  </q-item>
+
+                  <q-separator></q-separator>
+
+                  <q-item
+                    clickable
+                    v-close-popup
+                    @click="favoriteScript(props.row)"
+                  >
+                    <q-item-section side>
+                      <q-icon name="star" />
+                    </q-item-section>
+                    <q-item-section>{{
+                      props.row.favorite
+                        ? $t("scriptManager.removeFavorite")
+                        : $t("scriptManager.addFavorite")
+                    }}</q-item-section>
+                  </q-item>
+
+                  <q-item
+                    clickable
+                    v-close-popup
+                    @click="exportScript(props.row)"
+                  >
+                    <q-item-section side>
+                      <q-icon name="cloud_download" />
+                    </q-item-section>
+                    <q-item-section>{{
+                      $t("scriptManager.downloadScript")
+                    }}</q-item-section>
+                  </q-item>
+
+                  <q-separator />
+
+                  <q-item
+                    clickable
+                    v-close-popup
+                    @click="hideScript(props.row)"
+                  >
+                    <q-item-section side>
+                      <q-icon
+                        :name="
+                          props.row.hidden ? 'visibility' : 'visibility_off'
+                        "
+                      />
+                    </q-item-section>
+                    <q-item-section>{{
+                      props.row.hidden
+                        ? $t("scriptManager.showScript")
+                        : $t("scriptManager.hideScript")
+                    }}</q-item-section>
+                  </q-item>
+
+                  <q-separator></q-separator>
+
+                  <q-item clickable v-close-popup>
+                    <q-item-section>{{
+                      $t("scriptsCommon.close")
+                    }}</q-item-section>
+                  </q-item>
+                </q-list>
+              </q-menu>
+              <!-- favorite -->
+              <q-td key="favorite" :props="props">
+                <q-icon
+                  v-if="props.row.favorite"
+                  color="warning"
+                  name="star"
+                  size="sm"
+                />
+              </q-td>
+              <!-- shell icon -->
+              <q-td key="shell" :props="props">
+                <q-icon
+                  v-if="props.row.shell === 'powershell'"
+                  name="mdi-powershell"
+                  class="obs-text-muted"
+                  size="sm"
+                >
+                  <q-tooltip>{{
+                    $t("scriptsCommon.shellPowershell")
+                  }}</q-tooltip>
+                </q-icon>
+                <q-icon
+                  v-else-if="props.row.shell === 'python'"
+                  name="mdi-language-python"
+                  class="obs-text-muted"
+                  size="sm"
+                >
+                  <q-tooltip>{{ $t("scriptsCommon.shellPython") }}</q-tooltip>
+                </q-icon>
+                <q-icon
+                  v-else-if="props.row.shell === 'cmd'"
+                  name="mdi-microsoft-windows"
+                  class="obs-text-muted"
+                  size="sm"
+                >
+                  <q-tooltip>{{ $t("scriptsCommon.shellBatch") }}</q-tooltip>
+                </q-icon>
+                <q-icon
+                  v-else-if="props.row.shell === 'shell'"
+                  size="sm"
+                  name="mdi-bash"
+                  class="obs-text-muted"
+                >
+                  <q-tooltip>{{ $t("scriptsCommon.shellShell") }}</q-tooltip>
+                </q-icon>
+                <q-icon
+                  v-else-if="props.row.shell === 'nushell'"
+                  size="sm"
+                  name="mdi-code-greater-than"
+                  class="obs-text-muted"
+                >
+                  <q-tooltip>{{ $t("scriptsCommon.shellNushell") }}</q-tooltip>
+                </q-icon>
+                <q-icon
+                  v-else-if="props.row.shell === 'deno'"
+                  size="sm"
+                  name="mdi-language-typescript"
+                  class="obs-text-muted"
+                >
+                  <q-tooltip>{{ $t("scriptsCommon.shellDeno") }}</q-tooltip>
+                </q-icon>
+              </q-td>
+              <!-- supported platforms -->
+              <q-td key="supported_platforms" :props="props">
+                <q-badge
+                  v-if="
+                    !props.row.supported_platforms ||
+                    props.row.supported_platforms.length === 0
+                  "
+                  color="grey"
+                  class="obs-chip-neutral"
+                  >{{ $t("scriptManager.platformAll") }}</q-badge
+                >
+                <q-badge
+                  v-else
+                  v-for="plat in props.row.supported_platforms"
+                  :key="plat"
+                  color="grey"
+                  class="obs-chip-neutral q-pr-xs"
+                  >{{ capitalize(plat) }}</q-badge
+                >
+              </q-td>
+              <!-- name -->
+              <q-td
+                key="name"
+                :props="props"
+                :class="{ 'obs-text-muted': props.row.hidden }"
               >
-                {{ props.row.name }}
-              </q-tooltip>
-              <q-tooltip :delay="600">{{
-                $t("scriptManager.idLabel", { id: props.row.id })
-              }}</q-tooltip>
-            </q-td>
-            <!-- args -->
-            <q-td key="args" :props="props" class="mono">
-              <span v-if="props.row.args.length > 0">
-                {{ truncateText(props.row.args.toString(), 30) }}
+                <!-- marca de plantilla propia de Observer RMM -->
+                <img
+                  v-if="props.row.script_type === 'builtin'"
+                  class="obs-brand-mark vertical-middle"
+                  :src="ormmMark"
+                  style="height: 20px; width: 20px"
+                  :alt="$t('scriptManager.templateMarkTip')"
+                />
+                <!-- Host enfocable de la fila: la ÚNICA parada de tabulador de
+                     la tabla. -->
+                <span
+                  class="obs-rej__host"
+                  :data-fila="props.rowIndex"
+                  :tabindex="props.rowIndex === filaFoco ? 0 : -1"
+                  @focus="filaFoco = props.rowIndex"
+                  @keydown.enter.prevent="abrirFila(props.row)"
+                  @keydown.space.prevent="abrirFila(props.row)"
+                  >{{ truncateText(props.row.name, 50) }}</span
+                >
                 <q-tooltip
-                  class="mono"
-                  v-if="props.row.args.toString().length > 30"
+                  v-if="props.row.name.length > 50"
                   style="font-size: 12px"
                 >
-                  {{ props.row.args }}
+                  {{ props.row.name }}
                 </q-tooltip>
-              </span>
-            </q-td>
+                <q-tooltip :delay="600">{{
+                  $t("scriptManager.idLabel", { id: props.row.id })
+                }}</q-tooltip>
+              </q-td>
+              <!-- args -->
+              <q-td key="args" :props="props" class="mono">
+                <span v-if="props.row.args.length > 0">
+                  {{ truncateText(props.row.args.toString(), 30) }}
+                  <q-tooltip
+                    class="mono"
+                    v-if="props.row.args.toString().length > 30"
+                    style="font-size: 12px"
+                  >
+                    {{ props.row.args }}
+                  </q-tooltip>
+                </span>
+              </q-td>
 
-            <q-td key="category" :props="props">{{ props.row.category }}</q-td>
-            <q-td key="desc" :props="props">
-              {{ truncateText(props.row.description, 30) }}
-              <q-tooltip
-                v-if="props.row.description.length > 30"
-                style="font-size: 12px"
-                >{{ props.row.description }}</q-tooltip
-              >
-            </q-td>
-            <q-td key="default_timeout" :props="props" class="mono">{{
-              props.row.default_timeout
-            }}</q-td>
-            <q-td key="actions" :props="props" auto-width @click.stop>
-              <q-btn
-                flat
-                dense
-                round
-                icon="more_horiz"
-                :aria-label="$t('scriptManager.rowActions')"
-              >
-                <q-menu>
-                  <q-list dense style="min-width: 200px">
-                    <q-item
-                      v-for="a in rowActions(props.row)"
-                      :key="a.key"
-                      clickable
-                      v-close-popup
-                      :disable="a.disable"
-                      @click="a.run"
-                    >
-                      <q-item-section side><q-icon :name="a.icon" /></q-item-section>
-                      <q-item-section>{{ a.label }}</q-item-section>
-                    </q-item>
-                  </q-list>
-                </q-menu>
-              </q-btn>
-            </q-td>
-            <q-td></q-td>
-          </q-tr>
-        </template>
-      </observer-table>
+              <q-td key="category" :props="props">{{
+                props.row.category
+              }}</q-td>
+              <q-td key="desc" :props="props">
+                {{ truncateText(props.row.description, 30) }}
+                <q-tooltip
+                  v-if="props.row.description.length > 30"
+                  style="font-size: 12px"
+                  >{{ props.row.description }}</q-tooltip
+                >
+              </q-td>
+              <q-td key="default_timeout" :props="props" class="mono">{{
+                props.row.default_timeout
+              }}</q-td>
+              <q-td key="actions" :props="props" auto-width @click.stop>
+                <!-- Con el nombre visible es un control más de la fila
+                     (`tabindex="-1"`, se llega con la flecha derecha); con el
+                     nombre oculto es el host. -->
+                <q-btn
+                  flat
+                  dense
+                  round
+                  icon="more_horiz"
+                  :aria-label="$t('scriptManager.rowActions')"
+                  :class="{ 'obs-rej__host': !nombreVisible(props.cols) }"
+                  :data-fila="
+                    nombreVisible(props.cols) ? undefined : props.rowIndex
+                  "
+                  :tabindex="
+                    !nombreVisible(props.cols) && props.rowIndex === filaFoco
+                      ? 0
+                      : -1
+                  "
+                  @focus="filaFoco = props.rowIndex"
+                >
+                  <q-menu>
+                    <q-list dense style="min-width: 200px">
+                      <q-item
+                        v-for="a in rowActions(props.row)"
+                        :key="a.key"
+                        clickable
+                        v-close-popup
+                        :disable="a.disable"
+                        @click="a.run"
+                      >
+                        <q-item-section side
+                          ><q-icon :name="a.icon"
+                        /></q-item-section>
+                        <q-item-section>{{ a.label }}</q-item-section>
+                      </q-item>
+                    </q-list>
+                  </q-menu>
+                </q-btn>
+              </q-td>
+              <q-td></q-td>
+            </q-tr>
+          </template>
+        </observer-table>
+      </div>
     </q-card>
   </component>
 </template>
@@ -962,6 +1022,7 @@ import {
 } from "@/api/scripts";
 import { capitalize, truncateText } from "@/utils/format";
 import { notifySuccess } from "@/utils/notify";
+import { usarRejillaTabla } from "@/composables/rejillaTabla";
 
 // ui imports
 import ScriptUploadModal from "@/components/scripts/ScriptUploadModal.vue";
@@ -1143,6 +1204,31 @@ export default {
     const tableView = useStorage(`${storageKey}tableView`, true);
     const expanded = useStorage(`${storageKey}expanded`, []);
     const loading = ref(false);
+
+    // 050 (V2-G15, lote T sobre 6077156): rejilla de teclado sobre la tabla
+    // virtual. 🪤 `observer-table` envuelve la `q-table` y no la expone: el
+    // `scrollTo` por índice y `filteredSortedRows` viven en su `ref` interno
+    // `observerTable` (igual que en `ScheduleTable.vue`).
+    const tablaRejilla = ref(null);
+    const qTablaRejilla = computed(
+      () => tablaRejilla.value?.$refs?.observerTable ?? null,
+    );
+    const { filaFoco, alEntrarFoco, alTeclaRejilla, alDesplazarVirtual } =
+      usarRejillaTabla({
+        refTabla: qTablaRejilla,
+        filas: () => visibleScripts.value,
+      });
+
+    // Si el selector de columnas ocultó el nombre, el host es el ⋯.
+    function nombreVisible(cols) {
+      return (cols || []).some((c) => c.name === "name");
+    }
+
+    // Enter/Espacio sobre el host: lo mismo que el doble clic de la fila.
+    function abrirFila(row) {
+      if (row.script_type === "builtin") viewCodeModal(row);
+      else editScriptModal(row);
+    }
 
     const visibleScripts = computed(() => {
       if (showHiddenScripts.value) {
@@ -1485,6 +1571,15 @@ export default {
 
       // table and tree view methods
       tree,
+
+      // 050 (V2-G15): rejilla de teclado
+      tablaRejilla,
+      filaFoco,
+      alEntrarFoco,
+      alTeclaRejilla,
+      alDesplazarVirtual,
+      nombreVisible,
+      abrirFila,
       setShowScriptTemplates: (show) =>
         store.dispatch("setShowScriptTemplates", show),
 

@@ -25,10 +25,26 @@ import { ref, nextTick } from "vue";
  * cada 🪤 es una corrección que costó una medición.
  */
 
-/** Selector de los controles de una fila, para moverse DENTRO de ella. */
+/**
+ * Selector de los controles de una fila, para moverse DENTRO de ella.
+ *
+ * 🪤 050 (V2-G15, lote T sobre 6077156): los controles con ROL ARIA entran
+ * aunque lleven `tabindex="-1"`. El patrón les pone `-1` a todos los controles
+ * de la fila para que el host sea la única parada, y con eso la regla
+ * `[tabindex]:not([tabindex="-1"])` los dejaba FUERA de las flechas: la raíz de
+ * un `q-checkbox` o `q-toggle` es un `div` con `role` y sin nada nativo
+ * visible (su `<input>` lleva `.hidden`, y el filtro de `offsetParent` lo
+ * descarta), y lo mismo un `span role="button"`. Es decir, la casilla quedaba
+ * sin parada de TAB y también sin flecha: inalcanzable. Los deshabilitados
+ * (`aria-disabled`) no entran, porque no hay nada que hacer en ellos.
+ */
 const CONTROLES_DE_FILA =
   'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"]),' +
-  '[contenteditable="true"]';
+  '[contenteditable="true"],' +
+  '[role="button"]:not([aria-disabled="true"]),' +
+  '[role="link"]:not([aria-disabled="true"]),' +
+  '[role="checkbox"]:not([aria-disabled="true"]),' +
+  '[role="switch"]:not([aria-disabled="true"])';
 
 /**
  * 🪤 Dónde aterriza el foco cuando el reciclaje destruye el nodo enfocado.
@@ -68,9 +84,19 @@ export function crearRejilla(ctx) {
    * un índice que no existe. `filteredSortedRows` es la lista que la propia
    * `q-table` renderiza; `filas()` queda sólo como respaldo para cuando la
    * instancia todavía no está montada.
+   *
+   * 🪤 050 (V2-G15, lote T sobre 6077156): y con PAGINACIÓN del lado del
+   * cliente tampoco es `filteredSortedRows`, que es la lista ENTERA: el
+   * scroller virtual sólo tiene la página, y `scrollTo` cuenta desde el
+   * principio de la página. Por eso se prefiere `computedRows` (la página que
+   * se renderiza), que sin paginación (`rowsPerPage: 0`) es la misma lista que
+   * `filteredSortedRows`. La tabla paginada pone en `data-fila` el índice EN
+   * la página (`pageIndex`), no `rowIndex`.
    */
   function ultimaFila() {
     const tabla = ctx.tabla();
+    const pagina = tabla && tabla.computedRows;
+    if (Array.isArray(pagina)) return pagina.length - 1;
     const vistas = tabla && tabla.filteredSortedRows;
     if (Array.isArray(vistas)) return vistas.length - 1;
     return (ctx.filas() || []).length - 1;
@@ -112,7 +138,8 @@ export function crearRejilla(ctx) {
    * rejilla también la tiene. Se exige además que esté dentro de ESTA tabla.
    */
   function esHost(t) {
-    if (!t || !t.classList || !t.classList.contains(ctx.claseHost())) return false;
+    if (!t || !t.classList || !t.classList.contains(ctx.claseHost()))
+      return false;
     const r = raiz();
     return r === document || r.contains(t);
   }
@@ -317,7 +344,30 @@ export function crearRejilla(ctx) {
     const j = Math.max(0, Math.min(ctrls.length - 1, (i < 0 ? 0 : i) + paso));
     if (j === i) return false;
     ctrls[j].focus({ preventScroll: true });
+    traerAlaVistaEnHorizontal(ctrls[j]);
     return true;
+  }
+
+  /**
+   * 🔴 050 (V2-G15, sondas f85dc1e): `preventScroll` evita el arrastre VERTICAL
+   * que desincroniza la fila reciclada, pero también dejaba sin mover el
+   * HORIZONTAL. Medido en el diálogo del gestor de scripts a 1440: la tabla
+   * mide 1693 px dentro de un scroller de 1338, y la flecha derecha enfocaba el
+   * ⋯ en x=1646, fuera de la ventana y sin anillo visible. La fila ya está a la
+   * vista (la flecha se mueve DENTRO de ella), así que acá solo se corre el
+   * `scrollLeft` del scroller de la tabla, nunca el `scrollTop`.
+   */
+  function traerAlaVistaEnHorizontal(el) {
+    const scroller = el.closest(".q-table__middle");
+    if (!scroller) return;
+    const r = el.getBoundingClientRect();
+    const rs = scroller.getBoundingClientRect();
+    const margen = 8;
+    if (r.right > rs.right - margen) {
+      scroller.scrollLeft += r.right - rs.right + margen;
+    } else if (r.left < rs.left + margen) {
+      scroller.scrollLeft -= rs.left + margen - r.left;
+    }
   }
 
   /**

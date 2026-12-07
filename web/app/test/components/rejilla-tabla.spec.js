@@ -66,6 +66,7 @@ function contexto(nFilas, opciones = {}) {
     tabla: () => ({
       scrollTo: (i) => estado.scrollA.push(i),
       filteredSortedRows: opciones.filtradas,
+      computedRows: opciones.pagina,
     }),
     claseHost: () => "obs-rej__host",
     leerFoco: () => estado.foco,
@@ -529,9 +530,23 @@ describe("rejilla: asomar la fila que quedó fuera de la ventana", () => {
     });
     return { tbody, hosts, llamadas };
   }
-  const dentro = { top: 300, bottom: 314, left: 10, right: 120, height: 14, width: 110 };
+  const dentro = {
+    top: 300,
+    bottom: 314,
+    left: 10,
+    right: 120,
+    height: 14,
+    width: 110,
+  };
   // 0,8 px visibles de 14, que es el caso medido
-  const alBorde = { top: 756.2, bottom: 770.2, left: 10, right: 120, height: 14, width: 110 };
+  const alBorde = {
+    top: 756.2,
+    bottom: 770.2,
+    left: 10,
+    right: 120,
+    height: 14,
+    width: 110,
+  };
 
   beforeEach(() => {
     window.innerHeight = 757;
@@ -546,7 +561,10 @@ describe("rejilla: asomar la fila que quedó fuera de la ventana", () => {
     rejilla.enfocar(1, 16);
     expect(llamadas).toHaveLength(1);
     expect(llamadas[0].fila).toBe(1);
-    expect(llamadas[0].opciones).toEqual({ block: "nearest", inline: "nearest" });
+    expect(llamadas[0].opciones).toEqual({
+      block: "nearest",
+      inline: "nearest",
+    });
     expect(estado.moviendo).toBe(false);
   });
 
@@ -571,5 +589,103 @@ describe("rejilla: asomar la fila que quedó fuera de la ventana", () => {
     rejilla.enfocar(1, 16);
     expect(llamadas).toHaveLength(1);
     expect(document.activeElement).toBe(hosts[1]);
+  });
+});
+
+// 050 (V2-G15, lote T sobre 6077156). Dos huecos que dejaban la rejilla a medias
+// en las tablas del lote T: la casilla o el `span role="button"` de la fila con
+// `tabindex="-1"` quedaban fuera del selector de controles (sin TAB y sin
+// flecha), y en una tabla PAGINADA el tope salía de la lista entera, no de la
+// página que el scroller virtual tiene.
+describe("rejilla: controles con rol ARIA y tabindex -1 (lote T)", () => {
+  function filaConControles(crear) {
+    document.body.innerHTML = "";
+    const tabla = document.createElement("table");
+    const tbody = document.createElement("tbody");
+    tbody.className = "q-virtual-scroll__content";
+    tbody.tabIndex = -1;
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    const host = document.createElement("span");
+    host.className = "obs-rej__host";
+    host.setAttribute("data-fila", "0");
+    host.tabIndex = 0;
+    td.appendChild(host);
+    for (const el of crear()) td.appendChild(el);
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    tabla.appendChild(tbody);
+    document.body.appendChild(tabla);
+    return host;
+  }
+
+  function flecha(key) {
+    const ev = { key, target: document.activeElement, preventDefault: vi.fn() };
+    return ev;
+  }
+
+  it("la flecha derecha llega a un q-checkbox con tabindex -1 (raíz div role=checkbox)", () => {
+    const host = filaConControles(() => {
+      // Así lo dibuja Quasar: la raíz con rol y `tabindex`, y un <input>
+      // nativo oculto (`.hidden`) que el filtro de visibilidad descarta.
+      const caja = document.createElement("div");
+      caja.className = "q-checkbox";
+      caja.setAttribute("role", "checkbox");
+      caja.setAttribute("tabindex", "-1");
+      const nativo = document.createElement("input");
+      nativo.className = "hidden";
+      Object.defineProperty(nativo, "offsetParent", { get: () => null });
+      caja.appendChild(nativo);
+      return [caja];
+    });
+    const { rejilla } = contexto(1);
+    host.focus();
+    const ev = flecha("ArrowRight");
+    rejilla.alTecla(ev);
+    expect(ev.preventDefault).toHaveBeenCalled();
+    expect(document.activeElement.getAttribute("role")).toBe("checkbox");
+  });
+
+  it("la flecha derecha llega a un span role=button con tabindex -1", () => {
+    const host = filaConControles(() => {
+      const ver = document.createElement("span");
+      ver.setAttribute("role", "button");
+      ver.setAttribute("tabindex", "-1");
+      ver.textContent = "ver sedes";
+      return [ver];
+    });
+    const { rejilla } = contexto(1);
+    host.focus();
+    rejilla.alTecla(flecha("ArrowRight"));
+    expect(document.activeElement.textContent).toBe("ver sedes");
+  });
+
+  it("un control deshabilitado (aria-disabled) no entra en la fila", () => {
+    const host = filaConControles(() => {
+      const caja = document.createElement("div");
+      caja.setAttribute("role", "checkbox");
+      caja.setAttribute("tabindex", "-1");
+      caja.setAttribute("aria-disabled", "true");
+      return [caja];
+    });
+    const { rejilla } = contexto(1);
+    host.focus();
+    const ev = flecha("ArrowRight");
+    rejilla.alTecla(ev);
+    expect(ev.preventDefault).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(host);
+  });
+});
+
+describe("rejilla: el tope en una tabla PAGINADA (lote T)", () => {
+  it("Fin va a la última fila de la PÁGINA, no a la última de la lista entera", () => {
+    montarTabla(50);
+    const { estado, rejilla } = contexto(300, {
+      filtradas: new Array(300).fill(0),
+      pagina: new Array(50).fill(0),
+    });
+    rejilla.mover(299);
+    expect(estado.foco).toBe(49);
+    expect(estado.scrollA).toEqual([49]);
   });
 });

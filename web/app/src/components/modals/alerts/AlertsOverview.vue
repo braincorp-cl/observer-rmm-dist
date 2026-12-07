@@ -100,139 +100,191 @@
       <q-separator />
 
       <q-card-section>
-        <q-table
-          :table-class="{
-            'table-bgcolor': !$q.dark.isActive,
-            'table-bgcolor-dark': $q.dark.isActive,
-          }"
-          class="audit-mgr-tbl-sticky"
-          :rows="alerts"
-          :columns="columns"
-          :rows-per-page-options="[25, 50, 100, 500, 1000]"
-          v-model:pagination="pagination"
-          :no-data-label="noDataText"
-          :visible-columns="visibleColumns"
-          v-model:selected="selectedAlerts"
-          selection="multiple"
-          binary-state-sort
-          row-key="id"
-          dense
-          virtual-scroll
-        >
-          <template v-slot:top>
-            <div class="col-1 q-table__title">
-              {{ $t("alertsOverview.alertsTitle") }}
-            </div>
+        <!-- 050 (V2-G15, lote T sobre 6077156): PATRÓN DE REJILLA
+             (composables/rejillaTabla.js). La casilla de selección y los
+             botones de resultados y de reactivar eran paradas de TAB por fila,
+             también en las filas que el desplazamiento virtual sobre-renderiza
+             fuera del contenedor, donde el anillo no se ve. La tabla pasa a ser
+             UNA parada (el host de la hora): flechas arriba/abajo mueven la
+             fila con `scrollTo` por índice, izquierda/derecha llegan a la
+             casilla y a los botones de la fila, y Espacio sobre el host
+             selecciona o deselecciona la fila. La casilla de «todas» del
+             encabezado sigue siendo su propia parada: el encabezado es
+             pegajoso y siempre está a la vista.
+             🪤 Esta tabla PAGINA del lado del cliente (25..1000 por página):
+             `data-fila` lleva el índice EN LA PÁGINA (`pageIndex`), que es el
+             que entiende el `scrollTo` del scroller virtual, no `rowIndex`. -->
+        <div @focusin="alEntrarFoco" @keydown="alTeclaRejilla">
+          <q-table
+            ref="tablaRejilla"
+            @virtual-scroll="alDesplazarVirtual"
+            :virtual-scroll-item-size="33"
+            :virtual-scroll-sticky-size-start="28"
+            :table-class="{
+              'table-bgcolor': !$q.dark.isActive,
+              'table-bgcolor-dark': $q.dark.isActive,
+            }"
+            class="audit-mgr-tbl-sticky"
+            :rows="alerts"
+            :columns="columns"
+            :rows-per-page-options="[25, 50, 100, 500, 1000]"
+            v-model:pagination="pagination"
+            :no-data-label="noDataText"
+            :visible-columns="visibleColumns"
+            v-model:selected="selectedAlerts"
+            selection="multiple"
+            binary-state-sort
+            row-key="id"
+            dense
+            virtual-scroll
+          >
+            <template v-slot:top>
+              <div class="col-1 q-table__title">
+                {{ $t("alertsOverview.alertsTitle") }}
+              </div>
 
-            <q-btn-dropdown
-              flat
-              :label="$t('alertsOverview.bulkActions')"
-              :disable="selectedAlerts.length === 0 || includeResolved"
-            >
-              <q-list dense>
-                <q-item
-                  clickable
-                  v-close-popup
-                  @click="snoozeAlertBulk(selectedAlerts)"
+              <q-btn-dropdown
+                flat
+                :label="$t('alertsOverview.bulkActions')"
+                :disable="selectedAlerts.length === 0 || includeResolved"
+              >
+                <q-list dense>
+                  <q-item
+                    clickable
+                    v-close-popup
+                    @click="snoozeAlertBulk(selectedAlerts)"
+                  >
+                    <q-item-section avatar>
+                      <q-icon name="alarm_off" />
+                    </q-item-section>
+                    <q-item-section>
+                      <q-item-label>{{
+                        $t("alertsOverview.snoozeAlerts")
+                      }}</q-item-label>
+                    </q-item-section>
+                  </q-item>
+                  <q-item
+                    clickable
+                    v-close-popup
+                    @click="resolveAlertBulk(selectedAlerts)"
+                  >
+                    <q-item-section avatar>
+                      <q-icon name="flag" />
+                    </q-item-section>
+                    <q-item-section>
+                      <q-item-label>{{
+                        $t("alertsOverview.resolveAlerts")
+                      }}</q-item-label>
+                    </q-item-section>
+                  </q-item>
+                </q-list>
+              </q-btn-dropdown>
+            </template>
+
+            <!-- La casilla de selección de la fila, la misma que dibuja Quasar
+               por defecto pero fuera del orden de tabulación. -->
+            <template v-slot:body-selection="scope">
+              <q-checkbox
+                v-model="scope.selected"
+                tabindex="-1"
+                :color="scope.color"
+                :dark="scope.dark"
+                :dense="scope.dense"
+              />
+            </template>
+
+            <!-- Host enfocable de la fila: la ÚNICA parada de tabulador de la
+               tabla. -->
+            <template v-slot:body-cell-alert_time="props">
+              <q-td :props="props">
+                <span
+                  class="obs-rej__host"
+                  :data-fila="props.pageIndex"
+                  :tabindex="props.pageIndex === filaFoco ? 0 : -1"
+                  @focus="filaFoco = props.pageIndex"
+                  @keydown.space.prevent="alternarSeleccion(props.row)"
+                  >{{ props.value }}</span
                 >
-                  <q-item-section avatar>
-                    <q-icon name="alarm_off" />
-                  </q-item-section>
-                  <q-item-section>
-                    <q-item-label>{{
-                      $t("alertsOverview.snoozeAlerts")
-                    }}</q-item-label>
-                  </q-item-section>
-                </q-item>
-                <q-item
-                  clickable
-                  v-close-popup
-                  @click="resolveAlertBulk(selectedAlerts)"
+              </q-td>
+            </template>
+
+            <template v-slot:body-cell-actions="props">
+              <q-td :props="props">
+                <q-btn
+                  v-if="props.row.action_run"
+                  flat
+                  round
+                  dense
+                  size="sm"
+                  tabindex="-1"
+                  icon="mdi-archive-alert"
+                  :aria-label="$t('alertsOverview.showFailureResults')"
+                  @click="showScriptOutput(props.row, true)"
                 >
-                  <q-item-section avatar>
-                    <q-icon name="flag" />
-                  </q-item-section>
-                  <q-item-section>
-                    <q-item-label>{{
-                      $t("alertsOverview.resolveAlerts")
-                    }}</q-item-label>
-                  </q-item-section>
-                </q-item>
-              </q-list>
-            </q-btn-dropdown>
-          </template>
+                  <q-tooltip>{{
+                    $t("alertsOverview.showFailureResults")
+                  }}</q-tooltip>
+                </q-btn>
+                <q-btn
+                  v-if="props.row.resolved_action_run"
+                  flat
+                  round
+                  dense
+                  size="sm"
+                  tabindex="-1"
+                  icon="mdi-archive-check"
+                  :aria-label="$t('alertsOverview.showResolvedResults')"
+                  @click="showScriptOutput(props.row, false)"
+                >
+                  <q-tooltip>{{
+                    $t("alertsOverview.showResolvedResults")
+                  }}</q-tooltip>
+                </q-btn>
+                <q-icon
+                  v-if="!props.row.resolved && !props.row.snoozed"
+                  name="snooze"
+                  size="sm"
+                  class="cursor-pointer"
+                  @click="snoozeAlert(props.row)"
+                >
+                  <q-tooltip>{{ $t("alertsOverview.snoozeAlert") }}</q-tooltip>
+                </q-icon>
+                <q-btn
+                  v-else-if="!props.row.resolved && props.row.snoozed"
+                  flat
+                  round
+                  dense
+                  size="sm"
+                  tabindex="-1"
+                  icon="alarm_off"
+                  :aria-label="$t('alertsOverview.unsnoozeAlert')"
+                  @click="unsnoozeAlert(props.row)"
+                >
+                  <q-tooltip>{{
+                    $t("alertsOverview.unsnoozeAlert")
+                  }}</q-tooltip>
+                </q-btn>
+                <q-icon
+                  v-if="!props.row.resolved"
+                  name="flag"
+                  size="sm"
+                  class="cursor-pointer"
+                  @click="resolveAlert(props.row)"
+                >
+                  <q-tooltip>{{ $t("alertsOverview.resolveAlert") }}</q-tooltip>
+                </q-icon>
+              </q-td>
+            </template>
 
-          <template v-slot:body-cell-actions="props">
-            <q-td :props="props">
-              <q-btn
-                v-if="props.row.action_run"
-                flat
-                round
-                dense
-                size="sm"
-                icon="mdi-archive-alert"
-                :aria-label="$t('alertsOverview.showFailureResults')"
-                @click="showScriptOutput(props.row, true)"
-              >
-                <q-tooltip>{{
-                  $t("alertsOverview.showFailureResults")
-                }}</q-tooltip>
-              </q-btn>
-              <q-btn
-                v-if="props.row.resolved_action_run"
-                flat
-                round
-                dense
-                size="sm"
-                icon="mdi-archive-check"
-                :aria-label="$t('alertsOverview.showResolvedResults')"
-                @click="showScriptOutput(props.row, false)"
-              >
-                <q-tooltip>{{
-                  $t("alertsOverview.showResolvedResults")
-                }}</q-tooltip>
-              </q-btn>
-              <q-icon
-                v-if="!props.row.resolved && !props.row.snoozed"
-                name="snooze"
-                size="sm"
-                class="cursor-pointer"
-                @click="snoozeAlert(props.row)"
-              >
-                <q-tooltip>{{ $t("alertsOverview.snoozeAlert") }}</q-tooltip>
-              </q-icon>
-              <q-btn
-                v-else-if="!props.row.resolved && props.row.snoozed"
-                flat
-                round
-                dense
-                size="sm"
-                icon="alarm_off"
-                :aria-label="$t('alertsOverview.unsnoozeAlert')"
-                @click="unsnoozeAlert(props.row)"
-              >
-                <q-tooltip>{{ $t("alertsOverview.unsnoozeAlert") }}</q-tooltip>
-              </q-btn>
-              <q-icon
-                v-if="!props.row.resolved"
-                name="flag"
-                size="sm"
-                class="cursor-pointer"
-                @click="resolveAlert(props.row)"
-              >
-                <q-tooltip>{{ $t("alertsOverview.resolveAlert") }}</q-tooltip>
-              </q-icon>
-            </q-td>
-          </template>
-
-          <template v-slot:body-cell-severity="props">
-            <q-td :props="props">
-              <q-badge :color="alertColor(props.row.severity)">{{
-                capitalize(props.row.severity)
-              }}</q-badge>
-            </q-td>
-          </template>
-        </q-table>
+            <template v-slot:body-cell-severity="props">
+              <q-td :props="props">
+                <q-badge :color="alertColor(props.row.severity)">{{
+                  capitalize(props.row.severity)
+                }}</q-badge>
+              </q-td>
+            </template>
+          </q-table>
+        </div>
       </q-card-section>
     </q-card>
   </q-dialog>
@@ -243,11 +295,13 @@ import mixins from "@/mixins/mixins";
 import ScriptOutput from "@/components/checks/ScriptOutput.vue";
 import { computed } from "vue";
 import { useStore } from "vuex";
+import { mixinRejillaTabla } from "@/composables/rejillaTabla";
 
 export default {
   name: "AlertsOverview",
   emits: ["hide"],
-  mixins: [mixins],
+  // 🪤 UNA sola clave `mixins`: una segunda PISA a la primera.
+  mixins: [mixins, mixinRejillaTabla],
   setup() {
     // setup vuex store
     const store = useStore();
@@ -275,6 +329,13 @@ export default {
     };
   },
   computed: {
+    // 050 (V2-G15, lote T sobre 6077156): contrato del patrón de rejilla.
+    rejillaFilas() {
+      return this.alerts;
+    },
+    rejillaRef() {
+      return "tablaRejilla";
+    },
     severityOptions() {
       return [
         { label: this.$t("alertsOverview.sevInfo"), value: "info" },
@@ -402,7 +463,29 @@ export default {
       });
     },
   },
+  watch: {
+    // 050 (V2-G15, lote T sobre 6077156): al cambiar de página, de orden o de
+    // resultados, la fila con la parada de TAB puede no existir en la página
+    // nueva y la tabla quedaría sin parada: vuelve a la primera.
+    pagination: {
+      deep: true,
+      handler() {
+        this.filaFoco = 0;
+      },
+    },
+    alerts() {
+      this.filaFoco = 0;
+    },
+  },
   methods: {
+    // 050 (V2-G15, lote T sobre 6077156): Espacio sobre el host de la fila la
+    // selecciona o la deselecciona, igual que la casilla.
+    alternarSeleccion(row) {
+      const ya = this.selectedAlerts.some((a) => a.id === row.id);
+      this.selectedAlerts = ya
+        ? this.selectedAlerts.filter((a) => a.id !== row.id)
+        : this.selectedAlerts.concat([row]);
+    },
     getClients() {
       this.$axios.get("/clients/").then((r) => {
         this.clientsOptions = Object.freeze(

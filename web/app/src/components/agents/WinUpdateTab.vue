@@ -6,238 +6,266 @@
     {{ $t("agentTabs.common.windowsOnly") }}
   </div>
   <div v-else>
-    <q-table
-      dense
-      :table-class="{
-        'table-bgcolor': !$q.dark.isActive,
-        'table-bgcolor-dark': $q.dark.isActive,
-      }"
-      class="tabs-tbl-sticky"
-      :style="{ 'max-height': tabHeight }"
-      :rows="updates"
-      :columns="columns"
-      v-model:pagination="pagination"
-      :filter="filter"
-      row-key="id"
-      binary-state-sort
-      virtual-scroll
-      :loading="loading"
-      :rows-per-page-options="[0]"
-      :no-data-label="$t('agentTabs.patches.noUpdates')"
-    >
-      <template v-slot:top>
-        <q-btn
-          dense
-          flat
-          push
-          @click="getUpdates"
-          icon="refresh"
-          class="q-mr-sm"
-        />
-        <q-btn
-          :label="$t('agentTabs.patches.runUpdateScan')"
-          dense
-          flat
-          push
-          no-caps
-          @click="updateScan"
-          class="q-mr-sm"
-        />
-        <q-btn
-          :label="$t('agentTabs.patches.installApproved')"
-          dense
-          flat
-          push
-          no-caps
-          @click="installUpdates"
-          class="q-mr-sm"
-        />
-        <q-space />
+    <!-- 050 (V2-G15, lote T sobre 6077156): PATRÓN DE REJILLA
+         (composables/rejillaTabla.js). El botón de política y el enlace de la
+         descripción eran una parada de TAB por fila, también en las filas que
+         el desplazamiento virtual sobre-renderiza fuera del contenedor, donde
+         el anillo no se ve. La tabla pasa a ser UNA parada (el host del
+         nombre): flechas arriba/abajo mueven la fila con `scrollTo` por
+         índice, izquierda/derecha llegan al botón de política y al enlace,
+         Enter/Espacio abren el detalle y la tecla Menú abre el menú contextual
+         de la fila. Los oyentes de la raíz atajan el foco que el reciclaje
+         sube al scroller. -->
+    <div @focusin="alEntrarFoco" @keydown="alTeclaRejilla">
+      <q-table
+        ref="tablaRejilla"
+        @virtual-scroll="alDesplazarVirtual"
+        :virtual-scroll-item-size="33"
+        :virtual-scroll-sticky-size-start="28"
+        dense
+        :table-class="{
+          'table-bgcolor': !$q.dark.isActive,
+          'table-bgcolor-dark': $q.dark.isActive,
+        }"
+        class="tabs-tbl-sticky"
+        :style="{ 'max-height': tabHeight }"
+        :rows="updates"
+        :columns="columns"
+        v-model:pagination="pagination"
+        :filter="filter"
+        row-key="id"
+        binary-state-sort
+        virtual-scroll
+        :loading="loading"
+        :rows-per-page-options="[0]"
+        :no-data-label="$t('agentTabs.patches.noUpdates')"
+      >
+        <template v-slot:top>
+          <q-btn
+            dense
+            flat
+            push
+            @click="getUpdates"
+            icon="refresh"
+            class="q-mr-sm"
+          />
+          <q-btn
+            :label="$t('agentTabs.patches.runUpdateScan')"
+            dense
+            flat
+            push
+            no-caps
+            @click="updateScan"
+            class="q-mr-sm"
+          />
+          <q-btn
+            :label="$t('agentTabs.patches.installApproved')"
+            dense
+            flat
+            push
+            no-caps
+            @click="installUpdates"
+            class="q-mr-sm"
+          />
+          <q-space />
 
-        <q-input
-          v-model="filter"
-          outlined
-          :label="$t('agentTabs.common.search')"
-          dense
-          clearable
-          class="q-pr-sm"
-        >
-          <template v-slot:prepend>
-            <q-icon name="search" />
-          </template>
-        </q-input>
-        <export-table-btn :data="updates" :columns="columns" />
-      </template>
+          <q-input
+            v-model="filter"
+            outlined
+            :label="$t('agentTabs.common.search')"
+            dense
+            clearable
+            class="q-pr-sm"
+          >
+            <template v-slot:prepend>
+              <q-icon name="search" />
+            </template>
+          </q-input>
+          <export-table-btn :data="updates" :columns="columns" />
+        </template>
 
-      <template v-slot:loading>
-        <q-inner-loading showing color="secondary" />
-      </template>
+        <template v-slot:loading>
+          <q-inner-loading showing color="secondary" />
+        </template>
 
-      <template v-slot:body="props">
-        <q-tr :props="props">
-          <q-menu context-menu>
-            <q-list dense style="min-width: 100px">
-              <q-item
-                v-if="!props.row.installed"
-                clickable
-                v-close-popup
-                @click="editWinUpdate(props.row.id, 'inherit')"
+        <template v-slot:body="props">
+          <q-tr :props="props">
+            <q-menu context-menu>
+              <q-list dense style="min-width: 100px">
+                <q-item
+                  v-if="!props.row.installed"
+                  clickable
+                  v-close-popup
+                  @click="editWinUpdate(props.row.id, 'inherit')"
+                >
+                  <q-item-section>{{
+                    $t("agentTabs.patches.inherit")
+                  }}</q-item-section>
+                </q-item>
+                <q-item
+                  v-if="!props.row.installed"
+                  clickable
+                  v-close-popup
+                  @click="editWinUpdate(props.row.id, 'approve')"
+                >
+                  <q-item-section>{{
+                    $t("agentTabs.patches.approve")
+                  }}</q-item-section>
+                </q-item>
+                <q-item
+                  v-if="!props.row.installed"
+                  clickable
+                  v-close-popup
+                  @click="editWinUpdate(props.row.id, 'ignore')"
+                >
+                  <q-item-section>{{
+                    $t("agentTabs.patches.ignore")
+                  }}</q-item-section>
+                </q-item>
+                <q-item
+                  v-if="!props.row.installed"
+                  clickable
+                  v-close-popup
+                  @click="editWinUpdate(props.row.id, 'nothing')"
+                >
+                  <q-item-section>{{
+                    $t("agentTabs.patches.doNothing")
+                  }}</q-item-section>
+                </q-item>
+              </q-list>
+            </q-menu>
+            <!-- policy -->
+            <q-td>
+              <q-icon
+                v-if="props.row.action === 'nothing'"
+                name="fiber_manual_record"
               >
-                <q-item-section>{{
-                  $t("agentTabs.patches.inherit")
-                }}</q-item-section>
-              </q-item>
-              <q-item
-                v-if="!props.row.installed"
-                clickable
-                v-close-popup
-                @click="editWinUpdate(props.row.id, 'approve')"
+                <q-tooltip>{{ $t("agentTabs.patches.doNothing") }}</q-tooltip>
+              </q-icon>
+              <q-icon
+                v-else-if="props.row.action === 'approve'"
+                name="fas fa-check"
+                color="info"
               >
-                <q-item-section>{{
-                  $t("agentTabs.patches.approve")
-                }}</q-item-section>
-              </q-item>
-              <q-item
-                v-if="!props.row.installed"
-                clickable
-                v-close-popup
-                @click="editWinUpdate(props.row.id, 'ignore')"
+                <q-tooltip>{{ $t("agentTabs.patches.approve") }}</q-tooltip>
+              </q-icon>
+              <q-icon
+                v-else-if="props.row.action === 'ignore'"
+                name="fas fa-ban"
+                :color="dash_negative_color"
               >
-                <q-item-section>{{
-                  $t("agentTabs.patches.ignore")
-                }}</q-item-section>
-              </q-item>
-              <q-item
-                v-if="!props.row.installed"
-                clickable
-                v-close-popup
-                @click="editWinUpdate(props.row.id, 'nothing')"
+                <q-tooltip>{{ $t("agentTabs.patches.ignore") }}</q-tooltip>
+              </q-icon>
+              <q-icon
+                v-else-if="props.row.action === 'inherit'"
+                name="fas fa-sitemap"
+                class="obs-icon-neutral"
               >
-                <q-item-section>{{
-                  $t("agentTabs.patches.doNothing")
-                }}</q-item-section>
-              </q-item>
-            </q-list>
-          </q-menu>
-          <!-- policy -->
-          <q-td>
-            <q-icon
-              v-if="props.row.action === 'nothing'"
-              name="fiber_manual_record"
-            >
-              <q-tooltip>{{ $t("agentTabs.patches.doNothing") }}</q-tooltip>
-            </q-icon>
-            <q-icon
-              v-else-if="props.row.action === 'approve'"
-              name="fas fa-check"
-              color="info"
-            >
-              <q-tooltip>{{ $t("agentTabs.patches.approve") }}</q-tooltip>
-            </q-icon>
-            <q-icon
-              v-else-if="props.row.action === 'ignore'"
-              name="fas fa-ban"
-              :color="dash_negative_color"
-            >
-              <q-tooltip>{{ $t("agentTabs.patches.ignore") }}</q-tooltip>
-            </q-icon>
-            <q-icon
-              v-else-if="props.row.action === 'inherit'"
-              name="fas fa-sitemap"
-              class="obs-icon-neutral"
-            >
-              <q-tooltip>{{ $t("agentTabs.patches.inherit") }}</q-tooltip>
-            </q-icon>
-            <!-- V2-G15: vía de teclado al mismo menú de política del clic derecho -->
-            <q-btn
-              v-if="!props.row.installed"
-              flat
-              dense
-              round
-              size="sm"
-              icon="more_vert"
-              :aria-label="$t('agentTabs.patches.changePolicy')"
-            >
-              <q-menu>
-                <q-list dense style="min-width: 100px">
-                  <q-item
-                    v-for="op in [
-                      ['inherit', 'inherit'],
-                      ['approve', 'approve'],
-                      ['ignore', 'ignore'],
-                      ['nothing', 'doNothing'],
-                    ]"
-                    :key="op[0]"
-                    clickable
-                    v-close-popup
-                    @click="editWinUpdate(props.row.id, op[0])"
-                  >
-                    <q-item-section>{{
-                      $t("agentTabs.patches." + op[1])
-                    }}</q-item-section>
-                  </q-item>
-                </q-list>
-              </q-menu>
-            </q-btn>
-          </q-td>
-          <q-td>
-            <q-icon
-              v-if="props.row.installed"
-              name="fas fa-check"
-              :color="dash_positive_color"
-            >
-              <q-tooltip>{{ $t("agentTabs.patches.installed") }}</q-tooltip>
-            </q-icon>
-            <q-icon
-              v-else-if="props.row.action == 'approve'"
-              name="fas fa-tasks"
-              color="info"
-            >
-              <q-tooltip>{{ $t("agentTabs.patches.pending") }}</q-tooltip>
-            </q-icon>
-            <q-icon
-              v-else-if="props.row.action == 'ignore'"
-              name="fas fa-ban"
-              :color="dash_negative_color"
-            >
-              <q-tooltip>{{ $t("agentTabs.patches.ignored") }}</q-tooltip>
-            </q-icon>
-            <q-icon
-              v-else
-              name="fas fa-exclamation"
-              :color="dash_warning_color"
-            >
-              <q-tooltip>{{ $t("agentTabs.patches.missing") }}</q-tooltip>
-            </q-icon>
-          </q-td>
-          <q-td>{{
-            !props.row.severity
-              ? $t("agentTabs.patches.other")
-              : props.row.severity
-          }}</q-td>
-          <!-- 046 (UI-I03): el texto recortado se lee completo en el tooltip,
+                <q-tooltip>{{ $t("agentTabs.patches.inherit") }}</q-tooltip>
+              </q-icon>
+              <!-- V2-G15: vía de teclado al mismo menú de política del clic derecho -->
+              <q-btn
+                v-if="!props.row.installed"
+                flat
+                dense
+                round
+                size="sm"
+                tabindex="-1"
+                icon="more_vert"
+                :aria-label="$t('agentTabs.patches.changePolicy')"
+              >
+                <q-menu>
+                  <q-list dense style="min-width: 100px">
+                    <q-item
+                      v-for="op in [
+                        ['inherit', 'inherit'],
+                        ['approve', 'approve'],
+                        ['ignore', 'ignore'],
+                        ['nothing', 'doNothing'],
+                      ]"
+                      :key="op[0]"
+                      clickable
+                      v-close-popup
+                      @click="editWinUpdate(props.row.id, op[0])"
+                    >
+                      <q-item-section>{{
+                        $t("agentTabs.patches." + op[1])
+                      }}</q-item-section>
+                    </q-item>
+                  </q-list>
+                </q-menu>
+              </q-btn>
+            </q-td>
+            <q-td>
+              <q-icon
+                v-if="props.row.installed"
+                name="fas fa-check"
+                :color="dash_positive_color"
+              >
+                <q-tooltip>{{ $t("agentTabs.patches.installed") }}</q-tooltip>
+              </q-icon>
+              <q-icon
+                v-else-if="props.row.action == 'approve'"
+                name="fas fa-tasks"
+                color="info"
+              >
+                <q-tooltip>{{ $t("agentTabs.patches.pending") }}</q-tooltip>
+              </q-icon>
+              <q-icon
+                v-else-if="props.row.action == 'ignore'"
+                name="fas fa-ban"
+                :color="dash_negative_color"
+              >
+                <q-tooltip>{{ $t("agentTabs.patches.ignored") }}</q-tooltip>
+              </q-icon>
+              <q-icon
+                v-else
+                name="fas fa-exclamation"
+                :color="dash_warning_color"
+              >
+                <q-tooltip>{{ $t("agentTabs.patches.missing") }}</q-tooltip>
+              </q-icon>
+            </q-td>
+            <q-td>{{
+              !props.row.severity
+                ? $t("agentTabs.patches.other")
+                : props.row.severity
+            }}</q-td>
+            <!-- 046 (UI-I03): el texto recortado se lee completo en el tooltip,
                como en Tareas y Chequeos. -->
-          <q-td
-            >{{ truncateText(props.row.title, 50) }}
-            <q-tooltip v-if="(props.row.title || '').length > 50">{{
-              props.row.title
-            }}</q-tooltip>
-          </q-td>
-          <q-td>
-            <a
-              href="#"
-              class="obs-mgr__link"
-              @click.prevent="showUpdateDetails(props.row)"
-              >{{ truncateText(props.row.description, 50) }}</a
-            >
-            <q-tooltip v-if="(props.row.description || '').length > 50">{{
-              props.row.description
-            }}</q-tooltip>
-          </q-td>
-          <q-td class="mono">{{ formatDate(props.row.date_installed) }}</q-td>
-        </q-tr>
-      </template>
-    </q-table>
+            <!-- Host enfocable de la fila: la ÚNICA parada de tabulador de la
+               tabla. -->
+            <q-td
+              ><span
+                class="obs-rej__host"
+                :data-fila="props.rowIndex"
+                :tabindex="props.rowIndex === filaFoco ? 0 : -1"
+                @focus="filaFoco = props.rowIndex"
+                @keydown.enter.prevent="showUpdateDetails(props.row)"
+                @keydown.space.prevent="showUpdateDetails(props.row)"
+                >{{ truncateText(props.row.title, 50) }}</span
+              >
+              <q-tooltip v-if="(props.row.title || '').length > 50">{{
+                props.row.title
+              }}</q-tooltip>
+            </q-td>
+            <q-td>
+              <a
+                href="#"
+                class="obs-mgr__link"
+                tabindex="-1"
+                @click.prevent="showUpdateDetails(props.row)"
+                >{{ truncateText(props.row.description, 50) }}</a
+              >
+              <q-tooltip v-if="(props.row.description || '').length > 50">{{
+                props.row.description
+              }}</q-tooltip>
+            </q-td>
+            <q-td class="mono">{{ formatDate(props.row.date_installed) }}</q-td>
+          </q-tr>
+        </template>
+      </q-table>
+    </div>
   </div>
 </template>
 
@@ -255,6 +283,7 @@ import {
 } from "@/api/winupdates";
 import { notifySuccess } from "@/utils/notify";
 import { truncateText } from "@/utils/format";
+import { usarRejillaTabla } from "@/composables/rejillaTabla";
 
 // ui imports
 import ExportTableBtn from "@/components/ui/ExportTableBtn.vue";
@@ -334,6 +363,15 @@ export default {
     });
     const loading = ref(false);
 
+    // 050 (V2-G15, lote T sobre 6077156): rejilla de teclado sobre la tabla
+    // virtual.
+    const tablaRejilla = ref(null);
+    const { filaFoco, alEntrarFoco, alTeclaRejilla, alDesplazarVirtual } =
+      usarRejillaTabla({
+        refTabla: tablaRejilla,
+        filas: () => updates.value,
+      });
+
     async function getUpdates() {
       loading.value = true;
       updates.value = await fetchAgentUpdates(selectedAgent.value);
@@ -411,6 +449,13 @@ export default {
       dash_positive_color,
       dash_warning_color,
       dash_negative_color,
+
+      // 050 (V2-G15): rejilla de teclado
+      tablaRejilla,
+      filaFoco,
+      alEntrarFoco,
+      alTeclaRejilla,
+      alDesplazarVirtual,
 
       // non-reactive data
       columns,
