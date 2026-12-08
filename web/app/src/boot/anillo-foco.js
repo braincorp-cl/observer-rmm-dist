@@ -86,6 +86,17 @@ function marcoPorTeclado(el) {
   );
 }
 
+const Z_NORMAL = "9400";
+// Por encima del velo de `$q.loading` (9998).
+const Z_SOBRE_VELO = "9999";
+
+function veloDeCargaVisible() {
+  for (const v of document.querySelectorAll(".q-loading")) {
+    if (v.getClientRects().length) return true;
+  }
+  return false;
+}
+
 function crear() {
   if (capa) return capa;
   capa = document.createElement("div");
@@ -99,7 +110,7 @@ function crear() {
     pointerEvents: "none",
     // Encima de los diálogos y menús de Quasar (6000-7000) y por debajo de sus
     // notificaciones (9500): el foco tiene que verse DENTRO de un diálogo.
-    zIndex: "9400",
+    zIndex: Z_NORMAL,
     // Las dos bandas, hacia afuera. La primera sombra se pinta encima, así que
     // --obs-focus-alt ocupa [0,2] y --obs-focus [2,4].
     boxShadow: "0 0 0 2px var(--obs-focus-alt), 0 0 0 4px var(--obs-focus)",
@@ -484,6 +495,12 @@ function pintar() {
   }
   const cs = getComputedStyle(caja);
   const c = crear();
+  // 🔴 V2-G15 (tanda sobre d1e5880, 2026-12-08): el velo de carga global de
+  // Quasar (`$q.loading`, z 9998) tapaba el anillo de un control que YA tenía
+  // el foco por teclado: medido en «Actualizar agentes», paradas 1 a 4 sobre la
+  // X del diálogo, con cero píxeles del token. Lo usan 37 componentes, así que
+  // se arregla acá: mientras hay un velo visible, la capa sube por encima de él.
+  c.style.zIndex = veloDeCargaVisible() ? Z_SOBRE_VELO : Z_NORMAL;
   c.style.display = "block";
   c.style.transform = `translate(${Math.round(rv.left)}px, ${Math.round(rv.top)}px)`;
   c.style.width = `${Math.round(rv.width)}px`;

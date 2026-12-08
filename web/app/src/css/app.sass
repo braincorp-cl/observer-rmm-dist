@@ -465,10 +465,9 @@ input[type="time"]
     border-color: var(--obs-muted)
   .q-table__bottom, .q-table__bottom .q-btn, .q-table__bottom .q-select
     color: var(--obs-muted)
-  // V2-G01: «Filas por página» y el contador de caracteres son conteos ⇒ mono
+  // V2-G01: el contador de caracteres es un conteo ⇒ mono. «Filas por página»
+  // va en Archivo como el resto del pie (tanda sobre d1e5880, 2026-12-08).
   .q-field__counter
-    font-family: $obs-font-mono
-  .q-table__bottom .q-field__native
     font-family: $obs-font-mono
   .q-table__card .q-table__top .q-btn:not([class*="bg-"]):not([class*="text-"])
     color: var(--obs-text-2)
@@ -1049,8 +1048,7 @@ svg.q-spinner
 .obs-mono-options .q-item__label
   font-family: $obs-font-mono
 .obs-mono-options .q-item__label.obs-ui-text,
-.obs-mono-values .q-field__native .obs-ui-text,
-.q-table__bottom .q-select .q-field__native .obs-ui-text
+.obs-mono-values .q-field__native .obs-ui-text
   font-family: $typography-font-family
 // Valor mostrado de un select múltiple armado con slot: separador entre ítems.
 .obs-sel-item + .obs-sel-item:before
@@ -1362,9 +1360,8 @@ svg.q-spinner
 .q-field__messages > div
   white-space: normal
   overflow-wrap: break-word
-// 050 (ola 6, G01): las filas por página de una tabla son un conteo (valor).
-.q-table__bottom .q-select .q-field__native
-  font-family: $obs-font-mono
+// 050 (G01, tanda sobre d1e5880): «Filas por página» NO es Mono. Ningún valor
+// de la lista cerrada lo nombra y el «1-N de M» del mismo pie va en Archivo.
 // 050 (ola 6, G01): el contador «N / máx» de un campo es un conteo (valor).
 .q-field__counter
   font-family: $obs-font-mono
