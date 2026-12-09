@@ -199,9 +199,11 @@ export default {
     // quasar dialogs
     function showScriptOutput(output) {
       if (!output) {
+        // 🟡 050 V2-G05 (lote U sobre 2e0db1a, Ud10; decisión del usuario
+        // 2026-12-09): «Aún no hay salida» no es un fallo, es algo pendiente.
         Notify.create({
           message: t("agentTabs.history.noOutputYet"),
-          type: "negative",
+          type: "info",
         });
         return;
       }

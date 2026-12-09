@@ -352,7 +352,7 @@ export default {
     rejillaRef() {
       return "tablaRejilla";
     },
-    ...mapState(["dash_positive_color", "dash_warning_color"]),
+    ...mapState(["dash_positive_color", "dash_info_color"]),
     columns() {
       return [
         { name: "smsalert", field: "text_alert", align: "left" },
@@ -415,9 +415,12 @@ export default {
       const actLabel = !action
         ? this.$t("policyChecksTab.actEnabled")
         : this.$t("policyChecksTab.actDisabled");
+      // 🟡 050 V2-G05 (lote U sobre 2e0db1a, Uv0): desactivar una alerta es un
+      // éxito, no una advertencia; el ámbar no tenía qué avisar. Info, como
+      // AgentTable para el mismo caso.
       const color = !action
         ? this.dash_positive_color
-        : this.dash_warning_color;
+        : this.dash_info_color;
       this.$axios
         .put(`/checks/${id}/`, data)
         .then(() => {

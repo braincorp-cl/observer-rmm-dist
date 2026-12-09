@@ -179,13 +179,18 @@
 
       <template v-slot:body-cell-entry_time="props">
         <q-td :props="props">
+          <!-- 🟡 050 V2-G15 (lote W sobre 2e0db1a, Wv0): con paginación de
+               servidor `rowIndex` = (página-1)·filas + pageIndex, y el núcleo de
+               la rejilla trabaja con el índice EN LA PÁGINA. Desde la página 2
+               ningún host coincidía con filaFoco y la tabla quedaba sin parada
+               de TAB. Va `pageIndex`, como en AlertsOverview. -->
           <span
             class="obs-rej__host"
-            :data-fila="props.rowIndex"
-            :tabindex="props.rowIndex === filaFoco ? 0 : -1"
+            :data-fila="props.pageIndex"
+            :tabindex="props.pageIndex === filaFoco ? 0 : -1"
             role="button"
             :aria-label="$t('auditManager.detail')"
-            @focus="filaFoco = props.rowIndex"
+            @focus="filaFoco = props.pageIndex"
             @keydown.enter.prevent="openAuditDetail($event, props.row)"
             @keydown.space.prevent="openAuditDetail($event, props.row)"
           >

@@ -240,15 +240,23 @@
                     $t("alertsOverview.showResolvedResults")
                   }}</q-tooltip>
                 </q-btn>
-                <q-icon
+                <!-- 🟡 050 V2-G15 (lote W sobre 2e0db1a, Wv1): posponer y resolver
+                     eran q-icon con @click, sin tabindex ni role: fuera de TAB y
+                     de las flechas de la rejilla. Pasan a q-btn con
+                     tabindex="-1" y aria-label, como reactivar. -->
+                <q-btn
                   v-if="!props.row.resolved && !props.row.snoozed"
-                  name="snooze"
+                  flat
+                  round
+                  dense
                   size="sm"
-                  class="cursor-pointer"
+                  tabindex="-1"
+                  icon="snooze"
+                  :aria-label="$t('alertsOverview.snoozeAlert')"
                   @click="snoozeAlert(props.row)"
                 >
                   <q-tooltip>{{ $t("alertsOverview.snoozeAlert") }}</q-tooltip>
-                </q-icon>
+                </q-btn>
                 <q-btn
                   v-else-if="!props.row.resolved && props.row.snoozed"
                   flat
@@ -264,15 +272,19 @@
                     $t("alertsOverview.unsnoozeAlert")
                   }}</q-tooltip>
                 </q-btn>
-                <q-icon
+                <q-btn
                   v-if="!props.row.resolved"
-                  name="flag"
+                  flat
+                  round
+                  dense
                   size="sm"
-                  class="cursor-pointer"
+                  tabindex="-1"
+                  icon="flag"
+                  :aria-label="$t('alertsOverview.resolveAlert')"
                   @click="resolveAlert(props.row)"
                 >
                   <q-tooltip>{{ $t("alertsOverview.resolveAlert") }}</q-tooltip>
-                </q-icon>
+                </q-btn>
               </q-td>
             </template>
 

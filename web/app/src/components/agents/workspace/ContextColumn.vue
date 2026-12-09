@@ -11,10 +11,11 @@
     :aria-label="$t('agentWorkspace.context.label')"
   >
     <div class="obs-ctx__head">
-      <div class="obs-ctx__client ellipsis" :title="clientName">
+      <!-- 🟡 050 V2-G06 (lote X sobre 2e0db1a, F4): pliega en vez de cortar con «…»; el title no cuenta como canal (enmienda del 13-nov, decisión 2026-12-09). -->
+      <div class="obs-ctx__client obs-pliega" :title="clientName">
         {{ clientName }}
       </div>
-      <div class="obs-ctx__site ellipsis" :title="siteLineText">
+      <div class="obs-ctx__site obs-pliega" :title="siteLineText">
         <i18n-t keypath="agentWorkspace.context.siteLine" tag="span">
           <template #site>{{ siteName }}</template>
           <template #count>
@@ -116,14 +117,14 @@
           </q-item-section>
           <q-item-section>
             <q-item-label
-              class="ellipsis obs-ctx__host"
+              class="obs-pliega obs-ctx__host"
               :title="item.hostname"
               >{{ item.hostname }}</q-item-label
             >
             <q-item-label
               v-if="item.description"
               caption
-              class="ellipsis obs-ctx__desc"
+              class="obs-pliega obs-ctx__desc"
               :title="item.description"
               >{{ item.description }}</q-item-label
             >

@@ -85,12 +85,11 @@
             </q-item>
           </q-list>
         </q-menu>
-        <!-- 🔴 050 (G08, 13.ª corrida): el nombre se corta EN JS, de modo que
-             ni la elipsis CSS ni el boot `autotitle` lo pueden devolver. El
-             title lleva el dato completo. -->
-        <q-td key="display_name" :props="props" :title="props.row.display_name">
+        <!-- 🟡 050 V2-G06 (lote X sobre 2e0db1a, F4): el nombre se cortaba en JS
+             a 30 y su único canal era el title; va entero y pliega. -->
+        <q-td key="display_name" :props="props">
           <q-icon name="fas fa-cogs" />
-          &nbsp;&nbsp;&nbsp;{{ truncateText(props.row.display_name, 30) }}
+          &nbsp;&nbsp;&nbsp;<span class="obs-pliega">{{ props.row.display_name }}</span>
           <!-- 050 (V2-G15): vía de teclado al menú de la fila (Iniciar,
                Detener, Reiniciar, Detalles). El context-menu y el doble clic
                de la fila quedan como atajos de ratón. -->
@@ -180,7 +179,6 @@ import { useI18n } from "vue-i18n";
 import { useQuasar } from "quasar";
 import { getAgentServices, sendAgentServiceAction } from "@/api/services";
 import { notifySuccess } from "@/utils/notify";
-import { truncateText } from "@/utils/format";
 
 // ui imports
 import ServiceDetail from "@/components/agents/remotebg/ServiceDetail.vue";
@@ -323,7 +321,6 @@ export default {
       // methods
       getServices,
       sendServiceAction,
-      truncateText,
     };
   },
 };

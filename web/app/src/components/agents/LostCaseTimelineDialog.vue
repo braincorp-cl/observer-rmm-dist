@@ -246,7 +246,10 @@
                       color="warning"
                       text-color="black"
                       icon="photo_camera"
+                      class="obs-chip-pliega"
                     >
+                      <!-- 🟡 050 V2-G06 (lote X sobre 2e0db1a, F5): igual que el chip
+                           hermano de pantalla, la frase pliega y el chip crece. -->
                       {{ $t(reasonWebcamKey(c.webcam.note)) }}
                     </q-chip>
                   </q-item-label>

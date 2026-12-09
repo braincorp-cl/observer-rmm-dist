@@ -736,6 +736,37 @@ body .q-field.q-field--error .q-field__label
     text-overflow: clip
     overflow-x: auto
     @include obs-rastro-scroll
+// 🟡 V2-G06 (lote X sobre 2e0db1a, familias F2 y F3): el valor elegido de un select
+// largo se cortaba con «…» y solo quedaba el title en 45 selects que no llevaban
+// .obs-select-envuelve, y los chips de valores (argumentos, KEY=valor, correos,
+// clientes) en 17 sin .obs-chips-enteros. Clase por clase siempre deja uno
+// afuera: el comportamiento pasa a ser el de TODO q-select. El valor pliega entre
+// palabras (y parte un token sin espacios antes que desbordar) y el campo crece en
+// alto (QSelect ya es q-field--auto-height); el chip queda entero, sin partir, con
+// scroll propio, como .obs-chips-enteros.
+.q-select .q-field__native > span.ellipsis
+  white-space: normal
+  overflow: visible
+  text-overflow: clip
+  overflow-wrap: anywhere
+// 🟡 V2-G06 (lote X sobre 2e0db1a, F4: ScriptUploadModal, ReportTemplateImport,
+// certificado de borrado): el nombre del archivo elegido quedaba recortado por el
+// overflow:hidden del q-file. Parte entero en líneas y el campo crece (q-file
+// también es q-field--auto-height).
+.q-file .q-field__native
+  overflow: visible
+.q-file .q-field__native > div
+  min-width: 0
+  overflow-wrap: anywhere
+.q-select .q-field__native > .q-chip
+  height: auto
+  max-width: 100%
+  .q-chip__content
+    min-width: 0
+  .q-chip__content > span.ellipsis
+    text-overflow: clip
+    overflow-x: auto
+    @include obs-rastro-scroll
 // V2-G06 (sondas f5df9ee, c107): un chip con una frase (el motivo de un ciclo
 // sin captura) tenía 1,5em de alto fijo y nowrap de Quasar: a 1024 el texto
 // salía 2,4 px del fondo del chip. Con esta clase la frase pliega entre
@@ -749,6 +780,18 @@ body .q-field.q-field--error .q-field__label
     min-width: 0
     white-space: normal
     overflow-wrap: break-word
+// 🟡 V2-G06 (lote X sobre 2e0db1a, familia F4; decisión del usuario 2026-12-09:
+// la enmienda del 13-nov «un title no cuenta como control» vale también en
+// cabeceras y columnas): texto con dato libre (hostname, migas, nombre de
+// cliente, de política, de archivo, descripción) que se cortaba con «…» y solo
+// tenía el title. Pliega entre palabras y parte un token sin espacios antes
+// que desbordar.
+.obs-pliega
+  white-space: normal
+  overflow: visible
+  text-overflow: clip
+  overflow-wrap: anywhere
+  min-width: 0
 // V2-G06 (sondas f5df9ee, c199): sección de q-item que no crece con su
 // contenido; lo que no cabe se resuelve dentro (scroll propio o pliegue).
 .obs-min-w-0
@@ -1194,15 +1237,26 @@ svg.q-spinner
   background: var(--obs-raised)
   border: 1px solid var(--obs-border)
   border-radius: 12px
+// 🟡 V2-G06 (lote X sobre 2e0db1a, familia F1): 28 barras con dato libre en el
+// título (hostname, nombre de cliente, de política, de script, mensaje de
+// auditoría) no cabían en 56 px fijos a 1024 y no llevaban .obs-bar-pliega. Toda
+// barra de diálogo crece en alto desde 56 px y su título pliega; un hostname sin
+// espacios se parte antes que empujar la X fuera de la barra. Los botones e
+// íconos (ligaduras de Material) no se parten.
 .q-dialog .q-card > .q-bar,
 .q-dialog .q-card > form > .q-bar
-  height: 56px
-  padding: 0 12px 0 20px
+  height: auto
+  min-height: 56px
+  padding: 8px 12px 8px 20px
+  overflow-wrap: anywhere
   background: transparent
   border-bottom: 1px solid var(--obs-border)
   font-size: 17px
   font-weight: 600
   color: var(--obs-text)
+  .q-btn, .q-icon
+    overflow-wrap: normal
+    flex-shrink: 0
 // V2-G06 (wf-grupos 609e44b, c231/c210): un título con dato libre (nombre de
 // política, nombre de script) no cabe en 56 px fijos a 1024. En estas barras el
 // título pliega y la barra crece; un title no cuenta como control.

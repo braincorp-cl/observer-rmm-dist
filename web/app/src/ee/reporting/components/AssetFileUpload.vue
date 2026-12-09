@@ -20,13 +20,14 @@
           style="width: 400px"
         >
           <template #file="{ file }">
-            <q-chip class="full-width q-my-xs" square>
+            <!-- 🟡 050 V2-G06 (lote X sobre 2e0db1a, F4): pliega en vez de cortar con «…»; el title no cuenta como canal (enmienda del 13-nov, decisión 2026-12-09). -->
+            <q-chip class="full-width q-my-xs obs-chip-pliega" square>
               <q-avatar>
                 <q-icon name="insert_drive_file" />
               </q-avatar>
 
               <!-- 050 (T046, G01): el nombre del archivo es un NOMBRE ⇒ Archivo. -->
-              <div class="ellipsis relative-position">
+              <div class="obs-pliega relative-position">
                 {{ file.name }}
               </div>
 

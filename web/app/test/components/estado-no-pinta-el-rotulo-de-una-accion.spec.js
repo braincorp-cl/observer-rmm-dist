@@ -220,7 +220,9 @@ const DECLARADOS = {
     "error, y por eso se corrigio.",
   // 🪤 Este sitio lo destapo la TERCERA codificacion del censo (el nombre de
   // clase compuesto): dos censos anteriores no lo veian.
-  "src/components/agents/workspace/ContextColumn.vue:109":
+  // Movido de :109 a :110 el 2026-12-09 por el comentario de F4 (lote X sobre
+  // 2e0db1a) en la cabecera de la columna; el sitio es el MISMO punto de salud.
+  "src/components/agents/workspace/ContextColumn.vue:110":
     "MARCADOR con superficie propia: el punto de salud se dibuja con " +
     "`background: var(--q-positive|--q-negative|--q-warning)` sobre 8x8 con " +
     "border-radius, reporta dot(item) y trae role=img, aria-label y title con " +
@@ -240,10 +242,9 @@ const DECLARADOS = {
   "src/components/automation/AutomationManager.vue:53":
     "q-badge Activa/Inactiva: fondo propio y liga declarada al campo `active` " +
     "de GET /automation/policies/.",
-  "src/components/ui/SecretInput.vue:19":
-    "familia de la excepcion (c): es el mensaje del slot #hint del campo, que " +
-    "informa el estado «el secreto se borro». El TEXTO ya lo dice; el color " +
-    "acompana, no es el unico portador.",
+  // SecretInput salió el 2026-12-09 (Uv3 del lote U sobre 2e0db1a): el rojo del
+  // hint «se quitará al guardar» respondía a una condición local, no a un error
+  // del campo; ahora va neutro.
   "src/ee/reporting/components/VariablesSelector.vue:17":
     "el q-item NO es clickable (el control es el span.cursor-pointer de otra " +
     "seccion), asi que el icono no cae sobre la superficie de ningun control; " +

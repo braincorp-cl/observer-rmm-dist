@@ -87,16 +87,28 @@
           Observer RMM<span class="text-overline q-ml-sm mono">{{
             $t("layout.version", { version: currentVersion })
           }}</span>
-          <!-- update check -->
+          <!-- update check
+               🟡 050 V2-G05 (lote U sobre 2e0db1a, Ud31; decisión del usuario
+               2026-12-09): el chip envuelve entero un enlace, así que su fondo es
+               superficie del control y no lleva color de estado. Chip neutro,
+               enlace en teal y el ámbar solo en el ícono de estado al lado. -->
           <q-chip
             v-if="updateAvailable"
-            class="text-overline q-ml-sm"
-            :color="dash_warning_color"
-            icon="update"
+            class="text-overline q-ml-sm obs-chip-neutral"
+            color="grey"
             dense
-            ><a :href="latestReleaseURL" target="_blank">{{
-              $t("layout.updateAvailable", { version: latestVersion })
-            }}</a></q-chip
+            ><q-icon
+              name="update"
+              size="16px"
+              class="q-mr-xs"
+              :color="dash_warning_color" /><a
+              :href="latestReleaseURL"
+              target="_blank"
+              class="text-primary"
+              >{{
+                $t("layout.updateAvailable", { version: latestVersion })
+              }}</a
+            ></q-chip
           >
           <!-- cert expiring soon check -->
           <q-chip
@@ -175,10 +187,13 @@
               </q-item>
               <q-item>
                 <q-item-section avatar>
+                  <!-- 🟡 050 V2-G05 (lote U sobre 2e0db1a, Uv4/Uv5): el rojo liga al
+                       dato; con 0 desconectados el ícono es neutro. -->
                   <q-icon
                     name="power_off"
                     size="sm"
-                    :color="dash_negative_color"
+                    :color="serverOfflineCount > 0 ? dash_negative_color : undefined"
+                    :class="{ 'obs-icon-neutral': !(serverOfflineCount > 0) }"
                   />
                 </q-item-section>
 
@@ -207,7 +222,8 @@
                   <q-icon
                     name="power_off"
                     size="sm"
-                    :color="dash_negative_color"
+                    :color="workstationOfflineCount > 0 ? dash_negative_color : undefined"
+                    :class="{ 'obs-icon-neutral': !(workstationOfflineCount > 0) }"
                   />
                 </q-item-section>
 

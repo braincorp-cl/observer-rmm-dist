@@ -99,11 +99,13 @@
                   </q-card-section>
                   <q-card-section class="row">
                     <div class="col-10">
+                      <!-- 🟡 050 V2-G05 (lote U sobre 2e0db1a, Uv1/Uv2): ícono fijo de
+                           leyenda en un formulario; no dice el estado de ningún
+                           equipo, así que va neutro (sin ámbar ni rojo). -->
                       <q-icon
-                        class="q-pr-sm"
+                        class="q-pr-sm obs-icon-neutral"
                         name="fas fa-signal"
                         size="1.2em"
-                        :color="dash_warning_color"
                       />
                       <i18n-t
                         keypath="editAgent.markOffline"
@@ -135,10 +137,9 @@
                   <q-card-section class="row">
                     <div class="col-10">
                       <q-icon
-                        class="q-pr-sm"
+                        class="q-pr-sm obs-icon-neutral"
                         name="fas fa-signal"
                         size="1.2em"
-                        :color="dash_negative_color"
                       />
                       <i18n-t
                         keypath="editAgent.markOverdue"
@@ -436,7 +437,6 @@
 </template>
 
 <script>
-import { mapState } from "vuex";
 import { useDialogPluginComponent } from "quasar";
 import mixins from "@/mixins/mixins";
 import PatchPolicyForm from "@/components/modals/agents/PatchPolicyForm.vue";
@@ -616,9 +616,6 @@ export default {
 
       return result.trimEnd(",");
     },
-  },
-  computed: {
-    ...mapState(["dash_warning_color", "dash_negative_color"]),
   },
   mounted() {
     // Get custom fields

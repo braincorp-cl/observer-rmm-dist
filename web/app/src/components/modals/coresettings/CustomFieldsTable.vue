@@ -111,25 +111,10 @@
               ),
           }"
         >
-          <!-- 🪤 050 (G08, 13.ª corrida): iba sin segundo argumento porque
-               resolvia al `truncateText` DEL MIXIN, que cortaba a 60 fijo. Al
-               unificar en el util el umbral tiene que ir escrito: sin el, el
-               util no recorta y el «...» que el tooltip espera no aparece. -->
-          {{ truncateText(props.row.default_value_string, 60) }}
-          <!-- V2-G01 (wf-grupos 609e44b, c031): el tooltip se teletransporta
-               fuera del td; repite la misma condición mono que la celda. -->
-          <q-tooltip
-            v-if="(props.row.default_value_string || '').length > 60"
-            :class="{
-              mono:
-                props.row.type !== 'single' &&
-                !/^\d{4}-\d{2}-\d{2}$/.test(
-                  String(props.row.default_value_string || '').trim(),
-                ),
-            }"
-            style="font-size: 12px"
-            >{{ props.row.default_value_string }}</q-tooltip
-          >
+          <!-- 🟡 050 V2-G06 (lote X sobre 2e0db1a, F4): el valor por defecto se
+               cortaba en JS a 60 y su único canal era un tooltip; va entero y
+               pliega en la celda. -->
+          <span class="obs-pliega">{{ props.row.default_value_string }}</span>
         </q-td>
         <!-- required -->
         <q-td>
@@ -144,11 +129,6 @@
 <script>
 import CustomFieldsForm from "@/components/modals/coresettings/CustomFieldsForm.vue";
 import mixins from "@/mixins/mixins";
-// 🪤 050 (G08, 13.ª corrida): habia DOS `truncateText`, el de este util y uno
-// del mixin global que cortaba a 60 fijo e ignoraba el segundo argumento. Este
-// archivo era el unico que llamaba al del mixin, asi que el duplicado se fue y
-// el umbral queda escrito donde se usa.
-import { truncateText } from "@/utils/format";
 import { mixinRejillaTabla } from "@/composables/rejillaTabla";
 
 export default {
@@ -216,7 +196,6 @@ export default {
     },
   },
   methods: {
-    truncateText,
     editCustomField(field) {
       this.$q
         .dialog({

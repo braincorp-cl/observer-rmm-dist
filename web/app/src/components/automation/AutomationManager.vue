@@ -42,7 +42,7 @@
             @dblclick="showEditPolicyForm(pol)"
           >
             <q-item-section>
-              <q-item-label class="obs-mgr__pol-name ellipsis" :title="pol.name">{{
+              <q-item-label class="obs-mgr__pol-name obs-pliega" :title="pol.name">{{
                 pol.name
               }}</q-item-label>
               <q-item-label caption :title="pol.desc">{{

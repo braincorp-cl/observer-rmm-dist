@@ -364,11 +364,16 @@
                   {{ $t("editCoreSettings.defaultDateFormat") }}
                 </div>
                 <div class="col-2"></div>
+                <!-- 🔴 050 V2-G01 (tanda wf_004bff55-e9d sobre 2e0db1a; enmienda
+                     clase 15 A del 2026-12-09): el patrón de formato se escribe
+                     literal, carácter por carácter ⇒ valor de configuración en
+                     JetBrains Mono, como el resto del panel. El rótulo (columna
+                     de la izquierda) sigue en Archivo. -->
                 <q-input
                   outlined
                   dense
                   v-model="settings.date_format"
-                  class="obs-ui-text col-6"
+                  class="col-6"
                 >
                   <template v-slot:after>
                     <q-btn

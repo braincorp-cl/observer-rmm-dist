@@ -24,11 +24,12 @@
         <q-tooltip>{{ $t("agentWorkspace.header.showList") }}</q-tooltip>
       </q-btn>
       <div class="col" style="min-width: 0">
-        <div class="obs-agenthdr__crumbs ellipsis" :title="crumbs">
+        <!-- 🟡 050 V2-G06 (lote X sobre 2e0db1a, F4): pliega en vez de cortar con «…»; el title no cuenta como canal (enmienda del 13-nov, decisión 2026-12-09). -->
+        <div class="obs-agenthdr__crumbs obs-pliega" :title="crumbs">
           {{ crumbs }}
         </div>
         <div class="row items-center no-wrap q-gutter-x-sm">
-          <h1 class="obs-agenthdr__host ellipsis" :title="agent.hostname">
+          <h1 class="obs-agenthdr__host obs-pliega" :title="agent.hostname">
             {{ agent.hostname }}
           </h1>
           <span

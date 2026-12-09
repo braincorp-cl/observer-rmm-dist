@@ -24,12 +24,13 @@
   <div class="obs-page obs-remote">
     <header class="obs-remote__head row no-wrap items-center q-gutter-x-sm">
       <div class="col" style="min-width: 0">
-        <div v-if="crumbs" class="obs-page__crumbs ellipsis" :title="crumbs">
+        <!-- 🟡 050 V2-G06 (lote X sobre 2e0db1a, F4): pliega en vez de cortar con «…»; el title no cuenta como canal (enmienda del 13-nov, decisión 2026-12-09). -->
+        <div v-if="crumbs" class="obs-page__crumbs obs-pliega" :title="crumbs">
           {{ crumbs }}
         </div>
         <div class="row items-center no-wrap q-gutter-x-sm">
           <h1
-            class="obs-remote__host ellipsis"
+            class="obs-remote__host obs-pliega"
             :title="hostname || fallo || title"
           >
             {{ hostname || fallo || title }}

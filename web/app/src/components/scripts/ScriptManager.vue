@@ -911,48 +911,38 @@
                 <!-- Host enfocable de la fila: la ÚNICA parada de tabulador de
                      la tabla. -->
                 <span
-                  class="obs-rej__host"
+                  class="obs-rej__host obs-pliega"
                   :data-fila="props.rowIndex"
                   :tabindex="props.rowIndex === filaFoco ? 0 : -1"
                   @focus="filaFoco = props.rowIndex"
                   @keydown.enter.prevent="abrirFila(props.row)"
                   @keydown.space.prevent="abrirFila(props.row)"
-                  >{{ truncateText(props.row.name, 50) }}</span
+                  >{{ props.row.name }}</span
                 >
-                <q-tooltip
-                  v-if="props.row.name.length > 50"
-                  style="font-size: 12px"
-                >
-                  {{ props.row.name }}
-                </q-tooltip>
+                <!-- 🔴 050 V2-G08 (tanda wf_004bff55-e9d sobre 2e0db1a): el nombre se
+                     cortaba en JS a 50 caracteres y su único canal era un tooltip
+                     que el tooltip «ID: N» (mismo q-td, 600 ms) tapaba en 10/10
+                     filas reales. 🟡 V2-G06 (lote X, F4): el nombre va entero y
+                     pliega (obs-pliega en el host); queda un solo tooltip, el ID. -->
                 <q-tooltip :delay="600">{{
                   $t("scriptManager.idLabel", { id: props.row.id })
                 }}</q-tooltip>
               </q-td>
               <!-- args -->
               <q-td key="args" :props="props" class="mono">
-                <span v-if="props.row.args.length > 0">
-                  {{ truncateText(props.row.args.toString(), 30) }}
-                  <q-tooltip
-                    class="mono"
-                    v-if="props.row.args.toString().length > 30"
-                    style="font-size: 12px"
-                  >
-                    {{ props.row.args }}
-                  </q-tooltip>
+                <!-- 🟡 050 V2-G06 (lote X sobre 2e0db1a, F4): entero y plegado; el
+                     tooltip con el valor completo deja de hacer falta. -->
+                <span v-if="props.row.args.length > 0" class="obs-pliega">
+                  {{ props.row.args.toString() }}
                 </span>
               </q-td>
 
               <q-td key="category" :props="props">{{
                 props.row.category
               }}</q-td>
+              <!-- 🟡 050 V2-G06 (lote X sobre 2e0db1a, F4): entera y plegada. -->
               <q-td key="desc" :props="props">
-                {{ truncateText(props.row.description, 30) }}
-                <q-tooltip
-                  v-if="props.row.description.length > 30"
-                  style="font-size: 12px"
-                  >{{ props.row.description }}</q-tooltip
-                >
+                <span class="obs-pliega">{{ props.row.description }}</span>
               </q-td>
               <q-td key="default_timeout" :props="props" class="mono">{{
                 props.row.default_timeout
@@ -1020,7 +1010,7 @@ import {
   downloadScript,
   removeScript,
 } from "@/api/scripts";
-import { capitalize, truncateText } from "@/utils/format";
+import { capitalize } from "@/utils/format";
 import { notifySuccess } from "@/utils/notify";
 import { usarRejillaTabla } from "@/composables/rejillaTabla";
 
@@ -1584,7 +1574,6 @@ export default {
         store.dispatch("setShowScriptTemplates", show),
 
       // helper methods
-      truncateText,
       capitalize,
 
       // 050 (T027): página

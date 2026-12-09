@@ -217,11 +217,12 @@
                     { label: $t('automatedTask.shellCustom'), value: 'custom' },
                   ]"
                 />
-                <!-- S05: arriba, junto a la primera fila de shells, como v1. -->
+                <!-- S05: arriba, junto a la primera fila de shells, como v1.
+                     🟡 050 V2-G06 (lote X sobre 2e0db1a, F6): sin los 50 px fijos,
+                     que no alcanzaban para ícono + «Agregar». -->
                 <q-btn
                   class="col-auto self-start"
                   type="submit"
-                  style="width: 50px"
                   flat
                   dense
                   icon="add"

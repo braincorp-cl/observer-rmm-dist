@@ -627,6 +627,11 @@ export default {
       })),
     );
 
+    // 🟡 050 V2-G05 (lote U sobre 2e0db1a, Uv6/Ud32/Ud33): el color del KPI
+    // era fijo por categoría y un 0 salía en verde, ámbar o rojo. Ahora liga al
+    // dato: color solo con valor > 0. «Estancados» va en ámbar, como la insignia
+    // «Estancado» de su fila (campo stalled), no en rojo.
+    const conDato = (valor, clase) => (valor > 0 ? clase : "");
     const recMetrics = computed(() => {
       const t0 = recReport.value.totals ?? {};
       return [
@@ -640,19 +645,19 @@ export default {
           key: "certified",
           label: t("erase.reconciliation.certified"),
           valor: t0.certified ?? 0,
-          clase: "text-positive",
+          clase: conDato(t0.certified ?? 0, "text-positive"),
         },
         {
           key: "missing",
           label: t("erase.reconciliation.missing"),
           valor: t0.missing ?? 0,
-          clase: "text-warning",
+          clase: conDato(t0.missing ?? 0, "text-warning"),
         },
         {
           key: "stalled",
           label: t("erase.reconciliation.stalled"),
           valor: t0.stalled ?? 0,
-          clase: "text-negative",
+          clase: conDato(t0.stalled ?? 0, "text-warning"),
         },
       ];
     });

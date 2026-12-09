@@ -64,14 +64,10 @@ function censo() {
 // El censo congelado: archivo → valores recortados. Un sitio nuevo rompe el
 // test y hay que declararlo acá junto con su canal.
 const ESPERADO = {
-  "components/scripts/ScriptManager.vue": [
-    "props.row.name",
-    "props.row.args.toString(",
-    "props.row.description",
-  ],
-  "components/modals/coresettings/CustomFieldsTable.vue": [
-    "props.row.default_value_string",
-  ],
+  // ScriptManager (nombre, argumentos, descripción) y CustomFieldsTable (valor
+  // por defecto) salieron el 2026-12-09 (🔴 G08 de la tanda sobre 2e0db1a y F4
+  // del lote X): el valor va entero y pliega; el tooltip del nombre lo tapaba el
+  // del ID.
   // URLActionsTable y AutomatedTasksTab salieron el 2026-11-26 (G06 a 1024 sobre
   // 55032b5): nombre, programación y chequeo se rinden enteros y pliegan.
   "components/agents/WinUpdateTab.vue": [
@@ -83,7 +79,7 @@ const ESPERADO = {
   // ChecksTab y AssetCustodyTimeline salieron el 2026-11-27 (lote N sobre
   // 5809d7e): la descripción del chequeo y el hash se rinden enteros.
   "components/agents/remotebg/EventLogManager.vue": ["props.row.message"],
-  "components/agents/remotebg/ServicesManager.vue": ["props.row.display_name"],
+  // ServicesManager salió el 2026-12-09 (F4 del lote X sobre 2e0db1a).
 };
 
 // Los que no pueden probarse nombrando el valor, con su canal verificado a mano.

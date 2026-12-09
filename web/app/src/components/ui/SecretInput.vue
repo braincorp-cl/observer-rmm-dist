@@ -15,8 +15,11 @@
     @blur="onBlur"
     v-bind="$attrs"
   >
+    <!-- 🟡 050 V2-G05 (lote U sobre 2e0db1a, Uv3): «se quitará al guardar» es
+         eco de una acción del usuario, no un error del campo; sin rojo
+         (enmienda 2026-10-18 b). -->
     <template v-slot:hint>
-      <span :class="cleared ? 'text-negative' : ''">{{ hint }}</span>
+      <span>{{ hint }}</span>
     </template>
 
     <template v-slot:append>
