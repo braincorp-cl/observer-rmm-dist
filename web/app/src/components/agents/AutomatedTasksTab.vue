@@ -388,10 +388,11 @@
               >
               <!-- 🟡 050 V2-G08 (enmienda 2026-12-09): el nombre de la tarea de
                    Windows es un DATO y solo vivía en un tooltip de hover: va
-                   visible bajo el nombre. -->
+                   visible bajo el nombre. Es un token (sondas sobre df160a5):
+                   va entero con scroll propio, no se parte. -->
               <div
                 v-if="props.row?.win_task_name"
-                class="text-caption mono obs-text-muted obs-pliega"
+                class="block text-caption mono obs-text-muted obs-token-entero"
               >
                 {{ props.row.win_task_name }}
               </div>

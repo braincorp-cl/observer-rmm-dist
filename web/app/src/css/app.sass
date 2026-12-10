@@ -811,6 +811,12 @@ body .q-field.q-field--error .q-field__label
 .q-tree__node-header-content
   min-width: 0
   overflow-wrap: break-word
+// 🔴 V2-G06 (sondas sobre df160a5): el rótulo es un div hijo, ítem flex con
+// min-width auto; un token de 100 sin espacios lo ensanchaba hasta su
+// min-content y quedaba cortado bajo el borde del panel. Que se encoja.
+.q-tree__node-header-content > div
+  min-width: 0
+  overflow-wrap: anywhere
 // 🟡 V2-G06 (lote X sobre 2e0db1a, familia F4; decisión del usuario 2026-12-09:
 // la enmienda del 13-nov «un title no cuenta como control» vale también en
 // cabeceras y columnas): texto con dato libre (hostname, migas, nombre de
