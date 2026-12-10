@@ -100,7 +100,7 @@
             ><q-icon
               name="update"
               size="16px"
-              class="q-mr-xs"
+              class="q-mr-xs obs-hdr-estado"
               :color="dash_warning_color" /><a
               :href="latestReleaseURL"
               target="_blank"

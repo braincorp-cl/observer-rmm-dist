@@ -542,7 +542,9 @@ input[type="time"]
   border-color: var(--obs-hdr-border) !important
 // Ícono del pulgar del interruptor de tema: oscuro sobre el pulgar blanco (sol) y
 // sobre el teal (luna), en ambos temas; con inherit quedaba invisible (UI-N03).
-.bg-dark.text-white .q-icon:not(.q-toggle__thumb .q-icon)
+// 🔴 V2-G05 (sondas 107dcc3): el ícono de estado del chip «Actualización
+// disponible» (.obs-hdr-estado) conserva su ámbar; con inherit quedaba neutro.
+.bg-dark.text-white .q-icon:not(.q-toggle__thumb .q-icon):not(.obs-hdr-estado)
   color: inherit !important
 .q-header .q-toggle__thumb .q-icon
   color: var(--obs-hdr-thumb-icon) !important

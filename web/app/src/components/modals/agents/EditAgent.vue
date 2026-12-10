@@ -15,8 +15,11 @@
         </template>
         <template v-slot:after>
           <q-form @submit.prevent="editAgent">
-            <q-card-section class="row items-center">
-              <div class="text-h6">
+            <!-- 🔴 050 V2-G06 (sondas 107dcc3): este título no va en q-bar y F1 no lo
+                 alcanza; un hostname de 63 caracteres sin espacios se salía de la
+                 sección a 1024 y la tarjeta lo recortaba. Pliega y parte. -->
+            <q-card-section class="row items-center no-wrap">
+              <div class="text-h6 obs-pliega col">
                 {{ $t("editAgent.title", { hostname: agent.hostname }) }}
               </div>
               <q-space />

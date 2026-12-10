@@ -1072,11 +1072,17 @@ export default {
         sortable: true,
       },
       {
+        // 🔴 050 V2-G06 (sondas 107dcc3): en el diálogo a 1280 la tabla medía 1286 px en
+        // 1178 por dos columnas en nowrap (cabecera del tiempo de espera, 284 px, y
+        // Categoría, 251 px) y Nombre quedaba en 77 px partido en 3 líneas. Las
+        // cabeceras pliegan, Categoría pliega y Nombre tiene un piso de ancho.
         name: "name",
         label: t("scriptsCommon.name"),
         field: "name",
         align: "left",
         sortable: true,
+        style: "min-width: 200px",
+        headerStyle: "min-width: 200px",
       },
       {
         name: "args",
@@ -1091,6 +1097,8 @@ export default {
         field: "category",
         align: "left",
         sortable: true,
+        classes: "obs-pliega",
+        style: "white-space: normal; min-width: 110px",
       },
       {
         name: "desc",
@@ -1105,6 +1113,7 @@ export default {
         field: "default_timeout",
         align: "left",
         sortable: true,
+        headerStyle: "white-space: normal; min-width: 110px",
       },
       { name: "actions", label: "", field: "id", align: "right", required: true },
     ]);
