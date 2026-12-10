@@ -117,8 +117,16 @@
                pasar el mouse sin ensuciar la columna, y el texto de ayuda
                explica qué significa cada veredicto: el panel informa
                decisiones de baja y no puede dejarlas a la interpretación. -->
+          <!-- 🟡 050 V2-G08 (enmienda 2026-12-09): el error de consulta es un DATO
+               y va visible; la ayuda del veredicto sigue en el tooltip. -->
+          <div
+            v-if="props.row.query_error"
+            class="text-caption obs-text-muted obs-pliega"
+          >
+            {{ props.row.query_error }}
+          </div>
           <q-tooltip>
-            {{ props.row.query_error || verdictHelp(props.row.verdict) }}
+            {{ verdictHelp(props.row.verdict) }}
           </q-tooltip>
         </q-td>
       </template>

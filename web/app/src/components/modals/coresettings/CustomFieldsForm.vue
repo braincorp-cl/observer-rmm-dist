@@ -125,6 +125,9 @@
           />
 
           <!-- For everything else -->
+          <!-- 🔴 050 V2-G01 (lote Z sobre 9c50c59, Zd6): el valor por defecto de un
+               campo de TEXTO lo escribe una persona (enmiendas 2026-11-24 C y
+               2026-11-26): Archivo; el numérico sigue en Mono. -->
           <q-input
             v-else
             :label="$t('customFieldsCommon.defaultValue')"
@@ -132,7 +135,9 @@
             outlined
             dense
             v-model="localField.default_value_string"
-            class="obs-mono-values"
+            :class="
+              localField.type === 'text' ? 'obs-ui-text' : 'obs-mono-values'
+            "
             :rules="defaultValueRules"
             reactive-rules
             autogrow

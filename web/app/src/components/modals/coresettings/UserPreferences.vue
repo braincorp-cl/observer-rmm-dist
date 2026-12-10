@@ -95,13 +95,15 @@
                   {{ $t("userPreferences.loadingBarColor") }}
                 </div>
                 <div class="col-4"></div>
+                <!-- 🔴 050 V2-G01 (lote Z sobre 9c50c59): las opciones son el mismo
+                     valor de color (clase 15) que el elegido: Mono en el menú. -->
                 <q-select
                   outlined
                   dense
                   options-dense
                   v-model="loading_bar_color"
                   :options="loadingBarColors"
-                  class="col-4 obs-mono-values"
+                  class="col-4 obs-mono-values obs-opciones-valor"
                 />
               </q-card-section>
               <q-card-section class="row">

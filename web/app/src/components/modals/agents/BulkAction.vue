@@ -97,6 +97,11 @@
               </q-btn>
             </template>
           </observer-dropdown>
+          <!-- 🟡 050 V2-G08 (enmienda 2026-12-09): la sintaxis del script es un
+               DATO y solo vivía en el tooltip del botón de info: va visible. -->
+          <div v-if="syntax" class="text-caption mono obs-pliega q-mt-xs">
+            {{ syntax }}
+          </div>
         </q-card-section>
         <q-card-section v-if="mode === 'script'" class="q-pt-none">
           <observer-dropdown

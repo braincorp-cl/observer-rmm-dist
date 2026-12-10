@@ -184,7 +184,10 @@
               style="border-radius: 4px"
             />
             <q-skeleton v-else type="rect" style="height: 101px" />
-            <div class="text-caption ellipsis">
+            <!-- 🟡 050 V2-G08/V2-G06 (lotes Y y AB sobre 9c50c59, F4b): la leyenda
+                 «hora · usuario · proceso» se cortaba con «…» en 180 px y el único
+                 tooltip trae otro dato (el título de la ventana). Pliega entera. -->
+            <div class="text-caption obs-pliega">
               {{ leyenda(c) }}
             </div>
             <q-tooltip v-if="c.title">{{ c.title }}</q-tooltip>

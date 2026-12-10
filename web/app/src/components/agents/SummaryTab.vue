@@ -362,7 +362,11 @@
             class="obs-ui-text"
             tag="span"
             ><template #device
-              ><span class="mono">{{ disk.device }}</span></template
+              ><!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F11): ruta del dispositivo
+                   sin espacios; entera con scroll propio, como la IP LAN. --><span
+                class="mono obs-token-entero"
+                >{{ disk.device }}</span
+              ></template
             ><template #fstype>{{ disk.fstype }}</template></i18n-t
           >
           <q-linear-progress

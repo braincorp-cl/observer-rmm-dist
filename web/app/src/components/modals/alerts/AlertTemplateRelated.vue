@@ -35,10 +35,11 @@
         <q-scroll-area :thumb-style="thumbStyle" style="height: 50vh">
           <q-tab-panels v-model="tab" :animated="false">
             <q-tab-panel name="policies">
+              <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F9): nombres que pliegan. -->
               <q-list separator padding>
                 <q-item v-for="policy in related.policies" :key="policy.id">
                   <q-item-section>
-                    <q-item-label>{{ policy.name }}</q-item-label>
+                    <q-item-label class="obs-pliega">{{ policy.name }}</q-item-label>
                   </q-item-section>
                 </q-item>
               </q-list>
@@ -48,7 +49,7 @@
               <q-list separator padding>
                 <q-item v-for="client in related.clients" :key="client.id">
                   <q-item-section>
-                    <q-item-label>{{ client.name }}</q-item-label>
+                    <q-item-label class="obs-pliega">{{ client.name }}</q-item-label>
                   </q-item-section>
                 </q-item>
               </q-list>
@@ -58,7 +59,7 @@
               <q-list separator padding>
                 <q-item v-for="site in related.sites" :key="site.id">
                   <q-item-section>
-                    <q-item-label>{{ site.name }}</q-item-label>
+                    <q-item-label class="obs-pliega">{{ site.name }}</q-item-label>
                   </q-item-section>
                 </q-item>
               </q-list>

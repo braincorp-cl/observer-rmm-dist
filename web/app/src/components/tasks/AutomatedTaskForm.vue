@@ -302,7 +302,9 @@
                           "
                           class="obs-icon-neutral"
                         />
-                        <span class="mono">{{ element.command }}</span>
+                        <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F4b): un token sin
+                             espacios quedaba bajo la X a 1024; el comando pliega. -->
+                        <span class="mono obs-pliega">{{ element.command }}</span>
                       </q-item-label>
                       <q-item-label caption>
                         {{ $t("automatedTask.timeoutShort") }}

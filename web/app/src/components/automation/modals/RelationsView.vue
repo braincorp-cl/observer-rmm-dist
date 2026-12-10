@@ -107,8 +107,9 @@
               <q-list separator padding>
                 <q-item v-for="item in related.agents" :key="item.pk">
                   <q-item-section>
-                    <q-item-label>{{ item.hostname }}</q-item-label>
-                    <q-item-label caption>
+                    <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F9): dato libre que no plegaba. -->
+                    <q-item-label class="obs-pliega">{{ item.hostname }}</q-item-label>
+                    <q-item-label caption class="obs-pliega">
                       <b>{{ item.client }}</b>
                       {{ item.site }}
                     </q-item-label>

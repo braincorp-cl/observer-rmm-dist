@@ -230,7 +230,8 @@
                         <q-item-label overline>
                           {{ capitalize(key).split("_").join(" ") }}
                         </q-item-label>
-                        <q-item-label>{{
+                        <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F9): dato libre que no plegaba. -->
+                        <q-item-label class="obs-pliega">{{
                           policy ? policy.name : $t("editAgent.none")
                         }}</q-item-label>
                       </q-item-section>

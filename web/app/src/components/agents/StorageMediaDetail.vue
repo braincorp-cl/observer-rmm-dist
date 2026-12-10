@@ -52,7 +52,8 @@
       <q-item v-for="disco in media" :key="disco.pnp_device_id">
         <q-item-section>
           <!-- V2-G01 clase 7: modelo o especificación de hardware. -->
-          <q-item-label class="mono">
+          <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F9): modelo o PNPDeviceID largo que pliega. -->
+          <q-item-label class="mono obs-pliega">
             {{ disco.model || disco.pnp_device_id }}
             <q-badge
               v-if="disco.is_system_disk"

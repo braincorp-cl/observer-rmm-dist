@@ -12,7 +12,9 @@
       <q-card-section>
         <div class="row">
           <div class="col-3">{{ $t("serviceDetail.serviceName") }}</div>
-          <div class="col-9 mono">{{ service.name }}</div>
+          <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F11/F9): nombre de servicio y
+               ruta del binario sin espacios; enteros con scroll propio. -->
+          <div class="col-9 mono obs-token-entero">{{ service.name }}</div>
         </div>
         <br />
         <div class="row">
@@ -32,7 +34,7 @@
         <div class="row">
           <div class="col-3">{{ $t("serviceDetail.path") }}</div>
           <div class="col-9">
-            <code>{{ service.binpath }}</code>
+            <code class="obs-token-entero">{{ service.binpath }}</code>
           </div>
         </div>
         <br />

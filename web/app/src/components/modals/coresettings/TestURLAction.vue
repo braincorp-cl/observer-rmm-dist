@@ -54,7 +54,9 @@
         />
       </q-card-section>
 
-      <q-card-section style="height: 60vh" class="scroll">
+      <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F8): la URL, el cuerpo y la
+           respuesta crudos desplazaban la sección sin rastro. -->
+      <q-card-section style="height: 60vh" class="scroll obs-rastro-scroll">
         <div>
           {{ $t("testUrlAction.url") }}
           <code>{{ return_url }}</code>

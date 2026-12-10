@@ -47,12 +47,15 @@
         <q-card class="notes-card q-pa-none q-ma-xs" bordered>
           <q-card-section>
             <div class="row">
-              <div class="col">
+              <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F4b): el usuario (correo o
+                   login sin espacios) desbordaba la tarjeta de 20vw; la columna
+                   puede encogerse y el usuario pliega. -->
+              <div class="col obs-min-w-0">
                 <!-- V2-G01: marca de tiempo dedicada. -->
                 <div class="text-subtitle2 mono">
                   {{ formatDate(props.row.entry_time) }}
                 </div>
-                <div class="text-caption">{{ props.row.username }}</div>
+                <div class="text-caption obs-pliega">{{ props.row.username }}</div>
               </div>
               <div class="col-auto">
                 <q-btn round flat icon="more_vert">

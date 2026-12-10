@@ -1,13 +1,15 @@
 <template>
   <q-dialog v-model="localModel" persistent>
     <q-card :style="{ minWidth: '320px', maxWidth: '500px' }">
-      <q-card-section class="text-subtitle1 text-bold">
+      <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F7): título y mensaje con dato
+           libre (nombres, hostnames) fuera de q-bar: pliegan y parten. -->
+      <q-card-section class="text-subtitle1 text-bold obs-pliega">
         {{ title }}
       </q-card-section>
 
       <q-card-section class="row items-center q-gutter-sm flex-nowrap">
         <q-icon v-if="icon" :name="icon" :color="iconColor" size="32px" />
-        <div>{{ message }}</div>
+        <div class="obs-pliega">{{ message }}</div>
       </q-card-section>
 
       <q-separator />

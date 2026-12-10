@@ -152,8 +152,11 @@
           <div class="row q-pt-sm">
             <div class="col-9 text-weight-medium">
               {{ $t("reporting.scheduleForm.emailRecipientsLabel") }}
-              <q-icon name="info" size="xs" class="cursor-pointer">
-                <q-tooltip max-width="300px">{{
+              <!-- 🟡 050 V2-G08 (enmienda 2026-12-09): los destinatarios por
+                   defecto son un DATO y solo vivían en un tooltip de hover: van
+                   visibles bajo el rótulo. -->
+              <div class="text-caption text-weight-regular obs-text-muted obs-pliega">
+                {{
                   settings?.email_alert_recipients &&
                   settings.email_alert_recipients.length > 0
                     ? $t("reporting.scheduleForm.defaultEmailRecipients", {
@@ -161,8 +164,8 @@
                           settings.email_alert_recipients.join(", "),
                       })
                     : $t("reporting.scheduleForm.noEmailRecipients")
-                }}</q-tooltip>
-              </q-icon>
+                }}
+              </div>
             </div>
             <div class="col-3">
               <q-btn
@@ -184,7 +187,8 @@
                 >
                   <q-item-section>
                     <!-- 050 (T046, G01): un correo es un NOMBRE ⇒ Archivo. -->
-                    <q-item-label>{{ email }}</q-item-label>
+                    <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F9): el correo pliega. -->
+                    <q-item-label class="obs-pliega">{{ email }}</q-item-label>
                   </q-item-section>
                   <q-item-section side>
                     <!-- 050 (V2-G15): botón focable, entra al recorrido del TAB. -->

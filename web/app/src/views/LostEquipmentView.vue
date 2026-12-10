@@ -653,6 +653,8 @@ export default {
         label: t("lostEquipment.colReason"),
         field: "reason",
         align: "left",
+        // 🟡 050 V2-G06 (lote AB sobre 9c50c59, F9): motivo en texto libre que pliega.
+        classes: "obs-wrap-words",
       },
       {
         name: "interval_min",

@@ -18,11 +18,13 @@
       </q-card-section>
       <q-card-section v-if="tableType === 'variables'">
         <!-- 050 (T044, G01): la fuente de datos es el nombre de una variable y
-             la salida es la tabla generada (código) ⇒ ambas en Mono. -->
+             la salida es la tabla generada (código) ⇒ ambas en Mono.
+             🔴 V2-G01 (enmienda 2026-12-09 b C): la clave de data source va en Mono
+             también en el menú (obs-opciones-valor). -->
         <q-select
           v-model="source"
           :options="arrayOptions"
-          class="obs-mono-values"
+          class="obs-mono-values obs-opciones-valor"
           outlined
           dense
           :label="$t('reporting.tableMaker.dataSourceLabel')"

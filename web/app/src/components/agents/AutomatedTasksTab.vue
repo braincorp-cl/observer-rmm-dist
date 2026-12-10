@@ -384,11 +384,17 @@
                 :data-fila="props.rowIndex"
                 :tabindex="props.rowIndex === filaFoco ? 0 : -1"
                 @focus="filaFoco = props.rowIndex"
-                >{{ props.row.name
-                }}<q-tooltip v-if="props.row?.win_task_name" class="mono" :delay="700">{{
-                  props.row.win_task_name
-                }}</q-tooltip></span
+                >{{ props.row.name }}</span
               >
+              <!-- 🟡 050 V2-G08 (enmienda 2026-12-09): el nombre de la tarea de
+                   Windows es un DATO y solo vivía en un tooltip de hover: va
+                   visible bajo el nombre. -->
+              <div
+                v-if="props.row?.win_task_name"
+                class="text-caption mono obs-text-muted obs-pliega"
+              >
+                {{ props.row.win_task_name }}
+              </div>
             </q-td>
             <!-- sync status -->
             <q-td v-if="props.row.task_result.sync_status === 'notsynced'">{{

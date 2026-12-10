@@ -782,6 +782,35 @@ body .q-field.q-field--error .q-field__label
     min-width: 0
     white-space: normal
     overflow-wrap: break-word
+// 🟡 V2-G06 (lote AB sobre 9c50c59, F7): el título y el mensaje del diálogo
+// del plugin de Quasar (400 px, sin q-bar, fuera del alcance de F1) interpolan
+// dato libre (usuario, nombre de rol, de clave, de plantilla). Un token sin
+// espacios desbordaba la tarjeta: parte cuando no cabe.
+.q-dialog__title, .q-dialog__message
+  overflow-wrap: anywhere
+// 🟡 V2-G06 (lote AB sobre 9c50c59, F8): la salida cruda en <pre> (clase 16:
+// stdout/stderr, JSON de auditoría, retorno de un comando) conserva su
+// white-space y desplazaba la sección entera sin rastro. El <pre> es ahora su
+// propio desplazador horizontal, con rastro (regla de la tanda 9e327c5).
+.q-dialog, .q-page, .obs-page, .obs-ws
+  pre
+    overflow-x: auto
+    max-width: 100%
+    @include obs-rastro-scroll
+// 🟡 V2-G06 (lote AB sobre 9c50c59, F10): los opt-in de columna solo existían
+// bajo .obs-ws__content; en .obs-page eran no-op. Valen en toda tabla.
+.q-table td.obs-break-anywhere
+  white-space: normal
+  overflow-wrap: anywhere
+.q-table td.obs-wrap-words
+  white-space: normal
+  overflow-wrap: break-word
+// 🟡 V2-G06 (lote AB sobre 9c50c59, F9): rótulos de q-tree con dato libre
+// (carpetas, nombres de cliente, sitio, política, archivo de asset) en paneles
+// estrechos: el rótulo puede encogerse y parte el token que no cabe.
+.q-tree__node-header-content
+  min-width: 0
+  overflow-wrap: break-word
 // 🟡 V2-G06 (lote X sobre 2e0db1a, familia F4; decisión del usuario 2026-12-09:
 // la enmienda del 13-nov «un title no cuenta como control» vale también en
 // cabeceras y columnas): texto con dato libre (hostname, migas, nombre de

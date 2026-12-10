@@ -92,7 +92,10 @@
         :loading-label="$t('erase.certificates.loading')"
       >
         <template v-slot:body-cell-client="props">
-          <q-td :props="props">{{ clientName(props.row.client) }}</q-td>
+          <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F9): nombre de cliente que pliega. -->
+          <q-td :props="props" class="obs-wrap-words">{{
+            clientName(props.row.client)
+          }}</q-td>
         </template>
 
         <template v-slot:body-cell-state="props">

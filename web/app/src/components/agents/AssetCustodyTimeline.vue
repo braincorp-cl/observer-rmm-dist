@@ -63,7 +63,9 @@
             <template #subtitle>
               <span class="mono">{{ formatDate(ev.at) }}</span>
             </template>
-            <div class="text-body2">
+            <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F9): ubicación, actor y
+                 detalle son dato libre: pliegan. -->
+            <div class="text-body2 obs-pliega">
               <div v-if="ev.location">
                 {{ campo("location", ev.location) }}
               </div>

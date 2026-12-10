@@ -90,7 +90,9 @@
           </q-card-section>
 
           <q-card-section v-else-if="resultado">
-            <div class="text-subtitle2 mono q-mb-sm">
+            <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F11): identificador sin
+                 espacios; entero con scroll propio. -->
+            <div class="text-subtitle2 mono q-mb-sm obs-token-entero">
               {{ resultado.certificate_id }}
             </div>
             <div class="text-caption obs-text-muted q-mb-md">

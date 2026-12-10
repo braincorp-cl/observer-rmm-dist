@@ -23,8 +23,11 @@
       </q-card-section>
 
       <q-card-section>
+        <!-- 🔴 050 V2-G01 (enmienda 2026-12-09 b A): el «yes» que se teclea es el
+             literal de la clase 13, en Mono como el del enunciado. -->
         <q-input
           v-model="model"
+          input-class="mono"
           autofocus
           :label="$t('confirmDialog.typeYes')"
           :rules="[(val) => (val || '').toLowerCase() === yesWord]"

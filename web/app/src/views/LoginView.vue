@@ -81,9 +81,12 @@
           }}</q-card-section>
 
           <q-card-section>
+            <!-- 🔴 050 V2-G01 (enmienda 2026-12-09 b A): el código TOTP se
+                 transcribe carácter por carácter: clase 13, Mono. -->
             <q-input
               autofocus
               outlined
+              input-class="mono"
               autocomplete="one-time-code"
               inputmode="numeric"
               v-model="twofactor"

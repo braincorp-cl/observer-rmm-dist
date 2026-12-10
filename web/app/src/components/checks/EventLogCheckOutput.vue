@@ -133,6 +133,9 @@ export default {
         field: "message",
         align: "left",
         sortable: true,
+        // 🟡 050 V2-G06 (lote AB sobre 9c50c59, F9/F10): el mensaje trae rutas y
+        // URL sin espacios; la columna las parte (opt-in global desde 9c50c59).
+        classes: "obs-break-anywhere",
       },
     ]);
 

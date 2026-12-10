@@ -12,9 +12,18 @@
                DE TIEMPO compacta es un valor y va entera en mono, y nombra
                «su insignia» como sitio dedicado. Lo que sigue en Archivo es la
                fecha SOLA, sin hora, que es interfaz. De ahí `esFechaSinHora`. -->
+          <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F11): el q-badge de una línea
+               (nowrap) con PNPDeviceID o rutas de 60–80 caracteres desplazaba el
+               panel entero sin rastro. Multilínea: el valor mono va entero con
+               scroll propio y el nombre pliega. -->
           <q-badge
+            multi-line
             class="q-ml-sm text-caption obs-chip-neutral"
-            :class="{ mono: !esFechaSinHora(v) && !esNombre(k, v, j) }"
+            :class="
+              !esFechaSinHora(v) && !esNombre(k, v, j)
+                ? 'mono obs-token-entero'
+                : 'obs-pliega'
+            "
             >{{ v }}</q-badge
           >
           <q-btn

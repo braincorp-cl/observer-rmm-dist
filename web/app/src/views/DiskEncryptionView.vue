@@ -93,11 +93,15 @@
           >
             {{ stateLabel(props.row.state) }}
           </q-badge>
-          <!-- "sin dato" con causa: si la consulta falló, el motivo se ve al
-               pasar el mouse (RF-07), sin ensuciar la columna. -->
-          <q-tooltip v-if="props.row.query_error">
+          <!-- "sin dato" con causa (RF-07). 🟡 050 V2-G08 (enmienda 2026-12-09):
+               el error es un DATO y solo vivía en un tooltip de hover: va visible
+               bajo la insignia. -->
+          <div
+            v-if="props.row.query_error"
+            class="text-caption obs-text-muted obs-pliega"
+          >
             {{ props.row.query_error }}
-          </q-tooltip>
+          </div>
         </q-td>
       </template>
 

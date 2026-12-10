@@ -38,7 +38,7 @@
             </tr>
             <tr>
               <th>{{ $t("erase.confirmOrder.reason") }}</th>
-              <td>{{ order.reason || dash }}</td>
+              <td class="obs-pliega">{{ order.reason || dash }}</td>
             </tr>
             <tr>
               <th>{{ $t("erase.confirmOrder.dryRun") }}</th>

@@ -68,12 +68,14 @@
 
       <q-separator />
 
+      <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F9): «hostname (cliente > sitio)»
+           sin espacios desbordaba la lista; parte dentro de su scroll. -->
       <q-option-group
         v-model="group"
         :options="agentOptions"
         color="primary"
         type="checkbox"
-        style="max-height: 60vh; max-width: 40vw"
+        style="max-height: 60vh; max-width: 40vw; overflow-wrap: anywhere"
         class="scroll"
       />
     </q-card-section>
