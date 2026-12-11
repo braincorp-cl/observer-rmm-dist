@@ -294,6 +294,8 @@ function runSchedule(schedule: ReportSchedule) {
 
 function deleteSchedule(schedule: ReportSchedule) {
   $q.dialog({
+    // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+    class: "obs-dialog-danger",
     title: t("reporting.scheduleTable.deleteTitle", { name: schedule.name }),
     message: t("reporting.scheduleTable.deleteMessage"),
     cancel: true,

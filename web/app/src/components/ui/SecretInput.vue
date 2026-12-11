@@ -204,6 +204,8 @@ function cancelEdit() {
 
 function confirmRemove() {
   $q.dialog({
+    // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+    class: "obs-dialog-danger",
     title: t("secretInput.removeTitle"),
     message: t("secretInput.removeMessage"),
     ok: { label: t("secretInput.remove"), color: "primary" },

@@ -215,6 +215,8 @@ export default {
 
     async function deleteRole(role) {
       $q.dialog({
+        // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+        class: "obs-dialog-danger",
         title: t("permissionsManager.confirmDelete", { name: role.name }),
         cancel: true,
         ok: { label: t("permissionsManager.delete"), color: "primary" },

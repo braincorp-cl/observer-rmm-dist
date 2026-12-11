@@ -219,6 +219,8 @@ function editURLAction(action: URLAction) {
 
 function deleteURLAction(action: URLAction) {
   $q.dialog({
+    // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+    class: "obs-dialog-danger",
     title: t("urlActionsTable.deleteTitle", { name: action.name }),
     cancel: true,
     ok: { label: t("urlActionsCommon.delete"), color: "primary" },

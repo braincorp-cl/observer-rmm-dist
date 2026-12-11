@@ -1168,6 +1168,8 @@ export default {
 
     function deleteScript(script) {
       $q.dialog({
+        // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+        class: "obs-dialog-danger",
         title: t("scriptManager.deleteTitle", { name: script.name }),
         cancel: true,
         ok: { label: t("scriptsCommon.delete"), color: "primary" },

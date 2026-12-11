@@ -406,6 +406,8 @@ export default {
     deleteTask(task) {
       this.$q
         .dialog({
+          // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+          class: "obs-dialog-danger",
           title: this.$t("policyTasksTab.areYouSure"),
           message: this.$t("policyTasksTab.deleteTaskMsg", { name: task.name }),
           cancel: true,

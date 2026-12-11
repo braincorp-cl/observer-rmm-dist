@@ -395,6 +395,8 @@ function emailReport(template: ReportTemplate) {
 
 function deleteTemplate(template: ReportTemplate) {
   $q.dialog({
+    // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+    class: "obs-dialog-danger",
     title: t("reporting.manager.deleteTitle", { name: template.name }),
     cancel: true,
     ok: { label: t("reporting.common.delete"), color: "primary" },

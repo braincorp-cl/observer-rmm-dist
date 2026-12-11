@@ -202,6 +202,8 @@ export default {
         // can delete the client since there are no agents
       } else {
         $q.dialog({
+          // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+          class: "obs-dialog-danger",
           title: t("sitesTable.confirmTitle"),
           message: t("sitesTable.deleteMessage", { name: site.name }),
           cancel: true,

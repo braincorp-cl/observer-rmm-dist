@@ -834,6 +834,8 @@ export default {
       } else {
         this.$q
           .dialog({
+            // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+            class: "obs-dialog-danger",
             title: this.$t("dashboard.confirmTitle"),
             message: this.$t("dashboard.deleteMessage", {
               type: node.children

@@ -204,6 +204,8 @@ function openEditHTMLTemplate(template: ReportHTMLTemplate) {
 
 function deleteHTMLTemplate(template: ReportHTMLTemplate) {
   $q.dialog({
+    // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+    class: "obs-dialog-danger",
     title: t("reporting.htmlTemplateTable.deleteTitle", {
       name: template.name,
     }),

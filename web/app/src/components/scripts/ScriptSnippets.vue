@@ -250,6 +250,8 @@ export default {
 
     function deleteSnippet(snippet) {
       $q.dialog({
+        // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+        class: "obs-dialog-danger",
         title: t("scriptSnippets.deleteTitle", { name: snippet.name }),
         cancel: true,
         ok: { label: t("scriptsCommon.delete"), color: "primary" },

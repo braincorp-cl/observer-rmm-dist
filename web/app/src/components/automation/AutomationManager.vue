@@ -901,6 +901,8 @@ export default {
     deletePolicy(policy) {
       this.$q
         .dialog({
+          // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+          class: "obs-dialog-danger",
           title: this.$t("automationManager.deletePolicyTitle"),
           cancel: true,
           ok: { label: this.$t("automationManager.delete"), color: "primary" },

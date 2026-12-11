@@ -1,6 +1,8 @@
 <template>
   <q-dialog ref="dialogRef" @hide="onDialogHide">
-    <q-card class="q-dialog-plugin">
+    <!-- 050 (V2-S05, tanda wf_09998b8f-910): eliminar cliente o sitio es
+         destructivo ⇒ «!» neutro en la barra del título. -->
+    <q-card class="q-dialog-plugin obs-dialog-danger">
       <q-bar>
         {{ $t("deleteClient.title", { name: object.name }) }}
         <q-space />
@@ -83,6 +85,8 @@ export default {
 
     function submit() {
       $q.dialog({
+        // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+        class: "obs-dialog-danger",
         title: t("deleteClient.areYouSure"),
         message: t("deleteClient.deletingMsg", {
           type: props.type,

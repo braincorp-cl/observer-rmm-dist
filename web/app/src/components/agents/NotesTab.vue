@@ -226,6 +226,8 @@ export default {
 
     function deleteNote(note) {
       $q.dialog({
+        // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+        class: "obs-dialog-danger",
         title: t("agentTabs.notes.deleteNoteTitle"),
         cancel: true,
         ok: { label: t("agentTabs.common.delete"), color: "primary" },

@@ -596,6 +596,8 @@ export default {
       if (task.policy) return;
 
       $q.dialog({
+        // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+        class: "obs-dialog-danger",
         title: t("agentTabs.common.areYouSure"),
         message: t("agentTabs.tasks.deleteMessage", { name: task.name }),
         cancel: true,

@@ -340,6 +340,8 @@ const { filaFoco, alEntrarFoco, alTeclaRejilla, alDesplazarVirtual } =
 // Confirm and delete
 function deleteHistory(entry: ReportHistory) {
   $q.dialog({
+    // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+    class: "obs-dialog-danger",
     title: t("reporting.historyTable.deleteTitle", {
       name: entry.report_template_name,
     }),

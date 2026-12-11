@@ -319,6 +319,8 @@ export default {
 
     function cancelPendingAction(action) {
       $q.dialog({
+        // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
+        class: "obs-dialog-danger",
         title: t("pendingActions.deleteTitle"),
         cancel: true,
         ok: { label: t("pendingActions.delete"), color: "primary" },
