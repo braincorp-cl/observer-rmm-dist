@@ -81,10 +81,13 @@
         </div>
 
         <div class="text-overline">
+          <!-- 🔴 V2-G01 (tanda wf_ba479b3e-e9e sobre c0f01e7): el intervalo es un
+               control de VISTA, no configuración guardada (enmienda 2026-12-09 b B):
+               su número va en Archivo, no en Mono. -->
           <q-badge
             align="middle"
             size="sm"
-            class="text-h6 mono"
+            class="text-h6 obs-ui-text"
             color="blue"
             :label="pollInterval"
           />

@@ -592,6 +592,8 @@
                   v-model="settings.smtp_from_name"
                 />
               </q-card-section>
+              <!-- V2-G01 (decisión del usuario 2026-12-12, enmienda 2026-12-09 b C): el
+                   host SMTP acepta IP u hostname ⇒ Mono por el tipo de campo. -->
               <q-card-section class="row">
                 <div class="col-2">{{ $t("editCoreSettings.host") }}</div>
                 <div class="col-4"></div>
@@ -599,7 +601,7 @@
                   outlined
                   dense
                   v-model="settings.smtp_host"
-                  class="obs-ui-text col-6 q-pa-none"
+                  class="obs-mono-values col-6 q-pa-none"
                 />
               </q-card-section>
               <q-card-section class="row">
