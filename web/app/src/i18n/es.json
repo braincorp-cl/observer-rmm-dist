@@ -2714,7 +2714,16 @@
     "stdOut": "Salida estándar: ",
     "errOut": "Salida de error: ",
     "executionTime": "Tiempo de ejecución: ",
-    "downloadPng": "Descargar gráfico (PNG)"
+    "downloadPng": "Descargar gráfico (PNG)",
+    "viewData": "Ver datos",
+    "hideData": "Ocultar datos",
+    "colDate": "Fecha",
+    "colReturnCode": "Código de retorno",
+    "colExecutionTime": "Tiempo de ejecución",
+    "colStdOut": "Salida estándar",
+    "colErrOut": "Salida de error",
+    "colValue": "Valor",
+    "colResult": "Resultado"
   },
   "fileBrowser": {
     "folderEmpty": "La carpeta está vacía",

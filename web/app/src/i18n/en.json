@@ -2714,7 +2714,16 @@
     "stdOut": "Std Out: ",
     "errOut": "Err Out: ",
     "executionTime": "Execution Time: ",
-    "downloadPng": "Download chart (PNG)"
+    "downloadPng": "Download chart (PNG)",
+    "viewData": "View data",
+    "hideData": "Hide data",
+    "colDate": "Date",
+    "colReturnCode": "Return code",
+    "colExecutionTime": "Execution time",
+    "colStdOut": "Standard output",
+    "colErrOut": "Error output",
+    "colValue": "Value",
+    "colResult": "Result"
   },
   "fileBrowser": {
     "folderEmpty": "Folder is Empty",

@@ -84,6 +84,10 @@ const ESPERADO = {
   // el diálogo Salida del script (showScriptOutput), que la celda abre con
   // clic, Enter o Espacio.
   "components/agents/ChecksTab.vue": ["result.stdout", "result.stderr"],
+  // CheckGraph entró el 2026-12-12 (lote AD, tabla «Ver datos»): stdout,
+  // errout y resultado se cortan a 60; el canal es verValor (diálogo con el
+  // valor entero), con clic, Enter o Espacio.
+  "components/graphs/CheckGraph.vue": ["props.value"],
   // ServicesManager salió el 2026-12-09 (F4 del lote X sobre 2e0db1a).
 };
 

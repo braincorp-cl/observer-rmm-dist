@@ -51,6 +51,21 @@
           class="q-pr-md q-pt-md"
           @update:model-value="getChartData"
         />
+        <!-- 050 (lote AD, decisión del usuario 2026-12-12): el dato de cada
+             ejecución (retcode, salidas, duración) solo vivía en el tooltip de
+             ApexCharts, que no tiene vía de teclado. «Ver datos» despliega bajo
+             el gráfico una tabla con las mismas ejecuciones. -->
+        <q-btn
+          v-if="showChart"
+          flat
+          dense
+          no-caps
+          color="primary"
+          class="q-mr-md q-mt-md"
+          :aria-expanded="verDatos ? 'true' : 'false'"
+          :label="verDatos ? $t('checkGraph.hideData') : $t('checkGraph.viewData')"
+          @click="verDatos = !verDatos"
+        />
       </div>
       <apexchart
         ref="chart"
@@ -61,12 +76,44 @@
         :options="chartOptions"
         :series="[{ name: seriesName, data: history }]"
       />
+      <q-card-section v-if="showChart && verDatos" class="q-pt-none">
+        <q-table
+          class="obs-check-graph__datos"
+          :rows="filasDatos"
+          :columns="columnasDatos"
+          row-key="i"
+          dense
+          flat
+          :pagination="{ rowsPerPage: 25 }"
+          :rows-per-page-options="[25, 50, 100]"
+        >
+          <template #body-cell="props">
+            <q-td :props="props">
+              <!-- V2-G08: la salida se corta a 60 con marca y su valor entero
+                   se abre con clic, Enter o Espacio. -->
+              <span
+                v-if="SALIDAS.includes(props.col.name) && props.value && props.value.length > 60"
+                role="button"
+                tabindex="0"
+                class="text-primary obs-check-graph__corte"
+                style="cursor: pointer; text-decoration: underline"
+                @click="verValor(props.col.label, props.value)"
+                @keydown.enter.prevent="verValor(props.col.label, props.value)"
+                @keydown.space.prevent="verValor(props.col.label, props.value)"
+                >{{ truncateText(props.value, 60) }}</span
+              >
+              <span v-else>{{ props.value }}</span>
+            </q-td>
+          </template>
+        </q-table>
+      </q-card-section>
     </q-card>
   </q-dialog>
 </template>
 <script>
 import VueApexCharts from "vue3-apexcharts";
 import { getCssVar } from "quasar";
+import { truncateText } from "@/utils/format";
 
 // 046 (UI-D02): los colores del gráfico salen de los tokens del tema y no de
 // hex literales (el azul previo al rebranding y el rojo/ámbar de Quasar no
@@ -112,6 +159,8 @@ export default {
     return {
       history: [],
       results: [],
+      verDatos: false,
+      SALIDAS: ["stdout", "errout", "resultado"],
       timeFilter: 1,
       chartOptions: {
         tooltip: {
@@ -175,6 +224,63 @@ export default {
     };
   },
   computed: {
+    esScript() {
+      return this.check && this.check.check_type === "script";
+    },
+    // 050 (lote AD): las MISMAS ejecuciones que pinta el gráfico (history y
+    // results son la misma respuesta), en filas para la tabla «Ver datos».
+    filasDatos() {
+      return (this.results || []).map((r, i) => {
+        const res = r && r.results !== undefined ? r.results : null;
+        const fila = { i, x: r ? r.x : null, y: r ? r.y : null };
+        if (this.esScript && res && typeof res === "object") {
+          fila.retcode = res.retcode;
+          fila.execution_time = res.execution_time;
+          fila.stdout = res.stdout || "";
+          fila.errout = res.errout || "";
+        } else {
+          fila.resultado =
+            res === null || res === undefined
+              ? ""
+              : typeof res === "string"
+                ? res
+                : JSON.stringify(res);
+        }
+        return fila;
+      });
+    },
+    // V2-G01: la fecha va en Archivo; retcode (clase 12), duración (clase 15)
+    // y salidas (clase 16) en Mono.
+    columnasDatos() {
+      const fecha = {
+        name: "fecha",
+        label: this.$t("checkGraph.colDate"),
+        field: "x",
+        align: "left",
+        format: (v) => (v ? this.$store.getters.formatDate(v) : "—"),
+      };
+      if (this.esScript) {
+        return [
+          fecha,
+          { name: "retcode", label: this.$t("checkGraph.colReturnCode"), field: "retcode", align: "right", classes: "mono" },
+          {
+            name: "execution_time",
+            label: this.$t("checkGraph.colExecutionTime"),
+            field: "execution_time",
+            align: "right",
+            classes: "mono",
+            format: (v) => (v === null || v === undefined ? "—" : this.$t("scriptOutput.secondsValue", { n: v })),
+          },
+          { name: "stdout", label: this.$t("checkGraph.colStdOut"), field: "stdout", align: "left", classes: "mono" },
+          { name: "errout", label: this.$t("checkGraph.colErrOut"), field: "errout", align: "left", classes: "mono" },
+        ];
+      }
+      return [
+        fecha,
+        { name: "valor", label: this.$t("checkGraph.colValue"), field: "y", align: "right", classes: "mono" },
+        { name: "resultado", label: this.$t("checkGraph.colResult"), field: "resultado", align: "left", classes: "mono" },
+      ];
+    },
     title() {
       return this.$t("checkGraph.title", { desc: this.check.readable_desc });
     },
@@ -213,6 +319,17 @@ export default {
     },
   },
   methods: {
+    truncateText,
+    // 050 (lote AD): valor entero de una salida, en un diálogo con <pre> Mono
+    // (clase 16). Se escapa: es salida cruda del agente.
+    verValor(titulo, valor) {
+      this.$q.dialog({
+        title: titulo,
+        message: `<pre class="mono q-ma-none obs-pliega" style="white-space: pre-wrap">${escapeHtml(valor)}</pre>`,
+        html: true,
+        style: "min-width: 50vw; max-width: 90vw",
+      });
+    },
     getChartData() {
       this.$q.loading.show();
 
