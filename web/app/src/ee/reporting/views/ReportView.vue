@@ -29,6 +29,7 @@ import { ref, onBeforeUnmount } from "vue";
 import { useRoute } from "vue-router";
 import { useQuasar } from "quasar";
 import { useReportTemplates } from "../api/reporting";
+import { useTemaDelUsuario } from "@/composables/useTemaDelUsuario";
 
 // ui imports
 import ReportDependencyPrompt from "../components/ReportDependencyPrompt.vue";
@@ -49,6 +50,11 @@ const $route = useRoute();
 
 // setup quasar
 const $q = useQuasar();
+
+// 050 (V2-G15): la vista monta fuera de MainLayout (pantalla completa, se abre
+// con window.open): sin esto una recarga dura la dejaba en claro con el tema
+// oscuro guardado.
+useTemaDelUsuario();
 
 // logic
 const dependsOn = props.dependsOn || [];

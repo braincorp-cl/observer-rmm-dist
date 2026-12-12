@@ -46,6 +46,8 @@ module.exports = configure(function (/* ctx */) {
       "trampa-dialogo",
       // 050 (V2-G06/G08, lote AD): v-dato-tip, vía por teclado del dato de un tooltip.
       "dato-tip",
+      // 050 (V2-G15): menús de fila con el teclado (foco al primer ítem, flechas).
+      "menu-teclado",
     ],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#css

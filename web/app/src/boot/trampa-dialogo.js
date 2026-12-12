@@ -125,6 +125,13 @@ export default boot(() => {
       if (!tabPendiente) return;
       const dlg = dialogoDeArriba();
       if (!dlg || dlg.contains(ev.target)) return;
+      // 050 (V2-G15, orquesta sobre 2fae641): un menú (q-menu) abierto desde el
+      // diálogo vive en su propio portal, fuera del diálogo, pero es parte de
+      // él: el TAB dentro del menú no «sale» del diálogo (boot/menu-teclado.js).
+      if (ev.target && ev.target.closest && ev.target.closest(".q-menu")) {
+        tabPendiente = null;
+        return;
+      }
       const atras = tabPendiente.atras;
       tabPendiente = null;
       ev.stopImmediatePropagation();

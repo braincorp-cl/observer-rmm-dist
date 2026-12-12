@@ -58,10 +58,7 @@
 </template>
 
 <script setup>
-import { onMounted } from "vue";
-import { useQuasar } from "quasar";
-import { fetchDashboardInfo } from "@/api/core";
-import { colorDeBarraDeCarga } from "@/utils/barra-carga";
+import { useTemaDelUsuario } from "@/composables/useTemaDelUsuario";
 
 defineProps({
   // Migas "cliente / sitio". Vacío en las ventanas que no cuelgan de un equipo.
@@ -81,22 +78,10 @@ defineProps({
   statusText: { type: String, default: "" },
 });
 
-const $q = useQuasar();
 
-onMounted(async () => {
-  try {
-    const { dark_mode, loading_bar_color } = await fetchDashboardInfo();
-    $q.dark.set(dark_mode);
-    // 🪤 V2-G02: este sitio aplicaba el valor CRUDO y se quedaba con el
-    // #f44336 de fabrica cuando el usuario tenia "red" guardado. El remapeo
-    // vive en @/utils/barra-carga y lo comparte con store/index.js.
-    $q.loadingBar.setDefaults({
-      color: colorDeBarraDeCarga(loading_bar_color),
-    });
-  } catch (e) {
-    console.error(e);
-  }
-});
+// El arranque de tema vive en @/composables/useTemaDelUsuario (compartido con
+// las vistas de reportería, que también montan fuera de MainLayout).
+useTemaDelUsuario();
 </script>
 
 <style lang="sass" scoped>
