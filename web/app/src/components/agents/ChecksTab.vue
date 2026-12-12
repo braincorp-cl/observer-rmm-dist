@@ -308,6 +308,7 @@
           <q-td>
             <q-checkbox
               tabindex="-1"
+              v-dato-tip="$t('agentTabs.common.alertOverride', { name: props.row.alert_template.name })"
               v-if="
                 props.row.alert_template &&
                 props.row.alert_template.always_text != null
@@ -340,6 +341,7 @@
           <q-td>
             <q-checkbox
               tabindex="-1"
+              v-dato-tip="$t('agentTabs.common.alertOverride', { name: props.row.alert_template.name })"
               v-if="
                 props.row.alert_template &&
                 props.row.alert_template.always_email != null
@@ -372,6 +374,7 @@
           <q-td>
             <q-checkbox
               tabindex="-1"
+              v-dato-tip="$t('agentTabs.common.alertOverride', { name: props.row.alert_template.name })"
               v-if="
                 props.row.alert_template &&
                 props.row.alert_template.always_alert !== null
@@ -498,13 +501,20 @@
                 ])
               }}</span
             >
+            <!-- 050 (lote AE, G08): la salida se corta a 60 caracteres con «…» y
+                 su canal completo (el diálogo Salida del script) se abre también
+                 con el teclado: role=button entra en las flechas de la rejilla. -->
             <span
               v-else-if="
                 props.row.check_type === 'script' && props.row.check_result.id
               "
+              role="button"
+              tabindex="-1"
               style="cursor: pointer; text-decoration: underline"
               class="text-primary"
               @click="showScriptOutput(props.row.check_result)"
+              @keydown.enter.prevent="showScriptOutput(props.row.check_result)"
+              @keydown.space.prevent="showScriptOutput(props.row.check_result)"
               >{{ processOutput(props.row.check_result) }}</span
             >
             <span
@@ -581,6 +591,7 @@ import CheckGraph from "@/components/graphs/CheckGraph.vue";
 import PreDialog from "@/components/ui/PreDialog.vue";
 
 import { mixinRejillaTabla } from "@/composables/rejillaTabla";
+import { truncateText } from "@/utils/format";
 
 export default {
   name: "ChecksTab",
@@ -680,12 +691,15 @@ export default {
       }
     }
 
+    // 050 (lote AE, G08): corte de 60 caracteres CON marca (truncateText). El
+    // valor entero lo muestra el diálogo «Salida del script» (showScriptOutput),
+    // que la celda abre con clic, Enter o Espacio.
     function processOutput(result) {
       try {
         if (result.stdout && result.stdout.trim() !== "") {
-          return result.stdout.substring(0, 60);
+          return truncateText(result.stdout, 60);
         } else if (result.stderr && result.stderr.trim() !== "") {
-          return result.stderr.substring(0, 60);
+          return truncateText(result.stderr, 60);
         } else {
           return t("agentTabs.checks.lastOutput");
         }

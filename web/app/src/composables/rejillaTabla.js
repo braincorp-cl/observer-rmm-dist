@@ -36,7 +36,8 @@ import { ref, nextTick } from "vue";
  * visible (su `<input>` lleva `.hidden`, y el filtro de `offsetParent` lo
  * descarta), y lo mismo un `span role="button"`. Es decir, la casilla quedaba
  * sin parada de TAB y también sin flecha: inalcanzable. Los deshabilitados
- * (`aria-disabled`) no entran, porque no hay nada que hacer en ellos.
+ * (`aria-disabled`) no entran, porque no hay nada que hacer en ellos, salvo
+ * que lleven `data-obs-dato-tip` (un dato que leer en su tooltip).
  */
 const CONTROLES_DE_FILA =
   'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"]),' +
@@ -44,7 +45,12 @@ const CONTROLES_DE_FILA =
   '[role="button"]:not([aria-disabled="true"]),' +
   '[role="link"]:not([aria-disabled="true"]),' +
   '[role="checkbox"]:not([aria-disabled="true"]),' +
-  '[role="switch"]:not([aria-disabled="true"])';
+  '[role="switch"]:not([aria-disabled="true"]),' +
+  // 050 (lote AD): el ancla de un dato que solo vive en un tooltip
+  // (`v-dato-tip`, src/directives/datoTip.js) entra aunque sea una casilla
+  // deshabilitada: hay algo que LEER en ella, el nombre de la plantilla que
+  // anula la alerta, el modo mantenimiento desde cuándo y por quién.
+  "[data-obs-dato-tip]";
 
 /**
  * 🪤 Dónde aterriza el foco cuando el reciclaje destruye el nodo enfocado.

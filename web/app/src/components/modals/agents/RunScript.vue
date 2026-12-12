@@ -47,7 +47,17 @@
             class="obs-select-envuelve"
           >
             <template v-slot:after>
-              <q-btn size="sm" round dense flat icon="info">
+              <!-- 050 (lote AD): la sintaxis del script es un dato de la API que
+                   solo vivía en el tooltip; con foco el tooltip abre y el botón
+                   la lleva en aria-label. -->
+              <q-btn
+                size="sm"
+                round
+                dense
+                flat
+                icon="info"
+                v-dato-tip="syntax"
+              >
                 <q-tooltip v-if="syntax" class="text-body1 mono">{{
                   syntax
                 }}</q-tooltip>

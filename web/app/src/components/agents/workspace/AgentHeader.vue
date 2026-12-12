@@ -33,6 +33,9 @@
             {{ agent.hostname }}
           </h1>
           <span
+            v-dato-tip="
+              `${statusText} · ${store.getters.formatDate(agent.last_seen)}`
+            "
             class="obs-agenthdr__status"
             :class="`obs-agenthdr__status--${agent.status}`"
           >
@@ -46,6 +49,21 @@
           </span>
           <q-badge
             v-if="agent.maintenance_mode"
+            v-dato-tip="
+              [
+                $t('agentTabs.summary.maintenanceMode'),
+                $t('agentTable.maintenanceSince', {
+                  since: agent.maintenance_mode_since
+                    ? store.getters.formatDate(agent.maintenance_mode_since)
+                    : $t('agentTable.maintenanceUnknown'),
+                }),
+                $t('agentTable.maintenanceBy', {
+                  by:
+                    agent.maintenance_mode_by ||
+                    $t('agentTable.maintenanceUnknown'),
+                }),
+              ].join(' · ')
+            "
             class="obs-agenthdr__maint"
             :label="$t('agentTabs.summary.maintenanceMode')"
           >

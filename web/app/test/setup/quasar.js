@@ -56,4 +56,12 @@ if (typeof window !== "undefined") {
       plugins: { Dialog, Loading, Notify },
     },
   ]);
+
+  // 050 (lote AD): la directiva propia `v-dato-tip`, que en la app registra el
+  // boot dato-tip.js (los boots no corren en las pruebas).
+  const { datoTip } = await import("@/directives/datoTip");
+  config.global.directives = {
+    ...(config.global.directives || {}),
+    "dato-tip": datoTip,
+  };
 }

@@ -66,7 +66,12 @@
       <q-item-section avatar>
         <!-- 050 (T044, G05): el tipo de la variable es un dato, no una acción:
              insignia neutra, no teal. -->
-        <q-badge class="obs-chip-neutral" :label="type"></q-badge>
+        <!-- 050 (lote AE, G08): el tipo «Array…» se normaliza a «Array» para la
+             lógica de copiar, pero la insignia muestra el tipo ENTERO. -->
+        <q-badge
+          class="obs-chip-neutral"
+          :label="tiposCompletos[prop] || type"
+        ></q-badge>
       </q-item-section>
       <!-- 050 (V2-G06): sin recorte a una línea; el nombre (identificador sin
            espacios) va entero en .obs-token-entero, con scroll propio si no
@@ -133,6 +138,9 @@ const templateBlocks = ref([] as { block: string; warning: boolean }[]);
 const variableWarnings = ref([] as string[]);
 const dependencyWarnings = ref([] as string[]);
 const mouseover = ref("");
+// 050 (lote AE, G08): tipo original de las variables «Array…», antes de
+// normalizarlo; la insignia lo muestra entero.
+const tiposCompletos = ref({} as Record<string, string>);
 
 function copy(content: string, is_for = false, block = false) {
   let text = "";
@@ -154,6 +162,7 @@ function copy(content: string, is_for = false, block = false) {
 
 async function getVariables() {
   variableWarnings.value = [];
+  tiposCompletos.value = {};
 
   // don't send variable analysis if client, site, or agent dependency isn't selected
   if (props.dependsOn) {
@@ -181,6 +190,7 @@ async function getVariables() {
     }
 
     if (variableAnalysis.value[key].toLowerCase().substring(0, 5) === "array") {
+      tiposCompletos.value[key] = variableAnalysis.value[key];
       variableAnalysis.value[key] = "Array";
     }
   }

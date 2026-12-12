@@ -81,6 +81,15 @@
               size="sm"
               color="primary"
               :icon="showHistory ? 'timeline' : 'history'"
+              v-dato-tip="
+                `${
+                  showHistory
+                    ? $t('agentTabs.location.hideHistory')
+                    : $t('agentTabs.location.showHistory')
+                } · ${$t('agentTabs.location.historyCount', {
+                  count: historyPoints.length,
+                })}`
+              "
               :label="
                 showHistory
                   ? $t('agentTabs.location.hideHistory')

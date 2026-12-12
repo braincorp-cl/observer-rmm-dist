@@ -910,10 +910,17 @@
                 />
                 <!-- Host enfocable de la fila: la ÚNICA parada de tabulador de
                      la tabla. -->
+                <!-- 050 (lote AD): el ID del script solo vive en el tooltip del
+                     q-td; el host lo abre con foco y lo lleva en aria-label. -->
                 <span
                   class="obs-rej__host obs-pliega"
                   :data-fila="props.rowIndex"
                   :tabindex="props.rowIndex === filaFoco ? 0 : -1"
+                  v-dato-tip:padre="
+                    `${props.row.name} · ${$t('scriptManager.idLabel', {
+                      id: props.row.id,
+                    })}`
+                  "
                   @focus="filaFoco = props.rowIndex"
                   @keydown.enter.prevent="abrirFila(props.row)"
                   @keydown.space.prevent="abrirFila(props.row)"

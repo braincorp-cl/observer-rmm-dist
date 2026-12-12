@@ -214,6 +214,7 @@
             <q-td>
               <q-checkbox
                 tabindex="-1"
+                v-dato-tip="$t('agentTabs.common.alertOverride', { name: props.row.alert_template.name })"
                 v-if="
                   props.row.alert_template &&
                   props.row.alert_template.always_text !== null
@@ -246,6 +247,7 @@
             <q-td>
               <q-checkbox
                 tabindex="-1"
+                v-dato-tip="$t('agentTabs.common.alertOverride', { name: props.row.alert_template.name })"
                 v-if="
                   props.row.alert_template &&
                   props.row.alert_template.always_email !== null
@@ -278,6 +280,7 @@
             <q-td>
               <q-checkbox
                 tabindex="-1"
+                v-dato-tip="$t('agentTabs.common.alertOverride', { name: props.row.alert_template.name })"
                 v-if="
                   props.row.alert_template &&
                   props.row.alert_template.always_alert !== null

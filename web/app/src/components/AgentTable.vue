@@ -128,6 +128,7 @@
           <q-td key="smsalert" :props="props">
             <q-checkbox
               tabindex="-1"
+              v-dato-tip="`${$t('agentTable.overriddenByAlertTemplate')} ${props.row.alert_template.name}`"
               v-if="
                 props.row.alert_template &&
                 props.row.alert_template.always_text !== null
@@ -157,6 +158,7 @@
           <q-td key="emailalert" :props="props">
             <q-checkbox
               tabindex="-1"
+              v-dato-tip="`${$t('agentTable.overriddenByAlertTemplate')} ${props.row.alert_template.name}`"
               v-if="
                 props.row.alert_template &&
                 props.row.alert_template.always_email !== null
@@ -186,6 +188,7 @@
           <q-td key="dashboardalert" :props="props">
             <q-checkbox
               tabindex="-1"
+              v-dato-tip="`${$t('agentTable.overriddenByAlertTemplate')} ${props.row.alert_template.name}`"
               v-if="
                 props.row.alert_template &&
                 props.row.alert_template.always_alert !== null
@@ -278,6 +281,7 @@
           <q-td key="checks-status" :props="props">
             <q-icon
               v-if="props.row.maintenance_mode"
+              v-dato-tip="maintenanceTip(props.row)"
               name="construction"
               size="1.2em"
               :color="dash_positive_color"
@@ -535,6 +539,19 @@ export default {
       if (!row.maintenance_mode_since)
         return this.$t("agentTable.maintenanceUnknown");
       return this.formatDate(row.maintenance_mode_since);
+    },
+    // 050 (lote AD): el mismo texto del tooltip de mantenimiento, para el
+    // aria-label de su ancla (`v-dato-tip`): desde cuándo y quién son datos.
+    maintenanceTip(row) {
+      return [
+        this.$t("agentTable.maintenanceEnabled"),
+        this.$t("agentTable.maintenanceSince", {
+          since: this.maintenanceSinceText(row),
+        }),
+        this.$t("agentTable.maintenanceBy", {
+          by: row.maintenance_mode_by || this.$t("agentTable.maintenanceUnknown"),
+        }),
+      ].join(" · ");
     },
     filterTable(rows, terms, cols, cellValue) {
       const hiddenFields = [

@@ -3857,6 +3857,8 @@
     "keysMouse": "Teclas / mouse",
     "topUrls": "URL más visitadas",
     "slotInput": "{k} teclas, {m} eventos de mouse",
+    "showMoreN": "+{n} más",
+    "showLess": "Ver menos",
     "legendKeys": "teclas presionadas",
     "legendMouse": "solo mouse",
     "legendAppActive": "app activa",

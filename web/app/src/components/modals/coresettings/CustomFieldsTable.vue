@@ -62,10 +62,17 @@
         </q-menu>
         <!-- name -->
         <q-td>
+          <!-- 050 (lote AD): el id del campo solo vive en el tooltip del q-td;
+               el host de la fila lo abre con foco y lo lleva en aria-label. -->
           <span
             class="obs-rej__host"
             :data-fila="props.rowIndex"
             :tabindex="props.rowIndex === filaFoco ? 0 : -1"
+            v-dato-tip:padre="
+              `${props.row.name} · ${$t('customFieldsTable.idTooltip', {
+                id: props.row.id,
+              })}`
+            "
             @focus="filaFoco = props.rowIndex"
             @keyup.enter="editCustomField(props.row)"
             >{{ props.row.name }}</span

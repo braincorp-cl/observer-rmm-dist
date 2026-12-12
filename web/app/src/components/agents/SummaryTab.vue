@@ -32,6 +32,7 @@
       </q-icon>
       <q-icon
         v-else-if="summary.status === 'offline'"
+        v-dato-tip="store.getters.formatDate(summary.last_seen)"
         name="fas fa-signal"
         size="1.2em"
         :color="dash_warning_color"
@@ -43,6 +44,7 @@
       </q-icon>
       <q-icon
         v-else
+        v-dato-tip="store.getters.formatDate(summary.last_seen)"
         name="fas fa-signal"
         size="1.2em"
         :color="dash_positive_color"
@@ -59,7 +61,24 @@
           el tooltip dice desde cuándo y quién lo activó. `since` nulo se muestra
           como "desconocido", nunca como una fecha inventada.
         -->
-        <q-badge color="positive">
+        <q-badge
+          color="positive"
+          v-dato-tip="
+            [
+              $t('agentTabs.summary.maintenanceMode'),
+              $t('agentTable.maintenanceSince', {
+                since: summary.maintenance_mode_since
+                  ? store.getters.formatDate(summary.maintenance_mode_since)
+                  : $t('agentTable.maintenanceUnknown'),
+              }),
+              $t('agentTable.maintenanceBy', {
+                by:
+                  summary.maintenance_mode_by ||
+                  $t('agentTable.maintenanceUnknown'),
+              }),
+            ].join(' · ')
+          "
+        >
           {{ $t("agentTabs.summary.maintenanceMode") }}
           <q-tooltip>
             {{

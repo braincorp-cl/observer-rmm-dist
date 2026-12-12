@@ -79,6 +79,11 @@ const ESPERADO = {
   // ChecksTab y AssetCustodyTimeline salieron el 2026-11-27 (lote N sobre
   // 5809d7e): la descripción del chequeo y el hash se rinden enteros.
   "components/agents/remotebg/EventLogManager.vue": ["props.row.message"],
+  // ChecksTab volvió el 2026-12-12 (lote AE sobre c0f01e7): la salida del
+  // chequeo de script se cortaba a 60 SIN marca; ahora con «...» y su canal es
+  // el diálogo Salida del script (showScriptOutput), que la celda abre con
+  // clic, Enter o Espacio.
+  "components/agents/ChecksTab.vue": ["result.stdout", "result.stderr"],
   // ServicesManager salió el 2026-12-09 (F4 del lote X sobre 2e0db1a).
 };
 

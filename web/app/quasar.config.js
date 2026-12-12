@@ -44,6 +44,8 @@ module.exports = configure(function (/* ctx */) {
       // final a proposito: solo toca el DOM y no depende de ningun otro boot.
       "anillo-foco",
       "trampa-dialogo",
+      // 050 (V2-G06/G08, lote AD): v-dato-tip, vía por teclado del dato de un tooltip.
+      "dato-tip",
     ],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#css

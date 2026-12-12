@@ -84,7 +84,21 @@
           <div class="act-listas">
             <div v-for="c in COLUMNAS_LISTA" :key="c.name" class="act-lista">
               <div class="text-caption text-grey">{{ c.label }}</div>
-              <div :class="c.name === 'urls' ? 'act-lista__url' : 'act-lista__txt obs-rastro-scroll'">{{ u[c.field] || "—" }}</div>
+              <!-- 050 (lote AE, G08): la lista es un top-N; si omite elementos lo
+                   dice («+N más») y el botón la despliega entera. -->
+              <div :class="c.name === 'urls' ? 'act-lista__url' : 'act-lista__txt obs-rastro-scroll'">{{ (abierta(u, c.name) ? u.listas[c.name].todo : u[c.field]) || "—" }}</div>
+              <q-btn
+                v-if="u.listas[c.name].resto"
+                flat
+                dense
+                no-caps
+                size="sm"
+                color="primary"
+                class="q-px-xs"
+                :aria-expanded="abierta(u, c.name) ? 'true' : 'false'"
+                :label="abierta(u, c.name) ? $t('agentActivity.showLess') : $t('agentActivity.showMoreN', { n: u.listas[c.name].resto })"
+                @click="alternar(u, c.name)"
+              />
             </div>
           </div>
         </div>
@@ -109,21 +123,30 @@
             {{ h % 2 === 1 ? String(h - 1).padStart(2, "0") : "" }}
           </div>
         </div>
-        <div class="tramos">
+        <!-- 050 (lote AD): el % de cada tramo es un dato que solo vive en su
+             tooltip. La barra es UNA parada de TAB (índice rodante) y las
+             flechas, Inicio y Fin recorren los tramos; con foco el tooltip abre. -->
+        <div class="tramos" @keydown="moverTramo($event, `tr:${u.usuario}`, u.tramosVista, todos)">
           <div
             v-for="(tr, i) in u.tramosVista"
             :key="i"
+            v-dato-tip.rodante="textoTramo(tr)"
+            :tabindex="i === tramoFoco(`tr:${u.usuario}`, u.tramosVista, todos) ? 0 : -1"
             class="tramo"
             :class="{ 'tramo-hora': i % 6 === 0 }"
             :style="estiloTramo(tr)"
+            @focus="fijarTramo(`tr:${u.usuario}`, i)"
           >
             <q-tooltip>{{ textoTramo(tr) }}</q-tooltip>
           </div>
         </div>
-        <div v-if="u.entrada" class="tramos tramos-entrada">
+        <div v-if="u.entrada" class="tramos tramos-entrada" @keydown="moverTramo($event, `e:${u.usuario}`, u.entradaVista, conEntrada)">
           <div
             v-for="(e, i) in u.entradaVista"
             :key="`e-${i}`"
+            v-dato-tip.rodante="e[0] || e[1] ? $t('agentActivity.slotInput', { k: e[0], m: e[1] }) : null"
+            :tabindex="i === tramoFoco(`e:${u.usuario}`, u.entradaVista, conEntrada) ? 0 : -1"
+            @focus="fijarTramo(`e:${u.usuario}`, i)"
             class="tramo"
             :style="{ background: e[0] ? 'var(--obs-act-keys)' : e[1] ? 'var(--obs-act-mouse)' : 'transparent' }"
           >
@@ -132,7 +155,7 @@
         </div>
         <!-- 049-E: aplicaciones con tiempo activo e inactivo -->
         <div v-if="u.apps.length" class="q-mt-sm">
-          <div v-for="a in u.apps" :key="a.p" class="row items-center no-wrap text-caption">
+          <div v-for="a in abierta(u, 'apps') ? u.appsTodas : u.apps" :key="a.p" class="row items-center no-wrap text-caption">
             <div class="obs-token-entero" style="width: 160px">{{ a.p }}</div>
             <div class="col row no-wrap" style="height: 10px">
               <div :style="{ width: `${(100 * a.a) / u.appsMax}%`, background: 'var(--obs-act-app)' }" />
@@ -140,6 +163,19 @@
             </div>
             <div class="q-ml-sm text-grey mono" style="width: 110px">{{ `${hm(a.a)} / ${hm(a.i)}` }}</div>
           </div>
+          <!-- 050 (lote AE, G08): top 8 de aplicaciones; si hay más, se dice. -->
+          <q-btn
+            v-if="u.appsResto"
+            flat
+            dense
+            no-caps
+            size="sm"
+            color="primary"
+            class="q-px-xs"
+            :aria-expanded="abierta(u, 'apps') ? 'true' : 'false'"
+            :label="abierta(u, 'apps') ? $t('agentActivity.showLess') : $t('agentActivity.showMoreN', { n: u.appsResto })"
+            @click="alternar(u, 'apps')"
+          />
         </div>
         <div v-if="(u.pausas || []).length" class="text-caption text-grey q-mt-xs">
           {{ `${$t("agentActivity.breaks")}: ` }}<span class="mono">{{ u.pausas.map((p) => `${p[0]}–${p[1]}`).join(" · ") }}</span>
@@ -226,6 +262,7 @@ import {
   downloadActivityExport,
 } from "@/api/agents";
 import ActivityMonitoringDialog from "@/components/agents/ActivityMonitoringDialog.vue";
+import { topLista } from "@/utils/topLista";
 
 export default {
   name: "ActividadTab",
@@ -301,12 +338,51 @@ export default {
       return out;
     }
 
+    // 050 (lote AE, G08): el top-N ya no corta en silencio (utils/topLista).
     function topStr(m, n, fmt) {
-      return Object.entries(m || {})
-        .sort((a, b) => fmt.valor(b[1]) - fmt.valor(a[1]))
-        .slice(0, n)
-        .map(([k, v]) => fmt.texto(k, v))
-        .join(", ");
+      return topLista(
+        Object.entries(m || {}).sort((a, b) => fmt.valor(b[1]) - fmt.valor(a[1])),
+        n,
+        fmt.texto,
+      );
+    }
+
+    // Listas desplegadas («+N más»), por usuario y lista.
+    const abiertas = ref({});
+    function abierta(u, lista) {
+      return !!abiertas.value[`${u.usuario}:${lista}`];
+    }
+    function alternar(u, lista) {
+      const k = `${u.usuario}:${lista}`;
+      abiertas.value = { ...abiertas.value, [k]: !abiertas.value[k] };
+    }
+
+    // 050 (lote AD): índice rodante de las barras de tramos (una parada de TAB
+    // por barra; flechas, Inicio y Fin entre los tramos que tienen dato).
+    const focoTramos = ref({});
+    const todos = () => true;
+    const conEntrada = (e) => !!(e && (e[0] || e[1]));
+    function tramoFoco(clave, lista, valido) {
+      const v = focoTramos.value[clave];
+      if (v !== undefined) return v;
+      return (lista || []).findIndex((x) => valido(x));
+    }
+    function fijarTramo(clave, i) {
+      if (focoTramos.value[clave] !== i) focoTramos.value = { ...focoTramos.value, [clave]: i };
+    }
+    function moverTramo(ev, clave, lista, valido) {
+      const pasos = { ArrowRight: 1, ArrowLeft: -1, Home: "ini", End: "fin" };
+      if (!(ev.key in pasos)) return;
+      const idx = (lista || []).map((_, j) => j).filter((j) => valido(lista[j]));
+      if (!idx.length) return;
+      ev.preventDefault();
+      let p = idx.indexOf(tramoFoco(clave, lista, valido));
+      if (p < 0) p = 0;
+      const paso = pasos[ev.key];
+      p = paso === "ini" ? 0 : paso === "fin" ? idx.length - 1 : Math.max(0, Math.min(idx.length - 1, p + paso));
+      fijarTramo(clave, idx[p]);
+      const el = ev.currentTarget.children[idx[p]];
+      if (el) el.focus();
     }
 
     const opcionesDia = computed(() =>
@@ -365,12 +441,18 @@ export default {
     function appsDe(x) {
       const a = x.procs || {};
       const i = x.procs_i || {};
-      const apps = [...new Set([...Object.keys(a), ...Object.keys(i)])]
+      const todas = [...new Set([...Object.keys(a), ...Object.keys(i)])]
         .map((p) => ({ p, a: a[p] || 0, i: i[p] || 0 }))
-        .sort((m, n) => n.a + n.i - (m.a + m.i))
-        .slice(0, 8);
+        .sort((m, n) => n.a + n.i - (m.a + m.i));
+      const apps = todas.slice(0, 8);
       const appsMax = Math.max(1, ...apps.map((m) => m.a + m.i));
-      return { apps: Object.keys(i).length ? apps : [], appsMax };
+      const hay = Object.keys(i).length > 0;
+      return {
+        apps: hay ? apps : [],
+        appsTodas: hay ? todas : [],
+        appsResto: hay ? Math.max(0, todas.length - 8) : 0,
+        appsMax,
+      };
     }
 
     const usuarios = computed(() => {
@@ -383,30 +465,33 @@ export default {
         tramosVista: tramosDe(x, dia.huecos),
         entradaVista: Array.from({ length: 144 }, (_, i) => (x.entrada || {})[String(i)] || [0, 0]),
         ...appsDe(x),
-        urlsStr: topStr(x.urls, 4, { valor: (v) => v, texto: (k, v) => `${k} (${hm(v)})` }),
+        listas: (() => {
+          const l = {
+            urls: topStr(x.urls, 4, { valor: (v) => v, texto: (k, v) => `${k} (${hm(v)})` }),
+            procs: topLista(
+              Object.entries(x.procs || {}).sort((a, b) => b[1] - a[1]),
+              6,
+              (proceso, min) => `${proceso} (${hm(min)})`,
+            ),
+            sitios: topStr(sinCorreo(x.sitios), 5, { valor: (v) => v, texto: (k, v) => `${k} (${hm(v)})` }),
+            red: topStr(x.red, 4, {
+              valor: (v) => v.min || 0,
+              texto: (k, v) => t("agentActivity.networkItem", { app: k, tiempo: hm(v.min), destinos: v.destinos }),
+            }),
+          };
+          return l;
+        })(),
         pausasMin: (x.pausas || []).reduce((acc, p) => {
           const a = aMin(p[0]);
           const b = aMin(p[1]);
           return a !== null && b !== null && b >= a ? acc + (b - a) : acc;
         }, 0),
-        procsStr: Object.entries(x.procs || {})
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 6)
-          .map(([proceso, min]) => `${proceso} (${hm(min)})`)
-          .join(", "),
-        sitiosStr: topStr(sinCorreo(x.sitios), 5, {
-          valor: (v) => v,
-          texto: (k, v) => `${k} (${hm(v)})`,
-        }),
-        redStr: topStr(x.red, 4, {
-          valor: (v) => v.min || 0,
-          texto: (k, v) =>
-            t("agentActivity.networkItem", {
-              app: k,
-              tiempo: hm(v.min),
-              destinos: v.destinos,
-            }),
-        }),
+      })).map((x) => ({
+        ...x,
+        urlsStr: x.listas.urls.corta,
+        procsStr: x.listas.procs.corta,
+        sitiosStr: x.listas.sitios.corta,
+        redStr: x.listas.red.corta,
       }));
     });
 
@@ -559,7 +644,7 @@ export default {
     watch(diaSel, cargarCapturas);
     onBeforeUnmount(liberarCapturas);
 
-    return { columnasVisibles, COLUMNAS_LISTA, enLinea, capturando, exportando, capturarAhora, exportar, estiloTramo, textoTramo, selectedAgent, estado, configurar, capturas, capturaSel, capturaAbierta, verCaptura, hora, leyenda, dias, diaSel, diaActual, usuarios, opcionesDia, columns, sinPermiso, hm };
+    return { abierta, alternar, tramoFoco, fijarTramo, moverTramo, todos, conEntrada, columnasVisibles, COLUMNAS_LISTA, enLinea, capturando, exportando, capturarAhora, exportar, estiloTramo, textoTramo, selectedAgent, estado, configurar, capturas, capturaSel, capturaAbierta, verCaptura, hora, leyenda, dias, diaSel, diaActual, usuarios, opcionesDia, columns, sinPermiso, hm };
   },
 };
 </script>
