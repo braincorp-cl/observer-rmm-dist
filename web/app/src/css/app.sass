@@ -670,6 +670,14 @@ body.body--light .text-white:not(.q-header):not(.bg-dark)
   color: var(--obs-on-brand)
 .q-checkbox__svg, .q-radio__bg
   fill: none
+// 🔴 V2-G05 (tanda wf_5fd58e73-9a6 sobre cb47239, decisión del usuario
+// 2026-12-13): una casilla MARCADA y DESHABILITADA (p. ej. SMS, correo y panel de
+// alertas sobrescritos por la plantilla en AgentTable, ChecksTab y
+// AutomatedTasksTab) no es accionable: va en el gris neutro de los controles
+// inactivos, no en el teal de acción.
+.q-checkbox.disabled .q-checkbox__inner--truthy,
+.q-checkbox.disabled .q-checkbox__inner--indet
+  color: var(--obs-muted) !important
 // Mapa (Leaflet) en los diálogos de ubicación. Prefijo body: leaflet.css se carga
 // después (chunk del diálogo) y con igual especificidad ganaba.
 // V2-G02 (2026-11-20): el trazo del mapa llevaba como atributo SVG el primary

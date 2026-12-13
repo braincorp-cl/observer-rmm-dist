@@ -77,9 +77,15 @@
             @keyup.enter="editCustomField(props.row)"
             >{{ props.row.name }}</span
           >
-          <q-tooltip :delay="600">{{
-            $t("customFieldsTable.idTooltip", { id: props.row.id })
-          }}</q-tooltip>
+          <!-- 🔴 050 V2-G01 clase 10 (tanda wf_5fd58e73-9a6 sobre cb47239): el id
+               generado va en Mono y el rótulo «ID:» en Archivo. -->
+          <q-tooltip :delay="600"
+            ><i18n-t keypath="customFieldsTable.idTooltip" tag="span"
+              ><template #id
+                ><span class="mono">{{ props.row.id }}</span></template
+              ></i18n-t
+            ></q-tooltip
+          >
         </q-td>
         <!-- type -->
         <q-td>

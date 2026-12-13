@@ -104,15 +104,20 @@
           active-class="obs-ctx__item--active"
           class="obs-ctx__item"
           :data-agent="item.agent_id"
+          v-dato-tip="`${item.hostname} · ${dotText(item)}`"
           @click="open(item)"
         >
+          <!-- 🔴 V2-G06/V2-G08 (enmienda 2026-12-09, tanda wf_5fd58e73-9a6 sobre
+               cb47239): el estado del punto de salud solo vivía en el title del
+               punto. El ítem (ya enfocable) lo lleva en aria-label con el host y
+               abre su tooltip con el foco (v-dato-tip). -->
+          <q-tooltip :delay="600">{{ dotText(item) }}</q-tooltip>
           <q-item-section avatar class="obs-ctx__dotcol">
             <span
               class="obs-ctx__dot"
               :class="`obs-ctx__dot--${dot(item)}`"
               role="img"
               :aria-label="dotText(item)"
-              :title="dotText(item)"
             />
           </q-item-section>
           <q-item-section>

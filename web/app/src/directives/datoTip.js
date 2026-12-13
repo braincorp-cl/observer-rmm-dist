@@ -17,6 +17,11 @@
  *     el elemento ya es enfocable por su cuenta (el host de la fila). No toca el
  *     `tabindex`, que lo maneja la rejilla; abre y cierra el tooltip del padre.
  *
+ *   - `v-dato-tip.opcional="texto"`: si el texto viene vacío la directiva queda
+ *     INERTE (sin `data-obs-dato-tip`, sin `aria-label` y sin tocar `tabindex`);
+ *     para controles que ya son enfocables y solo a veces traen un dato que no
+ *     se ve (ítems de ObsSectionNav con nombre completo distinto del rótulo).
+ *
  *   - `v-dato-tip.rodante="texto"`: el componente maneja el `tabindex` con un
  *     índice rodante (una sola parada de TAB para una serie de anclas, flechas
  *     entre ellas, como los 144 tramos de la barra de actividad). Tampoco toca
@@ -46,6 +51,13 @@ function aplicar(el, binding) {
     binding.value === null || binding.value === undefined
       ? ""
       : String(binding.value).trim();
+  if (!texto && binding.modifiers.opcional) {
+    if (el.hasAttribute("data-obs-dato-tip")) {
+      el.removeAttribute("data-obs-dato-tip");
+      el.removeAttribute("aria-label");
+    }
+    return;
+  }
   if (texto) el.setAttribute("aria-label", texto);
   else el.removeAttribute("aria-label");
   el.setAttribute("data-obs-dato-tip", "");
@@ -64,6 +76,7 @@ export const datoTip = {
     aplicar(el, binding);
     const st = { abierto: false, binding };
     st.alFoco = () => {
+      if (!el.hasAttribute("data-obs-dato-tip")) return;
       st.abierto = true;
       emitir(ancla(el, st.binding), "mouseenter");
     };

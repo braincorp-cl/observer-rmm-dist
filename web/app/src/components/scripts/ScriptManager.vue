@@ -822,9 +822,13 @@
                 />
               </q-td>
               <!-- shell icon -->
+              <!-- 🔴 050 V2-G06/V2-G08 (enmienda 2026-12-09, tanda wf_5fd58e73-9a6 sobre
+                   cb47239): el tipo de shell solo vivía en el tooltip del ícono; cada ícono
+                   es ancla v-dato-tip (tabindex -1 en la rejilla, flechas, tooltip al foco). -->
               <q-td key="shell" :props="props">
                 <q-icon
                   v-if="props.row.shell === 'powershell'"
+                  v-dato-tip="$t('scriptsCommon.shellPowershell')"
                   name="mdi-powershell"
                   class="obs-text-muted"
                   size="sm"
@@ -835,6 +839,7 @@
                 </q-icon>
                 <q-icon
                   v-else-if="props.row.shell === 'python'"
+                  v-dato-tip="$t('scriptsCommon.shellPython')"
                   name="mdi-language-python"
                   class="obs-text-muted"
                   size="sm"
@@ -843,6 +848,7 @@
                 </q-icon>
                 <q-icon
                   v-else-if="props.row.shell === 'cmd'"
+                  v-dato-tip="$t('scriptsCommon.shellBatch')"
                   name="mdi-microsoft-windows"
                   class="obs-text-muted"
                   size="sm"
@@ -851,6 +857,7 @@
                 </q-icon>
                 <q-icon
                   v-else-if="props.row.shell === 'shell'"
+                  v-dato-tip="$t('scriptsCommon.shellShell')"
                   size="sm"
                   name="mdi-bash"
                   class="obs-text-muted"
@@ -859,6 +866,7 @@
                 </q-icon>
                 <q-icon
                   v-else-if="props.row.shell === 'nushell'"
+                  v-dato-tip="$t('scriptsCommon.shellNushell')"
                   size="sm"
                   name="mdi-code-greater-than"
                   class="obs-text-muted"
@@ -867,6 +875,7 @@
                 </q-icon>
                 <q-icon
                   v-else-if="props.row.shell === 'deno'"
+                  v-dato-tip="$t('scriptsCommon.shellDeno')"
                   size="sm"
                   name="mdi-language-typescript"
                   class="obs-text-muted"
@@ -931,9 +940,15 @@
                      que el tooltip «ID: N» (mismo q-td, 600 ms) tapaba en 10/10
                      filas reales. 🟡 V2-G06 (lote X, F4): el nombre va entero y
                      pliega (obs-pliega en el host); queda un solo tooltip, el ID. -->
-                <q-tooltip :delay="600">{{
-                  $t("scriptManager.idLabel", { id: props.row.id })
-                }}</q-tooltip>
+                <!-- 🔴 050 V2-G01 clase 10 (tanda wf_5fd58e73-9a6 sobre cb47239): el
+                     id generado va en Mono y el rótulo «ID:» en Archivo. -->
+                <q-tooltip :delay="600"
+                  ><i18n-t keypath="scriptManager.idLabel" tag="span"
+                    ><template #id
+                      ><span class="mono">{{ props.row.id }}</span></template
+                    ></i18n-t
+                  ></q-tooltip
+                >
               </q-td>
               <!-- args -->
               <q-td key="args" :props="props" class="mono">

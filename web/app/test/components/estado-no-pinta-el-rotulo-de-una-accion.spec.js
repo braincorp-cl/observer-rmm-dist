@@ -222,7 +222,7 @@ const DECLARADOS = {
   // clase compuesto): dos censos anteriores no lo veian.
   // Movido de :109 a :110 el 2026-12-09 por el comentario de F4 (lote X sobre
   // 2e0db1a) en la cabecera de la columna; el sitio es el MISMO punto de salud.
-  "src/components/agents/workspace/ContextColumn.vue:110":
+  "src/components/agents/workspace/ContextColumn.vue:116":
     "MARCADOR con superficie propia: el punto de salud se dibuja con " +
     "`background: var(--q-positive|--q-negative|--q-warning)` sobre 8x8 con " +
     "border-radius, reporta dot(item) y trae role=img, aria-label y title con " +

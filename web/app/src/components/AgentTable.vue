@@ -427,9 +427,19 @@
             </q-icon>
           </q-td>
           <q-td :props="props" key="pendingactions">
+            <!-- 🔴 050 V2-G06/V2-G08 (enmienda 2026-12-09, tanda wf_5fd58e73-9a6
+                 sobre cb47239): el número de acciones pendientes solo vivía en el
+                 tooltip de ratón. El ícono pasa a ancla v-dato-tip (tabindex -1
+                 dentro de la rejilla, aria-label con el dato, tooltip al foco) y
+                 Enter abre el mismo diálogo que el clic. -->
             <q-icon
               v-if="props.row.pending_actions_count > 0"
+              v-dato-tip="
+                `${$t('agentTable.pendingActionCount')} ${props.row.pending_actions_count}`
+              "
+              role="button"
               @click.stop="showPendingActionsModal(props.row)"
+              @keydown.enter.stop.prevent="showPendingActionsModal(props.row)"
               name="far fa-clock"
               size="1.4em"
               class="cursor-pointer obs-icon-neutral"

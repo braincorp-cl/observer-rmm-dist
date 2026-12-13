@@ -249,14 +249,17 @@ export default {
         return fila;
       });
     },
-    // V2-G01: la fecha va en Archivo; retcode (clase 12), duración (clase 15)
-    // y salidas (clase 16) en Mono.
+    // 🔴 V2-G01 (tanda wf_5fd58e73-9a6 sobre cb47239): la fecha y hora de cada
+    // ejecución es una marca de tiempo compacta en su propia celda (clase 8,
+    // enmienda 2026-11-11) ⇒ Mono, igual que retcode (clase 12), duración
+    // (clase 15) y salidas (clase 16).
     columnasDatos() {
       const fecha = {
         name: "fecha",
         label: this.$t("checkGraph.colDate"),
         field: "x",
         align: "left",
+        classes: "mono",
         format: (v) => (v ? this.$store.getters.formatDate(v) : "—"),
       };
       if (this.esScript) {

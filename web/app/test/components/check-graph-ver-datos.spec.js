@@ -2,8 +2,9 @@
 // 2026-12-12): el dato de cada ejecución de un chequeo (retcode, salidas,
 // duración) solo vivía en el tooltip de ApexCharts, sin vía de teclado.
 // «Ver datos» despliega una tabla con las mismas ejecuciones; la salida larga
-// se corta con marca y se abre entera con Enter. Tipografía según G01: fecha en
-// Archivo, retcode, duración y salidas en Mono.
+// se corta con marca y se abre entera con Enter. Tipografía según G01: fecha
+// (marca de tiempo compacta en su celda, clase 8; 🔴 de la tanda
+// wf_5fd58e73-9a6 sobre cb47239), retcode, duración y salidas en Mono.
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
 import { createI18n } from "vue-i18n";
@@ -57,9 +58,9 @@ describe("CheckGraph: tabla «Ver datos»", () => {
     expect(filas.length).toBe(2);
     const celdas = [...filas[1].querySelectorAll("td")];
     expect(celdas[0].textContent).toContain("F(2026-12-10T11:00:00Z)");
-    expect(celdas[0].classList.contains("mono")).toBe(false);
+    expect(celdas[0].classList.contains("mono")).toBe(true);
     expect(celdas[1].textContent.trim()).toBe("2");
-    for (const i of [1, 2, 3, 4]) expect(celdas[i].classList.contains("mono")).toBe(true);
+    for (const i of [0, 1, 2, 3, 4]) expect(celdas[i].classList.contains("mono")).toBe(true);
     expect(celdas[4].textContent.trim()).toBe("fallo");
   });
 

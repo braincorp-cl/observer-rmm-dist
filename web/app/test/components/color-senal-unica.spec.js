@@ -102,16 +102,21 @@ afterEach(() => {
 
 describe("ContextColumn · el punto de salud no es sólo color", () => {
   for (const [nombre, equipo, clase] of ESTADOS) {
-    it(`un equipo ${nombre} lleva el estado en aria-label y en title`, async () => {
+    // 🔴 V2-G06/V2-G08 (tanda wf_5fd58e73-9a6 sobre cb47239): el title no es
+    // canal (enmienda 2026-12-09); el ítem enfocable lleva el estado en su
+    // aria-label y abre el tooltip con el foco (v-dato-tip).
+    it(`un equipo ${nombre} lleva el estado en aria-label y en el ancla del ítem`, async () => {
       montado = await montar(equipo);
       const punto = montado.find(".obs-ctx__dot");
 
       expect(punto.classes()).toContain(`obs-ctx__dot--${clase}`);
 
       const rotulo = punto.attributes("aria-label");
-      const title = punto.attributes("title");
       expect(rotulo, "sin aria-label el color es la única señal").toBeTruthy();
-      expect(title).toBe(rotulo);
+      expect(punto.attributes("title")).toBeUndefined();
+      const item = punto.element.closest(".obs-ctx__item");
+      expect(item.hasAttribute("data-obs-dato-tip")).toBe(true);
+      expect(item.getAttribute("aria-label")).toContain(rotulo);
       // Sin traducir, vue-i18n devuelve la propia clave.
       expect(rotulo).not.toContain("agentWorkspace.context.status");
       // aria-label en un <span> genérico lo ignora la ARIA: necesita rol.

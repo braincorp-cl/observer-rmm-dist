@@ -22,16 +22,25 @@
           active-class="obs-secnav__item--active"
           class="obs-secnav__item"
           :data-section="item.key"
+          v-dato-tip.opcional="datoCompleto(item)"
           @click="$emit('select', item.key)"
         >
           <q-item-section v-if="item.icon" avatar class="obs-secnav__icon">
             <q-icon :name="item.icon" size="16px" />
           </q-item-section>
           <!-- V2-G06 (tanda 97dc0ea): a 1024 «Explorador de archivos» quedaba
-               cortado y solo legible en el title; el rótulo parte línea. -->
-          <q-item-section class="obs-secnav__label" :title="item.full || item.label">
+               cortado y solo legible en el title; el rótulo parte línea.
+               🔴 V2-G08 (enmienda 2026-12-09, tanda wf_5fd58e73-9a6 sobre
+               cb47239): el nombre completo de una categoría («Prefijo (X):Nombre»)
+               solo vivía en el title. Va en un q-tooltip que abre también con el
+               foco del ítem (v-dato-tip.opcional) y en su aria-label; si el rótulo
+               ya es el nombre entero no hay tooltip ni title. -->
+          <q-item-section class="obs-secnav__label">
             <span>{{ item.label }}</span>
           </q-item-section>
+          <q-tooltip v-if="datoCompleto(item)" :delay="600">{{
+            item.full
+          }}</q-tooltip>
           <q-item-section v-if="item.count || item.count === 0" side>
             <span class="mono obs-secnav__count" :class="item.countClass">{{
               item.count
@@ -55,6 +64,14 @@ const props = defineProps({
   wide: { type: Boolean, default: false },
 });
 defineEmits(["select"]);
+
+// Nombre completo que el rótulo no muestra (o null si el rótulo ya lo dice).
+// Va al aria-label del ítem con su conteo, que también se ve en la fila.
+function datoCompleto(item) {
+  if (!item.full || item.full === item.label) return null;
+  const n = item.count || item.count === 0 ? ` · ${item.count}` : "";
+  return `${item.full}${n}`;
+}
 
 const navEl = ref(null);
 

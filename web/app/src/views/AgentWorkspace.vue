@@ -10,15 +10,23 @@
   <q-page :style-fn="pageStyle" class="obs-ws row no-wrap">
     <!-- 046 T029 (UI-R01): bajo 1200 px la columna de contexto se pliega y se abre
          superpuesta desde el botón de lista de la cabecera. -->
+    <!-- 🔴 050 V2-G06 (tanda wf_5fd58e73-9a6 sobre cb47239): a 1024 la columna
+         superpuesta tapaba el botón que la abre, el h1 y la nav de secciones. Ahora
+         arranca BAJO la cabecera (el botón sigue a la vista y alcanzable), el fondo
+         transparente de abajo la cierra con un clic y Escape la cierra devolviendo
+         el foco al botón. -->
     <ContextColumn
       v-if="agent && (!narrow || ctxOpen)"
       :agent="agent"
       :class="{ 'obs-ws__ctx--overlay': narrow }"
+      :style="narrow ? { top: `${hdrH}px` } : null"
     />
     <div
       v-if="narrow && ctxOpen"
       class="obs-ws__scrim"
-      @click="ctxOpen = false"
+      :style="{ top: `${hdrH}px` }"
+      data-obs-ctx-scrim
+      @click="cerrarCtx(false)"
     />
     <div class="col column no-wrap obs-ws__main" style="min-width: 0">
       <div v-if="!agent" class="flex flex-center col">
@@ -26,6 +34,7 @@
       </div>
       <template v-else>
         <AgentHeader
+          ref="headerRef"
           :agent="agent"
           :urgency="urgency"
           :actions="descriptors"
@@ -60,7 +69,15 @@
 </template>
 
 <script>
-import { computed, provide, ref, watch, reactive, onBeforeUnmount } from "vue";
+import {
+  computed,
+  provide,
+  ref,
+  watch,
+  reactive,
+  onBeforeUnmount,
+  nextTick,
+} from "vue";
 import { useStore } from "vuex";
 import { useQuasar } from "quasar";
 import { useRoute, useRouter } from "vue-router";
@@ -118,6 +135,47 @@ export default {
     const $q = useQuasar();
     const narrow = computed(() => $q.screen.width < 1200);
     const ctxOpen = ref(false);
+
+    // Alto vivo de la cabecera: la columna superpuesta y su fondo arrancan
+    // debajo, así el botón que la abre nunca queda tapado.
+    const headerRef = ref(null);
+    const hdrH = ref(0);
+    let ro = null;
+    watch(headerRef, (cmp) => {
+      if (ro) ro.disconnect();
+      const el = cmp && cmp.$el;
+      if (!el || typeof ResizeObserver === "undefined") {
+        hdrH.value = el ? el.offsetHeight : 0;
+        return;
+      }
+      ro = new ResizeObserver(() => (hdrH.value = el.offsetHeight));
+      ro.observe(el);
+      hdrH.value = el.offsetHeight;
+    });
+    function botonCtx() {
+      const el = headerRef.value && headerRef.value.$el;
+      return el ? el.querySelector('[data-action="toggle-context"]') : null;
+    }
+    function cerrarCtx(devolverFoco) {
+      ctxOpen.value = false;
+      if (devolverFoco)
+        nextTick(() => {
+          const b = botonCtx();
+          if (b) b.focus();
+        });
+    }
+    function alEscape(ev) {
+      if (ev.key !== "Escape" || ev.defaultPrevented) return;
+      if (!narrow.value || !ctxOpen.value) return;
+      // Un diálogo o menú abierto se lleva su propio Escape.
+      if (document.querySelector(".q-dialog, .q-menu")) return;
+      cerrarCtx(true);
+    }
+    document.addEventListener("keydown", alEscape);
+    onBeforeUnmount(() => {
+      document.removeEventListener("keydown", alEscape);
+      if (ro) ro.disconnect();
+    });
 
     const {
       failingChecks,
@@ -244,6 +302,9 @@ export default {
       agent,
       narrow,
       ctxOpen,
+      headerRef,
+      hdrH,
+      cerrarCtx,
       urgency,
       descriptors,
       section,

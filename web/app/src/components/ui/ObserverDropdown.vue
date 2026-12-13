@@ -1,4 +1,11 @@
 <template>
+  <!-- 🔴 050 V2-G08 (tanda wf_5fd58e73-9a6 sobre cb47239): con el teclado las
+       flechas de QSelect recorrían también los ENCABEZADOS de categoría
+       ({ category: … }, p. ej. el cliente sobre sus sitios en las exclusiones de
+       política y en el filtro de agentes de DebugLog) y Enter los elegía: el
+       valor emitido era el objeto entero y el chip mostraba «[object Object]»
+       (igual en v1). Un encabezado no es una opción: va deshabilitado y las
+       flechas lo saltan. -->
   <q-select
     dense
     options-dense
@@ -7,6 +14,7 @@
     :model-value="modelValue"
     :map-options="mapOptions"
     :emit-value="mapOptions"
+    :option-disable="opcionDeshabilitada"
     :multiple="multiple"
     :use-chips="multiple"
     :use-input="filterable"
@@ -113,12 +121,18 @@ export default {
 
     const focused = ref(false);
 
+    // Encabezados de categoría y opciones marcadas con disable: no elegibles.
+    function opcionDeshabilitada(opt) {
+      return !!(opt && typeof opt === "object" && (opt.category || opt.disable));
+    }
+
     return {
       filtered,
       filteredOptions,
       filterFn,
       filterEvent,
       focused,
+      opcionDeshabilitada,
     };
   },
 };
