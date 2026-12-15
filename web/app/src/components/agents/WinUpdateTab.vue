@@ -135,15 +135,21 @@
               </q-list>
             </q-menu>
             <!-- policy -->
+            <!-- 🔴 050 V2-G06/V2-G08 (enmienda 2026-12-09, lote AG sobre 6ef1f7d): la
+                 política de la actualización (un valor configurado) y su estado solo
+                 vivían en el tooltip del ícono. Cada ícono es ancla v-dato-tip
+                 (tabindex -1 en la rejilla, las flechas llegan; tooltip al foco). -->
             <q-td>
               <q-icon
                 v-if="props.row.action === 'nothing'"
+                v-dato-tip="$t('agentTabs.patches.doNothing')"
                 name="fiber_manual_record"
               >
                 <q-tooltip>{{ $t("agentTabs.patches.doNothing") }}</q-tooltip>
               </q-icon>
               <q-icon
                 v-else-if="props.row.action === 'approve'"
+                v-dato-tip="$t('agentTabs.patches.approve')"
                 name="fas fa-check"
                 color="info"
               >
@@ -151,6 +157,7 @@
               </q-icon>
               <q-icon
                 v-else-if="props.row.action === 'ignore'"
+                v-dato-tip="$t('agentTabs.patches.ignore')"
                 name="fas fa-ban"
                 :color="dash_negative_color"
               >
@@ -158,6 +165,7 @@
               </q-icon>
               <q-icon
                 v-else-if="props.row.action === 'inherit'"
+                v-dato-tip="$t('agentTabs.patches.inherit')"
                 name="fas fa-sitemap"
                 class="obs-icon-neutral"
               >
@@ -199,6 +207,7 @@
             <q-td>
               <q-icon
                 v-if="props.row.installed"
+                v-dato-tip="$t('agentTabs.patches.installed')"
                 name="fas fa-check"
                 :color="dash_positive_color"
               >
@@ -206,6 +215,7 @@
               </q-icon>
               <q-icon
                 v-else-if="props.row.action == 'approve'"
+                v-dato-tip="$t('agentTabs.patches.pending')"
                 name="fas fa-tasks"
                 color="info"
               >
@@ -213,6 +223,7 @@
               </q-icon>
               <q-icon
                 v-else-if="props.row.action == 'ignore'"
+                v-dato-tip="$t('agentTabs.patches.ignored')"
                 name="fas fa-ban"
                 :color="dash_negative_color"
               >
@@ -220,6 +231,7 @@
               </q-icon>
               <q-icon
                 v-else
+                v-dato-tip="$t('agentTabs.patches.missing')"
                 name="fas fa-exclamation"
                 :color="dash_warning_color"
               >

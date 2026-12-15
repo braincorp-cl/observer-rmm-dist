@@ -65,8 +65,13 @@
                 >
               </q-td>
               <!-- status icon -->
+              <!-- 050 V2-G06/V2-G08 (decisión del usuario 2026-12-15, lote AG sobre
+                   6ef1f7d): el resultado y la severidad solo se nombraban en el
+                   tooltip del glifo; cada glifo es ancla v-dato-tip (tabindex -1 en
+                   la rejilla, las flechas llegan; tooltip al foco). -->
               <q-td v-if="props.row.status === 'passing'">
                 <q-icon
+                  v-dato-tip="$t('policyStatus.passing')"
                   style="font-size: 1.3rem"
                   :color="dash_positive_color"
                   name="check_circle"
@@ -77,6 +82,7 @@
               <q-td v-else-if="props.row.status === 'failing'">
                 <q-icon
                   v-if="props.row.alert_severity === 'info'"
+                  v-dato-tip="$t('policyStatus.informational')"
                   style="font-size: 1.3rem"
                   :color="dash_info_color"
                   name="info"
@@ -85,6 +91,7 @@
                 </q-icon>
                 <q-icon
                   v-else-if="props.row.alert_severity === 'warning'"
+                  v-dato-tip="$t('policyStatus.warning')"
                   style="font-size: 1.3rem"
                   :color="dash_warning_color"
                   name="warning"
@@ -93,6 +100,7 @@
                 </q-icon>
                 <q-icon
                   v-else
+                  v-dato-tip="$t('policyStatus.error')"
                   style="font-size: 1.3rem"
                   :color="dash_negative_color"
                   name="error"

@@ -27,6 +27,11 @@
  *     entre ellas, como los 144 tramos de la barra de actividad). Tampoco toca
  *     el `tabindex`.
  *
+ *   - `v-dato-tip.enfocable="texto"`: el elemento YA es enfocable por su cuenta
+ *     (una tarjeta con `tabindex=0` y rol de botón) y el tooltip es suyo. No toca
+ *     el `tabindex`; pone el `aria-label` y abre el tooltip al foco (lote AG
+ *     sobre 6ef1f7d: título de la ventana en las capturas de ActividadTab).
+ *
  * Cómo abre: despacha `mouseenter`/`mouseleave` sobre el ancla, que son los dos
  * eventos que `QTooltip` escucha en su ancla. Así no hay un segundo tooltip ni un
  * `v-model` por sitio, y el que ve el ratón es el mismo que ve el teclado.
@@ -61,7 +66,11 @@ function aplicar(el, binding) {
   if (texto) el.setAttribute("aria-label", texto);
   else el.removeAttribute("aria-label");
   el.setAttribute("data-obs-dato-tip", "");
-  if (binding.arg !== "padre" && !binding.modifiers.rodante) {
+  if (
+    binding.arg !== "padre" &&
+    !binding.modifiers.rodante &&
+    !binding.modifiers.enfocable
+  ) {
     const ti = enRejilla(el) ? "-1" : "0";
     if (el.getAttribute("tabindex") !== ti) el.setAttribute("tabindex", ti);
   }

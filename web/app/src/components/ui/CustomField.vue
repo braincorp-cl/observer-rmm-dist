@@ -108,8 +108,10 @@ export default {
       if (field.type === "multiple")
         value =
           field.default_values_multiple.length > 0
-            ? this.$t("customField.defaultValue", {
-                value: field.default_values_multiple,
+            ? // 🔴 050 V2-G08 (lote AI sobre 6ef1f7d): vue-i18n serializaba el
+              // array con JSON.stringify («[ "A", "B" ]»); se lee como lista.
+              this.$t("customField.defaultValue", {
+                value: field.default_values_multiple.join(", "),
               })
             : "";
       else if (field.type === "checkbox")

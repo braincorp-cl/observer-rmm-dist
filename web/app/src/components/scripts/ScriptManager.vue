@@ -427,8 +427,12 @@
                 size="sm"
               />
 
+              <!-- 🔴 050 V2-G06/V2-G08 (enmienda 2026-12-09, lote AG sobre 6ef1f7d): en la
+                   vista de CARPETAS el tipo de shell seguía solo en el tooltip (fbd57fb
+                   lo arregló en la vista de tabla). Cada ícono es ancla v-dato-tip. -->
               <q-icon
                 v-if="props.node.shell === 'powershell'"
+                v-dato-tip="$t('scriptsCommon.shellPowershell')"
                 name="mdi-powershell"
                 class="obs-text-muted"
               >
@@ -436,6 +440,7 @@
               </q-icon>
               <q-icon
                 v-else-if="props.node.shell === 'python'"
+                v-dato-tip="$t('scriptsCommon.shellPython')"
                 name="mdi-language-python"
                 class="obs-text-muted"
               >
@@ -443,6 +448,7 @@
               </q-icon>
               <q-icon
                 v-else-if="props.node.shell === 'cmd'"
+                v-dato-tip="$t('scriptsCommon.shellBatch')"
                 name="mdi-microsoft-windows"
                 class="obs-text-muted"
               >
@@ -450,6 +456,7 @@
               </q-icon>
               <q-icon
                 v-else-if="props.node.shell === 'shell'"
+                v-dato-tip="$t('scriptsCommon.shellShell')"
                 name="mdi-bash"
                 class="obs-text-muted"
               >
@@ -457,6 +464,7 @@
               </q-icon>
               <q-icon
                 v-else-if="props.node.shell === 'nushell'"
+                v-dato-tip="$t('scriptsCommon.shellNushell')"
                 name="mdi-code-greater-than"
                 class="obs-text-muted"
               >
@@ -464,6 +472,7 @@
               </q-icon>
               <q-icon
                 v-else-if="props.node.shell === 'deno'"
+                v-dato-tip="$t('scriptsCommon.shellDeno')"
                 name="mdi-language-typescript"
                 class="obs-text-muted"
               >

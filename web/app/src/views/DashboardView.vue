@@ -83,13 +83,17 @@
                 :class="props.node.children ? 'obs-fleet__client' : 'obs-fleet__site'"
                 >{{ props.node.label }}</span
               >
+              <!-- 050 V2-G06/V2-G08 (decisión del usuario 2026-12-15, lote AG sobre
+                   6ef1f7d): el estado del nodo solo se leía en el tooltip de ratón
+                   del glifo; cada glifo es ancla v-dato-tip (aria-label y tooltip
+                   al foco). -->
               <q-icon
                 v-for="st in nodeStates(props.node)"
                 :key="st"
+                v-dato-tip="stateLabel(st)"
                 :name="stateIcon(st)"
                 :class="`obs-fleet__state obs-fleet__state--${st}`"
                 size="14px"
-                :aria-label="stateLabel(st)"
               >
                 <q-tooltip>{{ stateLabel(st) }}</q-tooltip>
               </q-icon>

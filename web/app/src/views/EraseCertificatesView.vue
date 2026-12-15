@@ -310,13 +310,23 @@
           <q-btn dense flat icon="close" v-close-popup />
         </q-bar>
         <q-card-section>
+          <!-- 🔴 050 V2-G01 clase 10 (lote AH sobre 6ef1f7d): la serie y el id del
+               proceso de ingreso son identificadores: van en Mono; la frase en
+               Archivo. El guion de ausencia queda en Archivo. -->
           <div class="text-body2 q-mb-md">
-            {{
-              $t("erase.certify.prompt", {
-                serial: certifyTarget?.equipment_serial || dash,
-                process: certifyTarget?.process_id || dash,
-              })
-            }}
+            <i18n-t keypath="erase.certify.prompt" tag="span" scope="global"
+              ><template #serial
+                ><span v-if="certifyTarget?.equipment_serial" class="mono">{{
+                  certifyTarget.equipment_serial
+                }}</span
+                ><template v-else>{{ dash }}</template></template
+              ><template #process
+                ><span v-if="certifyTarget?.process_id" class="mono">{{
+                  certifyTarget.process_id
+                }}</span
+                ><template v-else>{{ dash }}</template></template
+              ></i18n-t
+            >
           </div>
           <q-input
             dense
@@ -460,7 +470,7 @@ import {
 import { fetchClients } from "@/api/clients";
 import { labelDisposition, labelCustodyKind } from "@/utils/erase";
 import { formatDate } from "@/utils/format";
-import { notifySuccess, notifyError } from "@/utils/notify";
+import { notifySuccessConId, notifyError } from "@/utils/notify";
 
 export default {
   name: "EraseCertificatesView",
@@ -913,7 +923,7 @@ export default {
           certifyTarget.value.id,
           certifyForm.value,
         );
-        notifySuccess(t("erase.certify.emitted", { id: cert.certificate_id }));
+        notifySuccessConId(t("erase.certify.emitted"), cert.certificate_id);
         certifyDialog.value = false;
         await Promise.all([loadCerts(), loadIntakes()]);
       } catch (e) {

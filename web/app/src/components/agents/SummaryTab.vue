@@ -21,8 +21,12 @@
         icon="refresh"
         @click="refreshSummary"
       />
+      <!-- 050 V2-G06/V2-G08 (decisión del usuario 2026-12-15, lote AG sobre
+           6ef1f7d): el estado «atrasado» solo vivía en el tooltip; ancla v-dato-tip
+           como las ramas en línea y desconectado. -->
       <q-icon
         v-if="summary.status === 'overdue'"
+        v-dato-tip="$t('agentTabs.summary.agentOverdue')"
         name="fas fa-signal"
         size="1.2em"
         :color="dash_negative_color"

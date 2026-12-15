@@ -110,11 +110,15 @@
         <div class="text-subtitle2">
           {{ u.usuario }}
           <span v-if="u.primer_activo" class="text-caption text-grey q-ml-sm">
-            <!-- V2-G01 (enmienda D): horas de la jornada en Mono, como Primero y Último. -->
-            <i18n-t keypath="agentActivity.workday" tag="span" scope="global">
-              <template #desde><span class="mono">{{ u.primer_activo }}</span></template>
-              <template #hasta><span class="mono">{{ u.ultimo_activo }}</span></template>
-            </i18n-t>
+            <!-- V2-G01 (decisión del usuario 2026-12-15, lote AH sobre 6ef1f7d): las
+                 horas de «jornada {desde}–{hasta}» son números dentro de una frase,
+                 no una marca dedicada en su celda: van en Archivo con la frase. -->
+            {{
+              $t("agentActivity.workday", {
+                desde: u.primer_activo,
+                hasta: u.ultimo_activo,
+              })
+            }}
           </span>
         </div>
         <div class="tramos-horas">
@@ -206,7 +210,7 @@
             style="width: 180px"
             tabindex="0"
             role="button"
-            :aria-label="leyenda(c)"
+            v-dato-tip.enfocable="rotuloCaptura(c)"
             :aria-disabled="!c.url"
             @click="verCaptura(c)"
             @keydown.enter.prevent="verCaptura(c)"
@@ -588,6 +592,14 @@ export default {
       capturaAbierta.value = true;
     }
 
+    // 🔴 050 V2-G06/V2-G08 (enmienda 2026-12-09, lote AG sobre 6ef1f7d): el título
+    // de la ventana capturada solo vivía en el tooltip de ratón de la tarjeta;
+    // sin miniatura (descarga fallida o pendiente) Enter no abre el diálogo que lo
+    // muestra. La tarjeta lo lleva en su aria-label y abre el tooltip al foco.
+    function rotuloCaptura(c) {
+      return [leyenda(c), c.title].filter(Boolean).join(" · ");
+    }
+
     function leyenda(c) {
       return [hora(c.captured_at), c.username, c.process].filter(Boolean).join(" · ");
     }
@@ -644,7 +656,7 @@ export default {
     watch(diaSel, cargarCapturas);
     onBeforeUnmount(liberarCapturas);
 
-    return { abierta, alternar, tramoFoco, fijarTramo, moverTramo, todos, conEntrada, columnasVisibles, COLUMNAS_LISTA, enLinea, capturando, exportando, capturarAhora, exportar, estiloTramo, textoTramo, selectedAgent, estado, configurar, capturas, capturaSel, capturaAbierta, verCaptura, hora, leyenda, dias, diaSel, diaActual, usuarios, opcionesDia, columns, sinPermiso, hm };
+    return { abierta, alternar, tramoFoco, fijarTramo, moverTramo, todos, conEntrada, columnasVisibles, COLUMNAS_LISTA, enLinea, capturando, exportando, capturarAhora, exportar, estiloTramo, textoTramo, selectedAgent, estado, configurar, capturas, capturaSel, capturaAbierta, verCaptura, hora, leyenda, rotuloCaptura, dias, diaSel, diaActual, usuarios, opcionesDia, columns, sinPermiso, hm };
   },
 };
 </script>

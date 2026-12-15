@@ -232,7 +232,7 @@ import { useDialogPluginComponent } from "quasar";
 import { fetchAgents } from "@/api/agents";
 import { fetchClients } from "@/api/clients";
 import { createAssetIntake } from "@/api/erase";
-import { notifySuccess } from "@/utils/notify";
+import { notifySuccessConId } from "@/utils/notify";
 
 export default {
   name: "AssetIntakeForm",
@@ -396,9 +396,7 @@ export default {
           payload.media_disposition_detail = "";
         }
         const created = await createAssetIntake(payload);
-        notifySuccess(
-          t("erase.intakeForm.created", { id: created.process_id }),
-        );
+        notifySuccessConId(t("erase.intakeForm.created"), created.process_id);
         onDialogOK(created);
       } catch (e) {
         console.error(e);

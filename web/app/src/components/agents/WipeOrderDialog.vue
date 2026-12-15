@@ -213,8 +213,14 @@
            (RN-08) + descarga del certificado C si la orden verificó (T019). -->
       <q-card-section v-if="detail">
         <div class="row items-center q-gutter-sm q-mb-sm">
+          <!-- 🔴 050 V2-G01 clase 10 (lote AH sobre 6ef1f7d): el id generado de la
+               orden va en Mono; el rótulo «Orden #» en Archivo, como «ID: N». -->
           <div class="text-subtitle2">
-            {{ $t("erase.wipe.detailTitle", { id: detail.id }) }}
+            <i18n-t keypath="erase.wipe.detailTitle" tag="span" scope="global"
+              ><template #id
+                ><span class="mono">{{ detail.id }}</span></template
+              ></i18n-t
+            >
           </div>
           <q-badge
             :color="verifiedColor(detail.verified)"

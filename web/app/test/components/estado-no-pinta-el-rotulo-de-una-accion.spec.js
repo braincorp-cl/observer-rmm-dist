@@ -210,7 +210,7 @@ const DECLARADOS = {
     "y SIN rotulo, asi que el icono es la superficie del control.",
   "src/components/scripts/ScriptManager.vue:416":
     "la misma estrella de la excepcion (b), en el arbol del gestor.",
-  "src/views/DashboardView.vue:86":
+  "src/views/DashboardView.vue:90":
     "MARCADOR: reporta un dato (failing_checks.error / failing_checks.warning / " +
     "maintenance_mode del nodo), nombra el estado en su propio aria-label y " +
     "tooltip (fleet.stateError / stateWarning / stateMaintenance) y viene " +
@@ -275,8 +275,10 @@ describe("un color de estado no pinta la superficie propia de un control (V2-G05
     expect(tablero.fuente).toMatch(/failing_checks\?\.error/);
     expect(tablero.fuente).toMatch(/failing_checks\?\.warning/);
     expect(tablero.fuente).toMatch(/maintenance_mode/);
-    // nombra el estado en su propio rótulo accesible, y lo repite en tooltip
-    expect(tablero.fuente).toMatch(/:aria-label="stateLabel\(st\)"/);
+    // nombra el estado en su propio rótulo accesible, y lo repite en tooltip.
+    // Desde 6ef1f7d (lote AG, decisión del usuario 2026-12-15) el aria-label lo
+    // pone v-dato-tip con el mismo texto, que además abre el tooltip al foco.
+    expect(tablero.fuente).toMatch(/v-dato-tip="stateLabel\(st\)"/);
     expect(tablero.fuente).toMatch(
       /<q-tooltip>\{\{ stateLabel\(st\) \}\}<\/q-tooltip>/,
     );

@@ -352,8 +352,10 @@ body.body--dark
 // q-field no lo alcanza. Medidos 27 nodos en Archivo —10 filas de claves de
 // API, el paso 3 del diálogo de tarea y «Reiniciar más tarde»—, todos como
 // `input#f_… ` dentro de `.q-field__control-container`.
+// V2-G01 (decisión del usuario 2026-12-15, lote AH sobre 6ef1f7d): la lista
+// cerrada deja FUERA «la fecha SOLA sin hora» ⇒ `input[type="date"]` sale de la
+// regla y queda en Archivo. `time` se mantiene en Mono (sin cambio; anotado).
 input[type="datetime-local"],
-input[type="date"],
 input[type="time"]
   font-family: $obs-font-mono
 
@@ -675,8 +677,13 @@ body.body--light .text-white:not(.q-header):not(.bg-dark)
 // alertas sobrescritos por la plantilla en AgentTable, ChecksTab y
 // AutomatedTasksTab) no es accionable: va en el gris neutro de los controles
 // inactivos, no en el teal de acción.
+// 🔴 V2-G05 (lote AJ sobre 6ef1f7d): lo mismo para un radio o un toggle marcado y
+// deshabilitado (ReportTemplateForm con «Depurar», AlertTemplateForm sin scripts
+// de servidor): no es accionable y no va en teal.
 .q-checkbox.disabled .q-checkbox__inner--truthy,
-.q-checkbox.disabled .q-checkbox__inner--indet
+.q-checkbox.disabled .q-checkbox__inner--indet,
+.q-radio.disabled .q-radio__inner--truthy,
+.q-toggle.disabled .q-toggle__inner--truthy
   color: var(--obs-muted) !important
 // Mapa (Leaflet) en los diálogos de ubicación. Prefijo body: leaflet.css se carga
 // después (chunk del diálogo) y con igual especificidad ganaba.
@@ -714,6 +721,11 @@ body .q-field.q-field--error .q-field__label
 // opacidad (#F2D9D7 sobre #BA3125 = 4,41). Texto --obs-on-brand opaco.
 .q-notification.bg-negative, .q-notification.bg-negative .q-notification__caption, .q-notification.bg-negative .q-notification__message
   color: var(--obs-on-brand)
+  opacity: 1
+// 🔴 V2-G01 clase 10 (lote AH sobre 6ef1f7d): el id generado de un aviso va en la
+// leyenda en Mono (utils/notify.ts, notifySuccessConId); opaco, como el mensaje.
+.q-notification.obs-notify-id .q-notification__caption
+  font-family: $obs-font-mono
   opacity: 1
 // V2-G06 (2026-11-20): el valor elegido de un select largo («Ordenar
 // alfabéticamente, moviendo los clientes con fallos al inicio») se cortaba 43 px

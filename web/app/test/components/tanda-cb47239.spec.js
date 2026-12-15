@@ -128,7 +128,7 @@ describe("G05: casilla marcada y deshabilitada", () => {
   it("app.sass la pinta con --obs-muted, no con el teal", () => {
     const s = fuente("css/app.sass");
     expect(s).toMatch(
-      /\.q-checkbox\.disabled \.q-checkbox__inner--truthy,\n\.q-checkbox\.disabled \.q-checkbox__inner--indet\n\s+color: var\(--obs-muted\) !important/,
+      /\.q-checkbox\.disabled \.q-checkbox__inner--truthy,\n\.q-checkbox\.disabled \.q-checkbox__inner--indet,\n[^\n]*\n[^\n]*\n\s+color: var\(--obs-muted\) !important/,
     );
   });
 });
