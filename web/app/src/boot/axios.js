@@ -84,9 +84,20 @@ export default function ({ app, router }) {
         return Promise.reject({ ...error });
       }
 
+      // 🔴 050 (consola de sondas-fbd57fb, 2026-12-14): una petición que el
+      // propio cliente CANCELA (AbortController al desmontar o al cambiar de
+      // vista) llega acá sin `response`. No es un error para el operador: se
+      // rechaza sin aviso, igual que antes, pero sin pasar por la línea que
+      // leía `error.response.status` y lanzaba TypeError.
+      if (axios.isCancel(error)) {
+        return Promise.reject({ ...error });
+      }
+
       let text;
 
       if (!error.response) {
+        // Sin respuesta (tiempo agotado, CORS, conexión cortada que no llegó
+        // como ERR_NETWORK): el aviso lleva `error.message`.
         text = error.message;
       }
       // unauthorized
@@ -131,7 +142,7 @@ export default function ({ app, router }) {
 
       text = translateEndpointResponse(text);
 
-      if ((text || error.response) && error.response.status !== 423) {
+      if ((text || error.response) && error.response?.status !== 423) {
         Notify.create({
           color: "negative",
           message: text ? text : "",

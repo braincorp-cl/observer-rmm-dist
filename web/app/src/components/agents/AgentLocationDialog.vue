@@ -127,6 +127,7 @@
 import { ref, computed, watch, nextTick } from "vue";
 import { useStore } from "vuex";
 import L from "leaflet";
+import { destruirMapa } from "@/utils/mapa";
 import "leaflet/dist/leaflet.css";
 import {
   fetchAgentLocation,
@@ -402,7 +403,7 @@ export default {
     function cleanup() {
       clearHistory();
       if (map) {
-        map.remove();
+        destruirMapa(map);
         map = null;
       }
     }

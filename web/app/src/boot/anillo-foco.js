@@ -163,6 +163,16 @@ function cajaDe(el) {
   if (el.tagName === "TEXTAREA") {
     const editor = el.closest(SUSTITUTO_EDITOR);
     if (editor) return editor;
+    // 🔴 V2-G15 (webterm con sesión viva, fbd57fb, 2026-12-14): con sesión
+    // abierta xterm mueve su `.xterm-helper-textarea` AL CURSOR y le da
+    // 9×20 px en pantalla. Ya no es «inservible», así que el respaldo por
+    // `rectInservible` no se activaba y el anillo rodeaba el cursor (12/12
+    // NO_CONFORME). Lo que el usuario cree enfocado es el TERMINAL: se elige
+    // por identidad, como el editor de Monaco, sin mirar tamaño ni posición.
+    if (el.classList.contains("xterm-helper-textarea")) {
+      const term = el.closest(SUSTITUTOS_DE_AYUDANTE);
+      if (term) return term;
+    }
   }
   // 050 (G15, 2026-11-26): un botón del adorno del campo (ojo de contraseña,
   // quitar, deshacer) es su propia parada de TAB: el anillo marca el botón y no
@@ -437,7 +447,9 @@ function pintar() {
   let r = rectUnion(caja);
   // Un editor elegido como caja es un sustituto: no pasa por
   // `noSenalaNingunLugar` (un editor maximizado llena casi la ventana).
-  let sustituido = caja !== objetivo && caja.matches(SUSTITUTO_EDITOR);
+  let sustituido =
+    caja !== objetivo &&
+    caja.matches(`${SUSTITUTO_EDITOR}, ${SUSTITUTOS_DE_AYUDANTE}`);
   // El lienzo de una remota tampoco: es el elemento que ELEGIMOS marcar, y el
   // anillo va por dentro de su borde.
   if (esMarco(objetivo)) {

@@ -308,6 +308,7 @@
 //     tiene que poder decir "acá no se pudo capturar, y por esto".
 import { ref, computed, watch, nextTick, onBeforeUnmount } from "vue";
 import L from "leaflet";
+import { destruirMapa } from "@/utils/mapa";
 import "leaflet/dist/leaflet.css";
 
 import { fetchLostEvidence, fetchLostEvidenceFile } from "@/api/lostmode";
@@ -546,7 +547,7 @@ export default {
 
     function cleanupMap() {
       if (map) {
-        map.remove();
+        destruirMapa(map);
         map = null;
       }
     }
