@@ -20,16 +20,36 @@
         <q-space />
         <!-- 050 (V2-G15): la barra propia de ApexCharts (div sin tabindex) se
              apaga; la descarga, que era su única acción sin otro control,
-             pasa a un q-btn alcanzable con el tabulador. -->
+             pasa a un q-btn alcanzable con el tabulador. Abre los tres formatos
+             que daba v1 (decisión del usuario 2026-12-17, lote AL). -->
         <q-btn
           v-if="showChart"
           dense
           flat
           icon="download"
-          :aria-label="$t('checkGraph.downloadPng')"
-          @click="downloadPng"
+          :aria-label="$t('checkGraph.download')"
+          aria-haspopup="menu"
         >
-          <q-tooltip>{{ $t("checkGraph.downloadPng") }}</q-tooltip>
+          <q-tooltip>{{ $t("checkGraph.download") }}</q-tooltip>
+          <q-menu auto-close>
+            <q-list dense>
+              <q-item clickable @click="descargar('svg')">
+                <q-item-section>{{
+                  $t("checkGraph.downloadSvg")
+                }}</q-item-section>
+              </q-item>
+              <q-item clickable @click="descargar('png')">
+                <q-item-section>{{
+                  $t("checkGraph.downloadPng")
+                }}</q-item-section>
+              </q-item>
+              <q-item clickable @click="descargar('csv')">
+                <q-item-section>{{
+                  $t("checkGraph.downloadCsv")
+                }}</q-item-section>
+              </q-item>
+            </q-list>
+          </q-menu>
         </q-btn>
         <q-btn dense flat icon="close" v-close-popup>
           <q-tooltip>{{ $t("checkGraph.close") }}</q-tooltip>
@@ -90,13 +110,15 @@
           <template #body-cell="props">
             <q-td :props="props">
               <!-- V2-G08: la salida se corta a 60 con marca y su valor entero
-                   se abre con clic, Enter o Espacio. -->
+                   se abre con clic, Enter o Espacio; además va en el title
+                   (🔴 tanda wf_04a4bb5f-596: el diálogo no es su tooltip). -->
               <span
                 v-if="SALIDAS.includes(props.col.name) && props.value && props.value.length > 60"
                 role="button"
                 tabindex="0"
                 class="text-primary obs-check-graph__corte"
                 style="cursor: pointer; text-decoration: underline"
+                :title="props.value"
                 @click="verValor(props.col.label, props.value)"
                 @keydown.enter.prevent="verValor(props.col.label, props.value)"
                 @keydown.space.prevent="verValor(props.col.label, props.value)"
@@ -358,15 +380,24 @@ export default {
           this.$q.loading.hide();
         });
     },
-    downloadPng() {
-      const chart = this.$refs.chart;
-      if (!chart || !chart.dataURI) return;
-      chart.dataURI().then(({ imgURI }) => {
-        const a = document.createElement("a");
-        a.href = imgURI;
-        a.download = `${this.title}.png`;
-        a.click();
-      });
+    // Los mismos exportadores que usaba la barra de ApexCharts en v1; cambia el
+    // nombre del archivo, que lleva el título del historial y no «chart2».
+    async descargar(formato) {
+      const chart = this.$refs.chart?.chart;
+      if (!chart) return;
+      if (formato === "csv") {
+        chart.exportToCSV({ fileName: this.title });
+        return;
+      }
+      const href =
+        formato === "svg"
+          ? await chart.exports.svgUrl()
+          : (await chart.dataURI()).imgURI;
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = `${this.title}.${formato}`;
+      a.click();
+      if (formato === "svg") setTimeout(() => URL.revokeObjectURL(href), 1000);
     },
     show() {
       this.$refs.dialog.show();

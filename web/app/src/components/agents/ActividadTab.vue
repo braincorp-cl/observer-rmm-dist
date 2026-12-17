@@ -182,7 +182,10 @@
           />
         </div>
         <div v-if="(u.pausas || []).length" class="text-caption text-grey q-mt-xs">
-          {{ `${$t("agentActivity.breaks")}: ` }}<span class="mono">{{ u.pausas.map((p) => `${p[0]}–${p[1]}`).join(" · ") }}</span>
+          <!-- 🔴 V2-G01 (tanda wf_04a4bb5f-596 sobre 8c25212): los rangos de «Pausas»
+               son horas dentro de una frase, como la jornada de arriba: van en
+               Archivo con la frase. -->
+          {{ `${$t("agentActivity.breaks")}: ${u.pausas.map((p) => `${p[0]}–${p[1]}`).join(" · ")}` }}
         </div>
       </div>
       <div v-if="usuarios.some((x) => x.tramosVista)" class="row items-center q-gutter-sm q-mt-xs text-caption text-grey">

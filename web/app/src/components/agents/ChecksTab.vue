@@ -503,7 +503,8 @@
             >
             <!-- 050 (lote AE, G08): la salida se corta a 60 caracteres con «…» y
                  su canal completo (el diálogo Salida del script) se abre también
-                 con el teclado: role=button entra en las flechas de la rejilla. -->
+                 con el teclado: role=button entra en las flechas de la rejilla.
+                 🔴 V2-G08 (tanda wf_04a4bb5f-596): el corte lleva además su title. -->
             <span
               v-else-if="
                 props.row.check_type === 'script' && props.row.check_result.id
@@ -512,6 +513,7 @@
               tabindex="-1"
               style="cursor: pointer; text-decoration: underline"
               class="text-primary"
+              :title="salidaCortada(props.row.check_result)"
               @click="showScriptOutput(props.row.check_result)"
               @keydown.enter.prevent="showScriptOutput(props.row.check_result)"
               @keydown.space.prevent="showScriptOutput(props.row.check_result)"
@@ -592,6 +594,9 @@ import PreDialog from "@/components/ui/PreDialog.vue";
 
 import { mixinRejillaTabla } from "@/composables/rejillaTabla";
 import { truncateText } from "@/utils/format";
+
+// Largo visible de la salida de un chequeo de script en su celda.
+const LARGO_SALIDA = 60;
 
 export default {
   name: "ChecksTab",
@@ -695,18 +700,22 @@ export default {
     // valor entero lo muestra el diálogo «Salida del script» (showScriptOutput),
     // que la celda abre con clic, Enter o Espacio.
     function processOutput(result) {
-      try {
-        if (result.stdout && result.stdout.trim() !== "") {
-          return truncateText(result.stdout, 60);
-        } else if (result.stderr && result.stderr.trim() !== "") {
-          return truncateText(result.stderr, 60);
-        } else {
-          return t("agentTabs.checks.lastOutput");
-        }
-      } catch (e) {
-        console.error(e);
-        return t("agentTabs.checks.lastOutput");
-      }
+      const salida = salidaDe(result);
+      return salida
+        ? truncateText(salida, LARGO_SALIDA)
+        : t("agentTabs.checks.lastOutput");
+    }
+
+    // stdout, o stderr si stdout viene vacío; "" si no hay ninguno.
+    function salidaDe(result) {
+      return [result?.stdout, result?.stderr].find((x) => x?.trim()) || "";
+    }
+
+    // 🔴 050 (V2-G08, tanda wf_04a4bb5f-596 sobre 8c25212): el valor entero, para
+    // el title de la celda; undefined (sin title) si no se cortó nada.
+    function salidaCortada(result) {
+      const salida = salidaDe(result);
+      return salida.length > LARGO_SALIDA ? salida : undefined;
     }
 
     function getAlertSeverity(check) {
@@ -913,6 +922,7 @@ export default {
       resetAllChecks,
       grep,
       processOutput,
+      salidaCortada,
 
       // dialogs
       showScriptOutput,
