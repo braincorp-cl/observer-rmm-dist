@@ -831,6 +831,12 @@ body .q-field.q-field--error .q-field__label
 .q-tree__node-header-content
   min-width: 0
   overflow-wrap: break-word
+  // 🔴 V2-G02 (sondas sobre 97a5d00): Quasar fija el rótulo en #000 y el del
+  // nodo seleccionado sin `selected-color` en gris, fuera de los tokens. En
+  // oscuro ya lo cubría la regla de --dark; en claro quedaba negro puro.
+  color: var(--obs-text)
+.q-tree__node--selected .q-tree__node-header-content
+  color: var(--obs-text)
 // 🔴 V2-G06 (sondas sobre df160a5): el rótulo es un div hijo, ítem flex con
 // min-width auto; un token de 100 sin espacios lo ensanchaba hasta su
 // min-content y quedaba cortado bajo el borde del panel. Que se encoja.
