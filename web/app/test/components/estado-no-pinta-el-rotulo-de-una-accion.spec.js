@@ -233,8 +233,6 @@ const DECLARADOS = {
   // por encima de un sitio listado lo rompe. Es el precio de que la lista
   // sea auditable -el numero lleva al sitio exacto-, no un defecto, pero
   // conviene saberlo antes de culpar al producto.
-  "src/components/agents/ConfirmWipeOrderDialog.vue:46":
-    "q-badge: trae fondo propio y reporta order.dry_run.",
   "src/components/agents/LostCaseTimelineDialog.vue:224":
     "q-chip: fondo propio, reporta screen.note del caso.",
   "src/components/agents/LostCaseTimelineDialog.vue:242":
@@ -245,12 +243,14 @@ const DECLARADOS = {
   // SecretInput salió el 2026-12-09 (Uv3 del lote U sobre 2e0db1a): el rojo del
   // hint «se quitará al guardar» respondía a una condición local, no a un error
   // del campo; ahora va neutro.
-  "src/ee/reporting/components/VariablesSelector.vue:17":
-    "el q-item NO es clickable (el control es el span.cursor-pointer de otra " +
-    "seccion), asi que el icono no cae sobre la superficie de ningun control; " +
-    "y trae su q-tooltip con el estado.",
-  "src/ee/reporting/components/VariablesSelector.vue:47":
-    "igual que el de la linea 15: q-item no clickable.",
+  "src/ee/reporting/components/VariablesSelector.vue:20":
+    "icono de aviso (estado: el bloque de la plantilla base no se usa) DENTRO de " +
+    "un q-item clickable: es la insignia de estado del item, no su fondo, borde " +
+    "ni rotulo; ancla v-dato-tip con el estado (lote AM sobre 6fd658b). La razon " +
+    "anterior decia que este q-item no era clickable, y si lo es (corregido 2026-12-17).",
+  "src/ee/reporting/components/VariablesSelector.vue:54":
+    "aviso de dependencia o de variable en un q-item NO clickable, con el texto " +
+    "del aviso visible al lado.",
 };
 
 describe("un color de estado no pinta la superficie propia de un control (V2-G05)", () => {

@@ -159,8 +159,11 @@
                 v-else-if="props.row.action === 'ignore'"
                 v-dato-tip="$t('agentTabs.patches.ignore')"
                 name="fas fa-ban"
-                :color="dash_negative_color"
+                class="obs-icon-neutral"
               >
+                <!-- 🔴 V2-G05 (decisión del usuario 2026-12-17, lote AN sobre 6fd658b): «Ignorar» es una política
+                     configurada, no un estado: sin el rojo de v1; el glifo y el
+                     dato ya dicen el valor. -->
                 <q-tooltip>{{ $t("agentTabs.patches.ignore") }}</q-tooltip>
               </q-icon>
               <q-icon
@@ -225,8 +228,10 @@
                 v-else-if="props.row.action == 'ignore'"
                 v-dato-tip="$t('agentTabs.patches.ignored')"
                 name="fas fa-ban"
-                :color="dash_negative_color"
+                class="obs-icon-neutral"
               >
+                <!-- V2-G05: mismo dato que la política «Ignorar» (action ===
+                     'ignore'); no es un error, va neutro como ella. -->
                 <q-tooltip>{{ $t("agentTabs.patches.ignored") }}</q-tooltip>
               </q-icon>
               <q-icon

@@ -538,7 +538,9 @@ export default {
               escapeHtml(this.results[dataPointIndex].results) +
               "</pre>";
           } else {
-            formatted += this.results[dataPointIndex].results;
+            // Dato del agente dentro del HTML del tooltip: escapado como las
+            // otras ramas (lote AO sobre 6fd658b).
+            formatted += escapeHtml(this.results[dataPointIndex].results);
           }
 
           return formatted;

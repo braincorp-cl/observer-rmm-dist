@@ -14,7 +14,14 @@
       @click="copy(block.block, false, true)"
     >
       <q-item-section avatar v-if="block.warning">
-        <q-icon name="warning" color="warning">
+        <!-- 🔴 V2-G06/V2-G08 (lote AM sobre 6fd658b): el ícono lo elige el dato
+             del bloque (block.warning) y su significado solo vivía en el
+             tooltip del ratón. Ancla v-dato-tip: foco, aria-label y tooltip. -->
+        <q-icon
+          name="warning"
+          color="warning"
+          v-dato-tip="$t('reporting.variablesSelector.blockNotFound')"
+        >
           <q-tooltip>{{
             $t("reporting.variablesSelector.blockNotFound")
           }}</q-tooltip>

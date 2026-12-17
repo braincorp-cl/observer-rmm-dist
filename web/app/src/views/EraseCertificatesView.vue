@@ -108,9 +108,12 @@
 
         <template v-slot:body-cell-routes="props">
           <q-td :props="props">
+            <!-- 🔴 V2-G05 (decisión del usuario 2026-12-17, lote AN sobre 6fd658b): el destino es un atributo
+                 del ingreso, no un estado; insignia neutra. -->
             <q-badge
               v-if="props.row.routes_to_physical_destruction"
-              color="warning"
+              color="grey"
+              class="obs-chip-neutral"
             >
               {{ $t("erase.view.routesPhysical") }}
             </q-badge>

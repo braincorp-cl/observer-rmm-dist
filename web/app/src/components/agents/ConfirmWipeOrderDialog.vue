@@ -43,7 +43,10 @@
             <tr>
               <th>{{ $t("erase.confirmOrder.dryRun") }}</th>
               <td>
-                <q-badge :color="order.dry_run ? 'grey' : 'negative'">
+                <!-- 🔴 V2-G05 (decisión del usuario 2026-12-17, lote AN sobre 6fd658b): simulacro o real es el modo
+                     configurado de la orden, no un estado: insignia neutra en
+                     los dos casos; el texto dice el valor. -->
+                <q-badge color="grey" class="obs-chip-neutral">
                   {{
                     order.dry_run
                       ? $t("erase.confirmOrder.dryRunYes")

@@ -89,8 +89,8 @@
       <template v-slot:body-cell-dry_run="props">
         <q-td :props="props">
           <q-badge
-            :color="props.row.dry_run ? 'grey' : 'negative'"
-            :class="{ 'obs-chip-neutral': props.row.dry_run }"
+            color="grey"
+            class="obs-chip-neutral"
           >
             {{
               props.row.dry_run
