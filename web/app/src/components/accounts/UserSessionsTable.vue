@@ -163,6 +163,7 @@ const loading = ref(false);
 
 function removeSession(token: AuthToken) {
   $q.dialog({
+    class: "obs-dialog-danger",
     title: t("userSessions.confirmDisconnect", { user: token.user }),
     message: t("userSessions.signedOutImmediately"),
     cancel: true,
@@ -181,6 +182,7 @@ function removeSession(token: AuthToken) {
 
 function removeAllSessions() {
   $q.dialog({
+    class: "obs-dialog-danger",
     title: t("userSessions.confirmDisconnectAll", {
       username: props.user.username,
     }),

@@ -480,7 +480,10 @@
               </q-icon>
 
               <!-- marca de plantilla propia de Observer RMM -->
-              <span v-if="props.node.script_type === 'builtin'">
+              <span
+                v-if="props.node.script_type === 'builtin'"
+                v-dato-tip="$t('scriptManager.templateMarkTip')"
+              >
                 <img
                   class="obs-brand-mark vertical-middle"
                   :src="ormmMark"

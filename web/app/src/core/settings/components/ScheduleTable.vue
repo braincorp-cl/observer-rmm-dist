@@ -251,6 +251,7 @@ function openAddScheduleForm() {
 
 function removeSchedule(schedule: Schedule) {
   $q.dialog({
+    class: "obs-dialog-danger",
     color: "primary",
     message: t("scheduleTable.deleteConfirm", { name: schedule.name }),
     ok: {

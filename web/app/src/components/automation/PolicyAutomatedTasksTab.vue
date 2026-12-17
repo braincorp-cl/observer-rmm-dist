@@ -201,6 +201,7 @@
             <q-td>
               <q-icon
                 v-if="!!props.row.custom_field"
+                v-dato-tip="$t('policyTasksTab.collectorTooltip')"
                 style="font-size: 1.3rem"
                 name="check"
               >
@@ -226,7 +227,11 @@
             <q-td>
               <span
                 style="cursor: pointer; text-decoration: underline"
+                role="button"
+                tabindex="-1"
                 @click="showStatus(props.row)"
+                @keydown.enter.prevent="showStatus(props.row)"
+                @keydown.space.prevent="showStatus(props.row)"
                 class="status-cell text-primary"
                 >{{ $t("policyTabsCommon.seeStatus") }}</span
               >

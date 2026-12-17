@@ -324,6 +324,7 @@
                 <q-td>
                   <q-icon
                     v-if="props.row.agent_settings"
+                    v-dato-tip="$t('alertsManager.agentSettingsTip')"
                     name="done"
                     size="sm"
                   >
@@ -336,6 +337,7 @@
                 <q-td>
                   <q-icon
                     v-if="props.row.check_settings"
+                    v-dato-tip="$t('alertsManager.checkSettingsTip')"
                     name="done"
                     size="sm"
                   >
@@ -348,6 +350,7 @@
                 <q-td>
                   <q-icon
                     v-if="props.row.task_settings"
+                    v-dato-tip="$t('alertsManager.taskSettingsTip')"
                     name="done"
                     size="sm"
                   >

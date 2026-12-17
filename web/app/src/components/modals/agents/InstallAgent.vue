@@ -297,6 +297,7 @@ export default {
       } else if (this.installMethod === "exe") {
         this.$q
           .dialog({
+            class: "obs-dialog-danger",
             title: this.$t("installAgent.warningTitle"),
             style: {
               width: "40vw",

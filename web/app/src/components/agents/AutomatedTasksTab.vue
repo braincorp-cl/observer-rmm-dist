@@ -315,6 +315,7 @@
             <q-td>
               <q-icon
                 v-if="props.row.policy"
+                v-dato-tip="$t('agentTabs.tasks.managedByPolicy')"
                 style="font-size: 1.3rem"
                 name="policy"
               >
@@ -328,6 +329,7 @@
             <q-td>
               <q-icon
                 v-if="!!props.row.custom_field"
+                v-dato-tip="$t('agentTabs.tasks.collectorTooltip')"
                 style="font-size: 1.3rem"
                 name="check"
               >
@@ -340,6 +342,7 @@
             <q-td v-if="Object.keys(props.row.task_result).length === 0"></q-td>
             <q-td v-else-if="props.row.task_result.status === 'passing'">
               <q-icon
+                v-dato-tip="$t('agentTabs.common.passing')"
                 style="font-size: 1.3rem"
                 :color="dash_positive_color"
                 name="check_circle"
@@ -350,6 +353,7 @@
             <q-td v-else-if="props.row.task_result.status === 'failing'">
               <q-icon
                 v-if="props.row.alert_severity === 'info'"
+                v-dato-tip="$t('agentTabs.common.informational')"
                 style="font-size: 1.3rem"
                 :color="dash_info_color"
                 name="info"
@@ -360,6 +364,7 @@
               </q-icon>
               <q-icon
                 v-else-if="props.row.alert_severity === 'warning'"
+                v-dato-tip="$t('agentTabs.common.warning')"
                 style="font-size: 1.3rem"
                 :color="dash_warning_color"
                 name="warning"
@@ -368,6 +373,7 @@
               </q-icon>
               <q-icon
                 v-else
+                v-dato-tip="$t('agentTabs.common.error')"
                 style="font-size: 1.3rem"
                 :color="dash_negative_color"
                 name="error"
@@ -424,7 +430,11 @@
               <span
                 style="cursor: pointer; text-decoration: underline"
                 class="text-primary"
+                role="button"
+                tabindex="-1"
                 @click="showScriptOutput(props.row)"
+                @keydown.enter.prevent="showScriptOutput(props.row)"
+                @keydown.space.prevent="showScriptOutput(props.row)"
                 >{{ $t("agentTabs.tasks.output") }}</span
               >
             </q-td>

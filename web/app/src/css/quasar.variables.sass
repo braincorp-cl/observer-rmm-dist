@@ -89,8 +89,10 @@ $obs-l-veil     : rgba(255, 255, 255, 0.6)
 // con alfa sobre la superficie, ahora opaco y propio (UI-N03 2026-10-08).
 $obs-d-field    : #273447
 $obs-l-field    : #F2F4F7
-// Series del gráfico de actividad (049, pestaña Actividad): categorías propias,
-// no estados ni acción. Tramo medido = verde con alfa según % activo.
+// Series del gráfico de actividad (049, pestaña Actividad). Activo, inactivo,
+// apagado y suspendido son ESTADOS de actividad (enmienda V2-G05 2026-12-17):
+// verde con alfa según % activo. Teclas, ratón y aplicaciones son categorías y
+// no usan rojo, ámbar ni verde.
 $obs-act-on        : rgb(46, 158, 107)
 $obs-d-act-idle    : #5A3A36
 $obs-l-act-idle    : #F3D9D5
@@ -98,7 +100,10 @@ $obs-d-act-off     : #6B7280
 $obs-l-act-off     : #9E9E9E
 $obs-d-act-susp    : #4B5280
 $obs-l-act-susp    : #C5CAE9
-$obs-act-keys      : #FF8F00
+// 🔴 V2-G05 (tanda wf_da771421-dff, decisión del usuario 2026-12-17): «teclas» no
+// es un estado, así que deja el ámbar. Magenta y no violeta puro: el violeta ya es
+// la aplicación inactiva. 4,30:1 sobre claro y >= 3,5:1 sobre oscuro.
+$obs-act-keys      : #C0509F
 $obs-act-mouse     : #90A4AE
 $obs-act-app       : #4A90E2
 $obs-act-app-idle  : #9B6FD6

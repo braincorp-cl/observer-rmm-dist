@@ -537,6 +537,7 @@ export default defineComponent({
       }
 
       $q.dialog({
+        class: "obs-dialog-danger",
         title: t("endpointResponse.bulkAlarmConfirmTitle"),
         message: alarmWarning.value,
         cancel: { label: t("endpointResponse.cancel"), flat: true },

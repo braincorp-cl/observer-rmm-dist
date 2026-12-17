@@ -505,7 +505,11 @@
                     <span
                       style="cursor: pointer; text-decoration: underline"
                       class="text-primary"
+                      role="button"
+                      tabindex="-1"
                       @click="showRelations(props.row)"
+                      @keydown.enter.prevent="showRelations(props.row)"
+                      @keydown.space.prevent="showRelations(props.row)"
                       >{{
                         $t("automationManager.showRelationsCount", {
                           count: props.row.agents_count,
@@ -517,7 +521,11 @@
                     <span
                       style="cursor: pointer; text-decoration: underline"
                       class="text-primary"
+                      role="button"
+                      tabindex="-1"
                       @click="showPolicyExclusions(props.row)"
+                      @keydown.enter.prevent="showPolicyExclusions(props.row)"
+                      @keydown.space.prevent="showPolicyExclusions(props.row)"
                       >{{
                         $t("automationManager.showPolicyExclusionsCount", {
                           count:
@@ -532,7 +540,11 @@
                     <span
                       style="cursor: pointer; text-decoration: underline"
                       class="text-primary"
+                      role="button"
+                      tabindex="-1"
                       @click="showPatchPolicyForm(props.row)"
+                      @keydown.enter.prevent="showPatchPolicyForm(props.row)"
+                      @keydown.space.prevent="showPatchPolicyForm(props.row)"
                       >{{ patchPolicyText(props.row) }}</span
                     >
                   </q-td>
@@ -540,7 +552,11 @@
                     <span
                       style="cursor: pointer; text-decoration: underline"
                       class="text-primary"
+                      role="button"
+                      tabindex="-1"
                       @click="showAlertTemplateAdd(props.row)"
+                      @keydown.enter.prevent="showAlertTemplateAdd(props.row)"
+                      @keydown.space.prevent="showAlertTemplateAdd(props.row)"
                       >{{ alertTemplateText(props.row) }}</span
                     >
                   </q-td>
@@ -548,7 +564,13 @@
                     <q-icon
                       name="content_copy"
                       size="1.5em"
+                      class="cursor-pointer"
+                      :aria-label="$t('automationManager.copyTooltip')"
+                      role="button"
+                      tabindex="-1"
                       @click="showCopyPolicyForm(props.row)"
+                      @keydown.enter.prevent="showCopyPolicyForm(props.row)"
+                      @keydown.space.prevent="showCopyPolicyForm(props.row)"
                     >
                       <q-tooltip>{{
                         $t("automationManager.copyTooltip")

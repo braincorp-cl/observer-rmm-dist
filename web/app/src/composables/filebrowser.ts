@@ -24,7 +24,10 @@ export function useFileBrowser() {
     name: string,
     path: string,
     icon = "folder",
-    color = "yellow-9"
+    // 🔴 V2-G05 (tanda wf_da771421-dff): el tipo de nodo no es un estado. El
+    // ámbar de v1 (yellow-9) se va; la carpeta toma el color del texto, como en
+    // la tabla de FileBrowser.vue.
+    color?: string
   ): QTreeFileNode {
     return {
       id: uid(),

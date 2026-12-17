@@ -285,7 +285,11 @@
             <q-td>
               <span
                 style="cursor: pointer; text-decoration: underline"
+                role="button"
+                tabindex="-1"
                 @click="showPolicyStatus(props.row)"
+                @keydown.enter.prevent="showPolicyStatus(props.row)"
+                @keydown.space.prevent="showPolicyStatus(props.row)"
                 class="status-cell text-primary"
                 >{{ $t("policyTabsCommon.seeStatus") }}</span
               >

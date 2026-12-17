@@ -407,14 +407,22 @@
           </q-td>
           <!-- policy check icon -->
           <q-td v-if="props.row.policy">
-            <q-icon style="font-size: 1.3rem" name="policy">
+            <q-icon
+              v-dato-tip="$t('agentTabs.checks.managedByPolicy')"
+              style="font-size: 1.3rem"
+              name="policy"
+            >
               <q-tooltip>{{
                 $t("agentTabs.checks.managedByPolicy")
               }}</q-tooltip>
             </q-icon>
           </q-td>
           <q-td v-else-if="props.row.overridden_by_policy">
-            <q-icon style="font-size: 1.3rem" name="remove_circle_outline">
+            <q-icon
+              v-dato-tip="$t('agentTabs.checks.overriddenByPolicy')"
+              style="font-size: 1.3rem"
+              name="remove_circle_outline"
+            >
               <q-tooltip>{{
                 $t("agentTabs.checks.overriddenByPolicy")
               }}</q-tooltip>
@@ -425,6 +433,7 @@
           <q-td v-if="Object.keys(props.row.check_result).length === 0"></q-td>
           <q-td v-else-if="props.row.check_result.status === 'passing'">
             <q-icon
+              v-dato-tip="$t('agentTabs.common.passing')"
               style="font-size: 1.3rem"
               :color="dash_positive_color"
               name="check_circle"
@@ -435,6 +444,7 @@
           <q-td v-else-if="props.row.check_result.status === 'failing'">
             <q-icon
               v-if="getAlertSeverity(props.row) === 'info'"
+              v-dato-tip="$t('agentTabs.common.informational')"
               style="font-size: 1.3rem"
               :color="dash_info_color"
               name="info"
@@ -443,6 +453,7 @@
             </q-icon>
             <q-icon
               v-else-if="getAlertSeverity(props.row) === 'warning'"
+              v-dato-tip="$t('agentTabs.common.warning')"
               style="font-size: 1.3rem"
               :color="dash_warning_color"
               name="warning"
@@ -451,6 +462,7 @@
             </q-icon>
             <q-icon
               v-else
+              v-dato-tip="$t('agentTabs.common.error')"
               style="font-size: 1.3rem"
               :color="dash_negative_color"
               name="error"
@@ -482,7 +494,11 @@
               v-if="props.row.check_result.id"
               style="cursor: pointer; text-decoration: underline"
               class="text-primary"
+              role="button"
+              tabindex="-1"
               @click="showCheckGraphModal(props.row)"
+              @keydown.enter.prevent="showCheckGraphModal(props.row)"
+              @keydown.space.prevent="showCheckGraphModal(props.row)"
               >{{ $t("agentTabs.checks.showRunHistory") }}</span
             >
             &nbsp;&nbsp;&nbsp;
@@ -492,15 +508,21 @@
               "
               style="cursor: pointer; text-decoration: underline"
               class="text-primary"
+              :class="{ mono: !!lineaPing(props.row.check_result.more_info) }"
+              role="button"
+              tabindex="-1"
               @click="showPingInfo(props.row)"
+              @keydown.enter.prevent="showPingInfo(props.row)"
+              @keydown.space.prevent="showPingInfo(props.row)"
               >{{
-                grep(props.row.check_result.more_info, [
-                  "transmitted",
-                  "received",
-                  "packet loss",
-                ])
+                lineaPing(props.row.check_result.more_info) ||
+                $t("agentTabs.checks.lastOutput")
               }}</span
             >
+            <!-- 🔴 V2-G01 (tanda wf_da771421-dff sobre 9b0b49e; enmienda del usuario
+                 2026-12-17): la salida cruda de ping y de script va en Mono
+                 (clase 16) aunque esté cortada en una celda, igual que en «Ver
+                 datos» de CheckGraph. El rótulo «Última salida» sigue en Archivo. -->
             <!-- 050 (lote AE, G08): la salida se corta a 60 caracteres con «…» y
                  su canal completo (el diálogo Salida del script) se abre también
                  con el teclado: role=button entra en las flechas de la rejilla.
@@ -513,6 +535,7 @@
               tabindex="-1"
               style="cursor: pointer; text-decoration: underline"
               class="text-primary"
+              :class="{ mono: !!salidaDe(props.row.check_result) }"
               :title="salidaCortada(props.row.check_result)"
               @click="showScriptOutput(props.row.check_result)"
               @keydown.enter.prevent="showScriptOutput(props.row.check_result)"
@@ -525,7 +548,11 @@
               "
               style="cursor: pointer; text-decoration: underline"
               class="text-primary"
+              role="button"
+              tabindex="-1"
               @click="showEventInfo(props.row)"
+              @keydown.enter.prevent="showEventInfo(props.row)"
+              @keydown.space.prevent="showEventInfo(props.row)"
               >{{ $t("agentTabs.checks.lastOutput") }}</span
             >
             <!-- 050 (V2-G01, lista cerrada): more_info de estos chequeos es una
@@ -675,24 +702,24 @@ export default {
       descending: false,
     });
 
-    // TODO this will break when we add translations
-    function grep(text, stringsToMatch) {
+    // La línea de resumen de la salida de ping (salida cruda), o "" si no está:
+    // ahí la celda cae al rótulo «Última salida», que es interfaz.
+    const LINEA_PING = ["transmitted", "received", "packet loss"];
+    function lineaPing(text) {
       try {
         const lines = text.split("\n");
         const matched = [];
 
         for (const line of lines) {
-          if (stringsToMatch.every((str) => line.includes(str))) {
+          if (LINEA_PING.every((str) => line.includes(str))) {
             matched.push(line);
           }
         }
 
-        return matched.length > 0
-          ? matched.join("\n")
-          : t("agentTabs.checks.lastOutput");
+        return matched.join("\n");
       } catch (e) {
         console.error(e);
-        return t("agentTabs.checks.lastOutput");
+        return "";
       }
     }
 
@@ -805,6 +832,7 @@ export default {
 
     function resetAllChecks() {
       $q.dialog({
+        class: "obs-dialog-danger",
         title: t("agentTabs.common.areYouSure"),
         message: t("agentTabs.checks.resetAllMessage"),
         cancel: true,
@@ -920,7 +948,8 @@ export default {
       getAlertSeverity,
       runChecks,
       resetAllChecks,
-      grep,
+      lineaPing,
+      salidaDe,
       processOutput,
       salidaCortada,
 

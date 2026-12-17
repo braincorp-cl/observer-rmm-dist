@@ -86,6 +86,66 @@ function marcoPorTeclado(el) {
   );
 }
 
+// 🔴 V2-G15 (tanda wf_da771421-dff sobre 9b0b49e, 2026-12-17): la REENTRADA al
+// iframe. Medido con ventana y teclas reales: el primer TAB da `blur` en esta
+// ventana, pero al volver desde la barra del navegador (TAB 7 y 13) el foco cae
+// directo en el iframe y acá no llega NINGÚN evento: ni `keydown`, ni `focusin`,
+// ni `blur` (la ventana ya no tenía el foco). Lo único visible es que
+// `activeElement` pasó a ser el iframe. Por eso se mira cada `VIGIA_MS`.
+//
+// Un clic dentro del iframe con el foco fuera de la página se ve igual, así que
+// hay que distinguirlos: si el documento de adentro es del mismo origen (los
+// reportes) se escucha su `pointerdown`; si no (las remotas, el visor de PDF),
+// un clic exige el puntero encima y `:hover` lo dice.
+const VIGIA_MS = 150;
+let marcoPrevio = null;
+let ultimoPunteroEnMarco = -Infinity;
+const documentosEscuchados = new WeakSet();
+function escucharMarco(marco) {
+  let doc = null;
+  try {
+    doc = marco.contentDocument;
+  } catch (e) {
+    /* otro origen */
+  }
+  if (!doc || doc.querySelector("embed, object, iframe")) return false;
+  if (!documentosEscuchados.has(doc)) {
+    documentosEscuchados.add(doc);
+    doc.addEventListener(
+      "pointerdown",
+      () => {
+        ultimoPunteroEnMarco = performance.now();
+        teclado = false;
+        ocultar();
+      },
+      true,
+    );
+  }
+  return true;
+}
+function entroConPuntero(marco, seEscuchaba) {
+  if (marcoPorTeclado(marco)) return false;
+  return seEscuchaba
+    ? performance.now() - ultimoPunteroEnMarco < VENTANA_TAB_MS
+    : marco.matches(":hover");
+}
+function vigilarMarco() {
+  const act = document.activeElement;
+  if (!esMarco(act)) {
+    marcoPrevio = null;
+    // Se escucha ANTES de que entre el foco: el clic que entra es el primero.
+    for (const m of document.querySelectorAll("iframe")) escucharMarco(m);
+    return;
+  }
+  if (act === marcoPrevio || !document.hasFocus()) return;
+  marcoPrevio = act;
+  if (act === objetivo || entroConPuntero(act, escucharMarco(act))) return;
+  teclado = true;
+  objetivo = act;
+  vistoVisible = true;
+  pintar();
+}
+
 const Z_NORMAL = "9400";
 // Por encima del velo de `$q.loading` (9998).
 const Z_SOBRE_VELO = "9999";
@@ -601,6 +661,8 @@ export default () => {
   // es el `blur` de la ventana, con el iframe ya como `activeElement`.
   window.addEventListener("blur", () => {
     const el = document.activeElement;
+    // Esta entrada ya queda juzgada acá: el vigía no la vuelve a mirar.
+    if (esMarco(el)) marcoPrevio = el;
     if (!marcoPorTeclado(el)) return;
     objetivo = el;
     vistoVisible = true;
@@ -616,4 +678,5 @@ export default () => {
   // espurio.
   document.addEventListener("pointerdown", ocultar, true);
   window.addEventListener("resize", seguir, { passive: true });
+  window.setInterval(vigilarMarco, VIGIA_MS);
 };

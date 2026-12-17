@@ -223,6 +223,7 @@
           <q-td key="plat" :props="props">
             <q-icon
               v-if="props.row.plat === 'windows'"
+              v-dato-tip="$t('agentTable.osWindows')"
               name="mdi-microsoft-windows"
               size="sm"
               class="obs-icon-neutral"
@@ -231,6 +232,7 @@
             </q-icon>
             <q-icon
               v-else-if="props.row.plat === 'linux'"
+              v-dato-tip="$t('agentTable.osLinux')"
               name="mdi-linux"
               size="sm"
               class="obs-icon-neutral"
@@ -239,6 +241,7 @@
             </q-icon>
             <q-icon
               v-else-if="props.row.plat === 'darwin'"
+              v-dato-tip="$t('agentTable.osMacos')"
               name="mdi-apple"
               size="sm"
               class="obs-icon-neutral"
@@ -255,6 +258,7 @@
             -->
             <q-icon
               v-if="props.row.wrong_arch_install"
+              v-dato-tip="$t('agentTable.wrongArchInstall')"
               name="warning"
               size="sm"
               color="negative"
@@ -267,13 +271,20 @@
           <q-td key="mon-type" :props="props">
             <q-icon
               v-if="props.row.monitoring_type === 'server'"
+              v-dato-tip="$t('agentTable.typeServer')"
               name="dns"
               size="sm"
               class="obs-icon-neutral"
             >
               <q-tooltip>{{ $t("agentTable.typeServer") }}</q-tooltip>
             </q-icon>
-            <q-icon v-else name="computer" size="sm" class="obs-icon-neutral">
+            <q-icon
+              v-else
+              v-dato-tip="$t('agentTable.typeWorkstation')"
+              name="computer"
+              size="sm"
+              class="obs-icon-neutral"
+            >
               <q-tooltip>{{ $t("agentTable.typeWorkstation") }}</q-tooltip>
             </q-icon>
           </q-td>
@@ -310,6 +321,7 @@
             </q-icon>
             <q-icon
               v-else-if="props.row.checks.failing > 0"
+              v-dato-tip="$t('agentTable.checksFailing')"
               name="fas fa-check-double"
               size="1.2em"
               :color="dash_negative_color"
@@ -318,6 +330,7 @@
             </q-icon>
             <q-icon
               v-else-if="props.row.checks.warning > 0"
+              v-dato-tip="$t('agentTable.checksWarning')"
               name="fas fa-check-double"
               size="1.2em"
               :color="dash_warning_color"
@@ -326,6 +339,7 @@
             </q-icon>
             <q-icon
               v-else-if="props.row.checks.info > 0"
+              v-dato-tip="$t('agentTable.checksInfo')"
               name="fas fa-check-double"
               size="1.2em"
               :color="dash_info_color"
@@ -334,6 +348,7 @@
             </q-icon>
             <q-icon
               v-else
+              v-dato-tip="$t('agentTable.checksPassing')"
               name="fas fa-check-double"
               size="1.2em"
               :color="dash_positive_color"
@@ -419,6 +434,7 @@
           <q-td :props="props" key="patchespending">
             <q-icon
               v-if="props.row.has_patches_pending"
+              v-dato-tip="$t('agentTable.patchesPending')"
               name="verified_user"
               size="1.5em"
               :color="dash_warning_color"
@@ -454,6 +470,7 @@
           <q-td key="needsreboot">
             <q-icon
               v-if="props.row.needs_reboot"
+              v-dato-tip="$t('agentTable.rebootRequired')"
               name="fas fa-power-off"
               :color="dash_warning_color"
             >
@@ -463,6 +480,7 @@
           <q-td key="agentstatus">
             <q-icon
               v-if="props.row.status === 'overdue'"
+              v-dato-tip="$t('agentTable.agentOverdue')"
               name="fas fa-signal"
               size="1.2em"
               :color="dash_negative_color"
@@ -471,6 +489,7 @@
             </q-icon>
             <q-icon
               v-else-if="props.row.status === 'offline'"
+              v-dato-tip="$t('agentTable.agentOffline')"
               name="fas fa-signal"
               size="1.2em"
               :color="dash_warning_color"
@@ -479,6 +498,7 @@
             </q-icon>
             <q-icon
               v-else
+              v-dato-tip="$t('agentTable.agentOnline')"
               name="fas fa-signal"
               size="1.2em"
               :color="dash_positive_color"
