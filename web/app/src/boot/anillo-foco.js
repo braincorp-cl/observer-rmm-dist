@@ -108,7 +108,13 @@ function escucharMarco(marco) {
   } catch (e) {
     /* otro origen */
   }
-  if (!doc || doc.querySelector("embed, object, iframe")) return false;
+  // 🔴 V2-G15 (tanda wf_167e1de3-173 sobre 934c67c): antes un documento con un `embed` o un
+  // iframe anidado no se escuchaba y la decisión pasaba al `:hover` del MARCO
+  // entero; con el puntero quieto encima de un reporte a pantalla completa, una
+  // reentrada por teclado se tomaba por clic y quedaba sin anillo (medido en
+  // /reports/history/61: 1 de 3 vueltas sin capa). Ahora se escucha siempre, y
+  // el `:hover` solo decide sobre el elemento anidado (ver `entroConPuntero`).
+  if (!doc) return false;
   if (!documentosEscuchados.has(doc)) {
     documentosEscuchados.add(doc);
     doc.addEventListener(
@@ -125,9 +131,17 @@ function escucharMarco(marco) {
 }
 function entroConPuntero(marco, seEscuchaba) {
   if (marcoPorTeclado(marco)) return false;
-  return seEscuchaba
-    ? performance.now() - ultimoPunteroEnMarco < VENTANA_TAB_MS
-    : marco.matches(":hover");
+  if (!seEscuchaba) return marco.matches(":hover");
+  if (performance.now() - ultimoPunteroEnMarco < VENTANA_TAB_MS) return true;
+  // Un clic sobre un `embed` (visor de PDF) o un iframe anidado no llega al
+  // documento de adentro: ahí sí decide el `:hover`, pero el de ESE elemento.
+  try {
+    return !!marco.contentDocument.querySelector(
+      "embed:hover, object:hover, iframe:hover",
+    );
+  } catch (e) {
+    return marco.matches(":hover");
+  }
 }
 function vigilarMarco() {
   const act = document.activeElement;
@@ -137,7 +151,14 @@ function vigilarMarco() {
     for (const m of document.querySelectorAll("iframe")) escucharMarco(m);
     return;
   }
-  if (act === marcoPrevio || !document.hasFocus()) return;
+  // Con la ventana sin foco (el foco está en la barra del navegador) se olvida
+  // el marco juzgado: la próxima vez que vuelva hay que juzgarlo de nuevo.
+  // Antes quedaba recordado y la reentrada no se volvía a mirar.
+  if (!document.hasFocus()) {
+    marcoPrevio = null;
+    return;
+  }
+  if (act === marcoPrevio) return;
   marcoPrevio = act;
   if (act === objetivo || entroConPuntero(act, escucharMarco(act))) return;
   teclado = true;

@@ -73,3 +73,14 @@ describe("V2-G15: capa del anillo y anclas de dato", () => {
     expect(fuente("directives/datoTip.js")).toMatch(/ev\.key === " " &&[\s\S]*?ev\.preventDefault\(\);/);
   });
 });
+
+describe("V2-G15: reentrada al iframe desde la barra del navegador", () => {
+  const a = fuente("boot/anillo-foco.js");
+  it("un documento con embed o iframe anidado se escucha igual", () => {
+    expect(a).not.toMatch(/if \(!doc \|\| doc\.querySelector\("embed, object, iframe"\)\) return false;/);
+    expect(a).toMatch(/"embed:hover, object:hover, iframe:hover"/);
+  });
+  it("con la ventana sin foco se olvida el marco ya juzgado", () => {
+    expect(a).toMatch(/if \(!document\.hasFocus\(\)\) \{\s*marcoPrevio = null;\s*return;\s*\}/);
+  });
+});
