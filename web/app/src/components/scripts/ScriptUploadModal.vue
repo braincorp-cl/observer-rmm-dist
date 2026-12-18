@@ -69,7 +69,8 @@
           <observer-dropdown
             v-model="script.supported_platforms"
             :options="agentPlatformOptions"
-            :label="$t('scriptsCommon.supportedPlatforms')"
+            :label="$t('automatedTask.supportedPlatforms')"
+            :hint="$t('scriptsCommon.supportedPlatformsHint')"
             clearable
             mapOptions
             filled

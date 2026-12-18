@@ -8,7 +8,12 @@
     @before-hide="unloadEditor"
     @keydown.esc.stop="closeEditor"
   >
-    <q-card class="q-dialog-plugin">
+    <!-- 🔴 V2-G06 (tanda wf_167e1de3-173 sobre 934c67c): el alto del editor y de la columna se
+         calculaba como `screen.height - 106`, que no deja sitio para la barra de
+         acciones (ni para el aviso de shebang): el pie quedaba cortado por el
+         borde inferior a 1024, 1280 y 1440. Ahora la tarjeta es una columna y el
+         cuerpo toma el alto que sobra (el editor usa automaticLayout). -->
+    <q-card class="q-dialog-plugin column no-wrap">
       <q-bar>
         <span class="q-pr-sm">{{ title }}</span>
         <q-space />
@@ -50,7 +55,7 @@
         </template>
         {{ $t("scriptFormModal.readonlyTemplateNote") }}
       </q-banner>
-      <div class="row q-pa-sm">
+      <div class="row no-wrap q-pa-sm col" style="min-height: 0">
         <q-scroll-area
           :thumb-style="{
             right: '4px',
@@ -65,7 +70,7 @@
             opacity: '0.2',
           }"
           class="col-4 q-mb-none q-pb-none"
-          :style="{ height: `${$q.screen.height - 106}px` }"
+          style="height: 100%"
         >
           <div class="q-gutter-sm q-pr-sm">
             <q-btn
@@ -113,7 +118,8 @@
             <observer-dropdown
               v-model="script.supported_platforms"
               :options="agentPlatformOptions"
-              :label="$t('scriptsCommon.supportedPlatforms')"
+              :label="$t('automatedTask.supportedPlatforms')"
+              :hint="$t('scriptsCommon.supportedPlatformsHint')"
               clearable
               mapOptions
               filled
@@ -190,12 +196,14 @@
         <div
           ref="scriptEditor"
           class="col-8 q-mb-none q-pb-none"
-          :style="{ height: `${$q.screen.height - 106}px` }"
+          style="height: 100%"
         ></div>
       </div>
       <q-card-actions>
+        <!-- V2-G06 (tanda wf_167e1de3-173 sobre 934c67c): con 550 px los botones de la ranura
+             `after` le dejaban 141 px al rótulo y se cortaba con elipsis. -->
         <observer-dropdown
-          style="width: 550px"
+          style="width: 760px; max-width: 100%"
           dense
           :loading="agentLoading"
           filled

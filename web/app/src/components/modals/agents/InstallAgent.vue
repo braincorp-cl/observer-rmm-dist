@@ -312,9 +312,11 @@ export default {
               color: "primary",
               unelevated: true,
             },
+            // 🔴 V2-S05 (tanda wf_167e1de3-173 sobre 934c67c): Cancelar es el secundario de
+            // contorno de la maqueta; `color` sin `flat` lo pintaba relleno.
             cancel: {
               label: this.$t("installAgent.cancel"),
-              color: "grey",
+              flat: true,
             },
             persistent: true,
             html: true,

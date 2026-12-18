@@ -36,6 +36,9 @@
         <label class="obs-access__label" for="obs-login-pass">
           {{ $t("login.password") }}
         </label>
+        <!-- 🔴 V2-G01 (tanda wf_167e1de3-173 sobre 934c67c): la contraseña es el literal que la
+             persona teclea para autenticarse (clase 13, enmienda 2026-12-09 b A),
+             como el código TOTP: va en Mono, también al mostrarla en claro. -->
         <q-input
           for="obs-login-pass"
           v-model="credentials.password"
@@ -43,6 +46,7 @@
           dense
           autocomplete="current-password"
           :type="showPassword ? 'password' : 'text'"
+          input-class="mono"
           lazy-rules
           :rules="[
             (val) => (val && val.length > 0) || $t('login.fieldRequired'),

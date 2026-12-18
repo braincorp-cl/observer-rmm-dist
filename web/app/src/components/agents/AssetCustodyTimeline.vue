@@ -70,8 +70,11 @@
                 {{ campo("location", ev.location) }}
               </div>
               <div>{{ campo("actor", ev.actor || dash) }}</div>
+              <!-- 🔴 V2-G01 (tanda wf_167e1de3-173 sobre 934c67c): el detalle es el diccionario crudo
+                   que manda la API (claves de backend, ids y marcas ISO): clase
+                   16, en Mono; el rótulo «Detalle:» queda en Archivo. -->
               <div v-if="hasDetail(ev)" class="text-caption text-grey-7">
-                {{ campo("detail", detailText(ev)) }}
+                {{ rotulo("detail") }}<span class="mono">{{ detailText(ev) }}</span>
               </div>
               <!-- 🔴 050 (G08, 13.ª corrida): el hash se corta EN JS a 16 de
                    64 hex, asi que el boot `autotitle` —que copia el textContent

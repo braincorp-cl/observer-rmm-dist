@@ -42,11 +42,10 @@
         </template>
         <template v-slot:body-cell-value="props">
           <q-td :props="props">
-            <q-chip
-              dense
-              :color="props.row.value ? 'positive' : 'negative'"
-              text-color="white"
-            >
+            <!-- 🔴 V2-G05 (tanda wf_167e1de3-173 sobre 934c67c; enmienda 2026-12-17 b): Encendido o
+                 Apagado es el valor CONFIGURADO de la regla, no un estado del
+                 equipo: chip neutro, el texto dice el valor. -->
+            <q-chip dense color="grey" class="obs-chip-neutral">
               {{ props.row.value ? $t("activityScope.on") : $t("activityScope.off") }}
             </q-chip>
           </q-td>

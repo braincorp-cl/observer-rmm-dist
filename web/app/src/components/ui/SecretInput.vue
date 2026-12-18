@@ -209,7 +209,8 @@ function confirmRemove() {
     title: t("secretInput.removeTitle"),
     message: t("secretInput.removeMessage"),
     ok: { label: t("secretInput.remove"), color: "primary" },
-    cancel: { label: t("secretInput.cancel"), color: "primary" },
+    // V2-S05 (tanda wf_167e1de3-173 sobre 934c67c): Cancelar de contorno, no relleno en teal.
+    cancel: { label: t("secretInput.cancel"), flat: true },
   }).onOk(() => {
     cleared.value = true;
     editing.value = false;

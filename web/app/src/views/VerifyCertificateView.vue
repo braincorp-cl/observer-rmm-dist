@@ -96,11 +96,14 @@
               {{ resultado.certificate_id }}
             </div>
             <div class="text-caption obs-text-muted q-mb-md">
-              {{
-                $t("erase.verify.issuedAtLine", {
-                  value: formatearFecha(resultado.issued_at),
-                })
-              }}
+              <!-- 🔴 V2-G01 (tanda wf_167e1de3-173 sobre 934c67c): «Emitido» es una fila clave-valor
+                   y su marca de tiempo es clase 8: el valor en Mono, como en el
+                   detalle del certificado de la consola. -->
+              <i18n-t keypath="erase.verify.issuedAtLine" tag="span">
+                <template #value>
+                  <span class="mono">{{ formatearFecha(resultado.issued_at) }}</span>
+                </template>
+              </i18n-t>
               <br />
               {{ $t("erase.verify.kindLine", { value: resultado.kind }) }}
             </div>

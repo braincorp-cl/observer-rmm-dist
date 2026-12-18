@@ -120,8 +120,11 @@
                      de la tabla. Desde aquí el menú contextual de la fila
                      (ranura `table-menu`) es alcanzable con la tecla Menú, y la
                      flecha llega a la casilla de selección. -->
+                <!-- 🔴 V2-G01 (tanda wf_167e1de3-173 sobre 934c67c): el nombre de un archivo o carpeta
+                     es su ruta relativa a la carpeta abierta (clase 5): Mono,
+                     como el tamaño de la misma fila. -->
                 <span
-                  class="obs-rej__host"
+                  class="obs-rej__host mono"
                   :data-fila="slotProps.rowIndex"
                   :tabindex="slotProps.rowIndex === filaFoco ? 0 : -1"
                   @focus="filaFoco = slotProps.rowIndex"

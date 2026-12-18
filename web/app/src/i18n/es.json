@@ -2174,7 +2174,8 @@
     "shellBatch": "Batch",
     "shellShell": "Shell",
     "shellNushell": "Nushell",
-    "shellDeno": "Deno"
+    "shellDeno": "Deno",
+    "supportedPlatformsHint": "Todas si se deja en blanco"
   },
   "aiScriptPrompt": {
     "title": "Describe el script que necesitas",

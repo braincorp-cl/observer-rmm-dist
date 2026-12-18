@@ -95,6 +95,20 @@ export const datoTip = {
       emitir(ancla(el, st.binding), "mouseleave");
     };
     st.alTecla = (ev) => {
+      // 🔴 V2-G15 (tanda wf_167e1de3-173 sobre 934c67c): el Espacio sobre un ancla sin acción
+      // desplazaba su contenedor (312 px en la flota) y dejaba el foco fuera
+      // de la vista. Un ancla de dato no tiene nada que activar: el Espacio
+      // no hace nada. Sigue burbujeando, por si la rejilla lo usa.
+      if (
+        ev.key === " " &&
+        ev.target === el &&
+        st.binding.arg !== "padre" &&
+        !st.binding.modifiers.enfocable &&
+        el.hasAttribute("data-obs-dato-tip")
+      ) {
+        ev.preventDefault();
+        return;
+      }
       if (ev.key !== "Escape" || !st.abierto) return;
       // Solo se come el Escape que cerró el tooltip; con el tooltip cerrado el
       // Escape sigue su camino (p. ej. cierra el diálogo).

@@ -437,6 +437,49 @@ function esAnclaYNoControl(el) {
 // funcionando, no sólo si compila.
 const HOLGURA_VENTANA = 100;
 
+// 🔴 V2-G15 (tanda wf_167e1de3-173 sobre 934c67c): el anillo se dibujaba sobre el rect del
+// control aunque ese rect quedara FUERA de su contenedor con scroll. Medido en la
+// flota: un Espacio sobre un glifo desplazó la rejilla 312 px, el glifo quedó
+// 270 px por encima del borde visible de `q-table__middle` y la capa, recortada
+// solo a la ventana, pintaba el anillo encima de «Acciones masivas». Y en
+// Usuarios a 1280 el anillo de una cabecera parcialmente desplazada salía 80 px
+// fuera de la tarjeta. Ahora el rect se recorta por cada ancestro que recorta
+// su contenido: si no queda nada visible no hay anillo (el control no está a la
+// vista) y si queda una parte, el anillo rodea esa parte.
+function recortePorAncestros(el, r) {
+  let x1 = r.left;
+  let y1 = r.top;
+  let x2 = r.left + r.width;
+  let y2 = r.top + r.height;
+  if (getComputedStyle(el).position === "fixed") return r;
+  for (
+    let a = el.parentElement;
+    a && a !== document.body && a !== document.documentElement;
+    a = a.parentElement
+  ) {
+    const cs = getComputedStyle(a);
+    const ox = cs.overflowX !== "visible";
+    const oy = cs.overflowY !== "visible";
+    if (ox || oy) {
+      if (a.clientWidth === 0 && a.clientHeight === 0) continue;
+      const ra = a.getBoundingClientRect();
+      const l = ra.left + a.clientLeft;
+      const t = ra.top + a.clientTop;
+      if (ox) {
+        x1 = Math.max(x1, l);
+        x2 = Math.min(x2, l + a.clientWidth);
+      }
+      if (oy) {
+        y1 = Math.max(y1, t);
+        y2 = Math.min(y2, t + a.clientHeight);
+      }
+      if (x2 - x1 < 1 || y2 - y1 < 1) return null;
+    }
+    if (cs.position === "fixed") break;
+  }
+  return { left: x1, top: y1, width: x2 - x1, height: y2 - y1 };
+}
+
 function noSenalaNingunLugar(r) {
   return (
     r.width >= window.innerWidth - HOLGURA_VENTANA &&
@@ -560,6 +603,14 @@ function pintar() {
     if (capa) capa.style.display = "none";
     return seguir();
   }
+  if (!sustituido) {
+    const rc = recortePorAncestros(caja, r);
+    if (!rc) {
+      if (capa) capa.style.display = "none";
+      return seguir();
+    }
+    r = rc;
+  }
   const rv = dentroDeLaVentana(r);
   if (rv.width < 1 || rv.height < 1) {
     if (capa) capa.style.display = "none";
@@ -656,6 +707,40 @@ export default () => {
     true,
   );
   document.addEventListener("focusin", alEnfocar, true);
+  // 🔴 V2-G15 (tanda wf_167e1de3-173 sobre 934c67c): al volver con TAB desde la barra del
+  // navegador a un control de la página (no a un iframe), el TAB se pulsa
+  // FUERA del documento: aquí no llega ningún `keydown` y, si lo último fue un
+  // clic, `teclado` sigue en false y `pintar` oculta el anillo. Medido en
+  // /takecontrol: «Reiniciar conexión» con `:focus-visible` verdadero y sin
+  // capa, en 3 de 3 corridas. Chrome solo concede `:focus-visible` a un foco que
+  // entra con teclado, así que al recuperar la ventana se le pregunta al
+  // enfocado; un clic de entrada dispara `pointerdown` y anula la revisión.
+  let entroDesdeFuera = false;
+  window.addEventListener("focus", () => {
+    entroDesdeFuera = true;
+    requestAnimationFrame(() => {
+      if (!entroDesdeFuera) return;
+      entroDesdeFuera = false;
+      const el = document.activeElement;
+      if (!el || el === document.body || !el.matches || esMarco(el)) return;
+      try {
+        if (!el.matches(":focus-visible")) return;
+      } catch (e) {
+        return;
+      }
+      teclado = true;
+      objetivo = el;
+      vistoVisible = true;
+      pintar();
+    });
+  });
+  document.addEventListener(
+    "pointerdown",
+    () => {
+      entroDesdeFuera = false;
+    },
+    true,
+  );
   // 🪤 Medido en a61aabc: un TAB que entra a un IFRAME NO dispara `focusin` en
   // este documento (el foco pasa al documento de adentro); lo único que llega
   // es el `blur` de la ventana, con el iframe ya como `activeElement`.
