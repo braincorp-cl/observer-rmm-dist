@@ -30,11 +30,11 @@
             </tr>
             <tr>
               <th>{{ $t("erase.confirmOrder.hostname") }}</th>
-              <td>{{ order.agent_hostname || dash }}</td>
+              <td class="obs-pliega">{{ order.agent_hostname || dash }}</td>
             </tr>
             <tr>
               <th>{{ $t("erase.confirmOrder.serial") }}</th>
-              <td class="mono">{{ order.agent_serial || dash }}</td>
+              <td class="mono obs-pliega">{{ order.agent_serial || dash }}</td>
             </tr>
             <tr>
               <th>{{ $t("erase.confirmOrder.reason") }}</th>
@@ -81,7 +81,7 @@
           </template>
           <template #action>{{ actionLabel(order.action) }}</template>
           <template #hostname>
-            <span class="text-h6">{{ order.agent_hostname || dash }}</span>
+            <span class="text-h6 obs-pliega">{{ order.agent_hostname || dash }}</span>
           </template>
         </i18n-t>
         <!-- V2-G01 clase 13: literal que el usuario debe TECLEAR para

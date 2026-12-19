@@ -545,7 +545,10 @@
                       @click="removeEmail(email)"
                     >
                       <q-item-section>
-                        <q-item-label>{{ email }}</q-item-label>
+                        <!-- 🔴 050 V2-G06: un correo largo quedaba bajo la papelera. -->
+                        <q-item-label class="obs-pliega">{{
+                          email
+                        }}</q-item-label>
                       </q-item-section>
                       <q-item-section side>
                         <q-icon name="delete" />
@@ -763,14 +766,14 @@
                   {{ $t("editCoreSettings.username") }}
                 </div>
                 <div class="col-2"></div>
-                <div class="col-6">{{ settings.mesh_username }}</div>
+                <div class="col-6 obs-pliega">{{ settings.mesh_username }}</div>
               </q-card-section>
               <q-card-section class="row items-center" v-if="!hosted">
                 <div class="col-4">
                   {{ $t("editCoreSettings.meshSite") }}
                 </div>
                 <div class="col-2"></div>
-                <div class="col-6 mono">{{ settings.mesh_site }}</div>
+                <div class="col-6 mono obs-pliega">{{ settings.mesh_site }}</div>
               </q-card-section>
               <q-card-section class="row items-center" v-if="!hosted">
                 <div class="col-4">
@@ -1680,6 +1683,8 @@ export default {
           message: this.$t("editCoreSettings.addNumberMessage"),
           prompt: {
             model: "",
+            // 🔴 050 V2-G01 (clase 15): el número que se teclea es un dato.
+            inputClass: "mono",
           },
           html: true,
           cancel: true,

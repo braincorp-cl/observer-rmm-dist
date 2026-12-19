@@ -7,7 +7,10 @@
         <q-btn dense flat icon="close" v-close-popup />
       </q-bar>
       <q-card-section v-if="loaded && !globalEnabled" class="q-pb-none">
-        <q-banner dense class="obs-notice obs-notice--warning">
+        <!-- 🔴 050 V2-G05 (tanda wf_0ab8bc58-4ca sobre 0c97dcd): el interruptor
+             global es configuración, no estado: aviso neutro, como su gemelo de
+             ActivityScopeTable. -->
+        <q-banner dense class="obs-notice">
           <template v-slot:avatar>
             <q-icon name="warning" />
           </template>

@@ -121,7 +121,7 @@
                y va visible; la ayuda del veredicto sigue en el tooltip. -->
           <div
             v-if="props.row.query_error"
-            class="text-caption obs-text-muted obs-pliega"
+            class="text-caption obs-text-muted obs-pliega mono"
           >
             {{ props.row.query_error }}
           </div>

@@ -442,7 +442,7 @@
     "addEmailTitle": "Add email",
     "add": "Add",
     "addNumberTitle": "Add number",
-    "addNumberMessage": "Use E.164 format: must have the <b>+</b> symbol and country code, followed by the phone number e.g. <b>+<span class='mono'>1</span><span class='mono'>2131231234</span></b>",
+    "addNumberMessage": "Use E.164 format: must have the <b>+</b> symbol and country code, followed by the phone number e.g. <b class='mono'>+12131231234</b>",
     "sendingTestEmail": "Sending test email...",
     "sendingTestSms": "Sending test SMS...",
     "settingsEdited": "Settings were edited!",
@@ -1299,6 +1299,7 @@
     "commandTimeoutRequired": "A command and timeout must be set",
     "atLeastOnePlatform": "There must be at least one supported platform",
     "atLeastOneAction": "There must be at least one action",
+    "stepIncomplete": "This step has missing or invalid values.",
     "removeAction": "Remove action"
   },
   "automationManager": {
@@ -2392,7 +2393,7 @@
     "addEmailTitle": "Add email",
     "addBtn": "Add",
     "addNumberTitle": "Add number",
-    "addNumberMessage": "Use E.164 format: must have the <b>+</b> symbol and country code, followed by the phone number e.g. <b>+<span class='mono'>1</span><span class='mono'>2131231234</span></b>",
+    "addNumberMessage": "Use E.164 format: must have the <b>+</b> symbol and country code, followed by the phone number e.g. <b class='mono'>+12131231234</b>",
     "nameRequired": "Name needs to be set",
     "notifyEdited": "Alert Template edited!",
     "removeRecipient": "Remove recipient"

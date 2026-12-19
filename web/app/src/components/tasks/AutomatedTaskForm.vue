@@ -27,6 +27,17 @@
              en el paso cuyos campos ya están en rojo.
              🪤 `isValidStep2` además sólo se asigna `true`: su `:error` nunca
              podía encenderse. Era un control muerto además de ilegal. -->
+        <!-- 🔴 050 V2-S05 (enmienda 2026-12-18, punto 4; tanda wf_0ab8bc58-4ca
+             sobre 0c97dcd): además del campo en rojo, el paso que no valida lo
+             avisa en un banner, como en la plantilla de alerta. -->
+        <template v-if="pasoIncompleto" #message>
+          <q-banner dense class="bg-transparent text-body2">
+            <template #avatar>
+              <q-icon name="warning" color="negative" />
+            </template>
+            {{ $t("automatedTask.stepIncomplete") }}
+          </q-banner>
+        </template>
         <q-step
           :name="1"
           :title="$t('automatedTask.step1Title')"
@@ -1269,6 +1280,12 @@ export default defineComponent({
     // consumidor serían tres refs que nadie lee, que es el otro defecto que
     // este proyecto ya encontró tres veces.
 
+    // El aviso del paso se va al cambiar de paso o al corregir un dato.
+    const pasoIncompleto = ref(false);
+    watch([step, () => localTask], () => (pasoIncompleto.value = false), {
+      deep: true,
+    });
+
     function validateStep(form, stepper) {
       if (step.value === 1 && localTask.task_supported_platforms.length === 0) {
         notifyError(t("automatedTask.atLeastOnePlatform"));
@@ -1286,6 +1303,7 @@ export default defineComponent({
         // steps 1 or 3
       } else {
         form.validate().then((result) => {
+          pasoIncompleto.value = !result;
           if (step.value === 1) {
             if (result) stepper.next();
           } else if (step.value === 3) {
@@ -1334,6 +1352,8 @@ export default defineComponent({
       taskTypeOptions,
       taskInstancePolicyOptions,
       plat_options,
+
+      pasoIncompleto,
 
       // methods
       submit,

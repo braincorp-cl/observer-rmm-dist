@@ -77,6 +77,8 @@ let vistoVisible = false;
 // completa no tiene dónde ponerlo por fuera.
 const VENTANA_TAB_MS = 1000;
 let ultimoTab = -Infinity;
+// Momento en que la ventana recuperó el foco (ver el oyente de `focus`).
+let entradaDesdeFuera = -Infinity;
 function esMarco(el) {
   return !!el && el.tagName === "IFRAME";
 }
@@ -677,6 +679,12 @@ function alEnfocar(ev) {
   } catch (e) {
     /* sin soporte: se marca igual */
   }
+  // 🔴 V2-G15 (tanda wf_0ab8bc58-4ca sobre 0c97dcd): el control puede recibir el
+  // foco DESPUÉS del cuadro que sigue al `focus` de la ventana. Ver el oyente.
+  if (performance.now() - entradaDesdeFuera < VENTANA_TAB_MS) {
+    entradaDesdeFuera = -Infinity;
+    teclado = true;
+  }
   objetivo = el;
   vistoVisible = true;
   pintar();
@@ -736,12 +744,17 @@ export default () => {
   // capa, en 3 de 3 corridas. Chrome solo concede `:focus-visible` a un foco que
   // entra con teclado, así que al recuperar la ventana se le pregunta al
   // enfocado; un clic de entrada dispara `pointerdown` y anula la revisión.
-  let entroDesdeFuera = false;
+  //
+  // 🔴 (tanda wf_0ab8bc58-4ca sobre 0c97dcd): la revisión era UNA sola, en el
+  // cuadro siguiente. Medido en «Reiniciar conexión» y en «Terminal»: `focus` con
+  // el `body` activo, `focusin` del control 2 ms después y ninguna capa (1 de 16 y
+  // 1 de 8). Si el cuadro cae entre los dos, la revisión ve el `body` y se pierde,
+  // y `alEnfocar` oculta porque `teclado` sigue en false. Ahora la entrada queda
+  // anotada con su hora y `alEnfocar` la consume; un `pointerdown` la anula.
   window.addEventListener("focus", () => {
-    entroDesdeFuera = true;
+    entradaDesdeFuera = performance.now();
     requestAnimationFrame(() => {
-      if (!entroDesdeFuera) return;
-      entroDesdeFuera = false;
+      if (performance.now() - entradaDesdeFuera >= VENTANA_TAB_MS) return;
       const el = document.activeElement;
       if (!el || el === document.body || !el.matches || esMarco(el)) return;
       try {
@@ -749,6 +762,7 @@ export default () => {
       } catch (e) {
         return;
       }
+      entradaDesdeFuera = -Infinity;
       teclado = true;
       objetivo = el;
       vistoVisible = true;
@@ -758,7 +772,7 @@ export default () => {
   document.addEventListener(
     "pointerdown",
     () => {
-      entroDesdeFuera = false;
+      entradaDesdeFuera = -Infinity;
     },
     true,
   );

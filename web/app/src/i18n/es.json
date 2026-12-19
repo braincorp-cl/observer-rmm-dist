@@ -442,7 +442,7 @@
     "addEmailTitle": "Agregar correo",
     "add": "Agregar",
     "addNumberTitle": "Agregar número",
-    "addNumberMessage": "Usa el formato E.164: debe tener el símbolo <b>+</b> y el código de país, seguido del número de teléfono, por ejemplo <b>+<span class='mono'>1</span><span class='mono'>2131231234</span></b>",
+    "addNumberMessage": "Usa el formato E.164: debe tener el símbolo <b>+</b> y el código de país, seguido del número de teléfono, por ejemplo <b class='mono'>+12131231234</b>",
     "sendingTestEmail": "Enviando correo de prueba...",
     "sendingTestSms": "Enviando SMS de prueba...",
     "settingsEdited": "¡La configuración fue editada!",
@@ -1299,6 +1299,7 @@
     "commandTimeoutRequired": "Debes establecer un comando y un tiempo de espera",
     "atLeastOnePlatform": "Debe haber al menos una plataforma compatible",
     "atLeastOneAction": "Debe haber al menos una acción",
+    "stepIncomplete": "Faltan datos en este paso o hay valores no válidos.",
     "removeAction": "Quitar acción"
   },
   "automationManager": {
@@ -2392,7 +2393,7 @@
     "addEmailTitle": "Agregar correo",
     "addBtn": "Agregar",
     "addNumberTitle": "Agregar número",
-    "addNumberMessage": "Usa el formato E.164: debe tener el símbolo <b>+</b> y el código de país, seguido del número de teléfono, p. ej. <b>+<span class='mono'>1</span><span class='mono'>2131231234</span></b>",
+    "addNumberMessage": "Usa el formato E.164: debe tener el símbolo <b>+</b> y el código de país, seguido del número de teléfono, p. ej. <b class='mono'>+12131231234</b>",
     "nameRequired": "Debes establecer un nombre",
     "notifyEdited": "¡Plantilla de alerta guardada!",
     "removeRecipient": "Quitar destinatario"

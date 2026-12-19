@@ -98,7 +98,7 @@
                bajo la insignia. -->
           <div
             v-if="props.row.query_error"
-            class="text-caption obs-text-muted obs-pliega"
+            class="text-caption obs-text-muted obs-pliega mono"
           >
             {{ props.row.query_error }}
           </div>

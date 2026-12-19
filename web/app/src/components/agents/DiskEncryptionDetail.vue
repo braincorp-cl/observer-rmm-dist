@@ -36,7 +36,12 @@
       <template v-slot:avatar>
         <q-icon name="warning" />
       </template>
-      {{ $t("diskEncryption.queryError", { error: queryError }) }}
+      <!-- 🔴 050 V2-G01 (clase 16): el error crudo del equipo va en Mono. -->
+      <i18n-t keypath="diskEncryption.queryError" tag="span">
+        <template #error
+          ><span class="obs-pliega mono">{{ queryError }}</span></template
+        >
+      </i18n-t>
     </q-banner>
 
     <q-banner v-else-if="supported === null" dense class="obs-notice q-mb-sm">

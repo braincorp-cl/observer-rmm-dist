@@ -1,0 +1,74 @@
+// 050 · arreglos de la tanda wf_0ab8bc58-4ca sobre 0c97dcd (2026-12-19).
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "fs";
+import { fileURLToPath } from "url";
+import { dirname, resolve } from "path";
+
+const SRC = resolve(dirname(fileURLToPath(import.meta.url)), "../../src");
+const fuente = (rel) => readFileSync(resolve(SRC, rel), "utf8");
+const json = (rel) => JSON.parse(fuente(rel));
+
+describe("V2-G01", () => {
+  it("clase 15: el teléfono que se teclea en «Agregar número» va en Mono", () => {
+    for (const f of [
+      "components/modals/coresettings/EditCoreSettings.vue",
+      "components/modals/alerts/AlertTemplateForm.vue",
+    ]) {
+      expect(fuente(f)).toMatch(/addNumberMessage"\),\s*prompt: \{\s*model: "",[\s\S]{0,120}?inputClass: "mono",/);
+    }
+  });
+  it("el ejemplo E.164 va entero en una sola fuente", () => {
+    for (const f of ["i18n/es.json", "i18n/en.json"]) {
+      for (const k of ["editCoreSettings", "alertTemplate"]) {
+        expect(json(f)[k].addNumberMessage).toContain("<b class='mono'>+12131231234</b>");
+      }
+    }
+  });
+  it("clase 16: el error crudo de la consulta va en Mono en las tablas y en el detalle", () => {
+    for (const f of ["views/StorageMediaView.vue", "views/DiskEncryptionView.vue"]) {
+      expect(fuente(f)).toMatch(/class="text-caption obs-text-muted obs-pliega mono"\s*>\s*\{\{ props\.row\.query_error \}\}/);
+    }
+    expect(fuente("components/agents/StorageMediaDetail.vue")).toMatch(/class="[^"]*\bmono\b[^"]*">\{\{ queryError \}\}/);
+    expect(fuente("components/agents/DiskEncryptionDetail.vue")).toMatch(/<i18n-t keypath="diskEncryption\.queryError"[\s\S]*?class="[^"]*\bmono\b[^"]*">\{\{ queryError \}\}/);
+  });
+});
+
+describe("V2-G05: el aviso del interruptor global va neutro", () => {
+  it("ActivityMonitoringDialog no usa el modificador ámbar", () => {
+    expect(fuente("components/agents/ActivityMonitoringDialog.vue")).not.toMatch(/obs-notice--warning/);
+  });
+});
+
+describe("V2-G06: un dato largo pliega en vez de desplazar la página o tapar un control", () => {
+  it("Ajustes: destinatario de correo, sitio y usuario de MeshCentral", () => {
+    const s = fuente("components/modals/coresettings/EditCoreSettings.vue");
+    expect(s).toMatch(/<q-item-label class="obs-pliega">\{\{\s*email\s*\}\}/);
+    expect(s).toMatch(/class="col-6 mono obs-pliega">\{\{ settings\.mesh_site \}\}/);
+    expect(s).toMatch(/class="col-6 obs-pliega">\{\{ settings\.mesh_username \}\}/);
+  });
+  it("confirmaciones con el nombre del equipo", () => {
+    expect(fuente("components/agents/ConfirmYesDialog.vue")).toMatch(/class="text-h5 obs-pliega">\{\{ hostname \}\}/);
+    const s = fuente("components/agents/ConfirmWipeOrderDialog.vue");
+    expect(s).toMatch(/<td class="obs-pliega">\{\{ order\.agent_hostname \|\| dash \}\}/);
+    expect(s).toMatch(/class="text-h6 obs-pliega">\{\{ order\.agent_hostname \|\| dash \}\}/);
+  });
+});
+
+describe("V2-G08: el chip de un select pliega entre palabras", () => {
+  it("el texto del chip no queda en una sola línea recortada", () => {
+    expect(fuente("css/app.sass")).toMatch(
+      /\.q-select \.q-field__native > \.q-chip\n[\s\S]*?\.q-chip__content > span\.ellipsis\n\s+white-space: normal/,
+    );
+  });
+});
+
+describe("V2-S05 (enmienda 2026-12-18, punto 4): aviso del paso en la tarea automatizada", () => {
+  const s = fuente("components/tasks/AutomatedTaskForm.vue");
+  it("el paso que no valida muestra un banner con color de estado", () => {
+    expect(s).toMatch(/<template v-if="pasoIncompleto" #message>[\s\S]*?name="warning" color="negative"[\s\S]*?automatedTask\.stepIncomplete/);
+    expect(s).toMatch(/pasoIncompleto\.value = !result;/);
+  });
+  it("el rótulo existe en los dos idiomas", () => {
+    for (const f of ["i18n/es.json", "i18n/en.json"]) expect(json(f).automatedTask.stepIncomplete).toBeTruthy();
+  });
+});

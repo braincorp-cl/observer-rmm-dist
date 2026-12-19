@@ -17,7 +17,7 @@
           </template>
           <template #action>{{ actionVerb }}</template>
           <template #hostname>
-            <span class="text-h5">{{ hostname }}</span>
+            <span class="text-h5 obs-pliega">{{ hostname }}</span>
           </template>
         </i18n-t>
       </q-card-section>

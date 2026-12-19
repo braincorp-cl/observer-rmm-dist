@@ -67,7 +67,7 @@ describe("V2-G15: capa del anillo y anclas de dato", () => {
     expect(a).toMatch(/const rc = recortePorAncestros\(caja, r\);/);
   });
   it("la reentrada desde la barra del navegador a un control pinta el anillo", () => {
-    expect(a).toMatch(/window\.addEventListener\("focus", \(\) => \{\s*entroDesdeFuera = true;/);
+    expect(a).toMatch(/window\.addEventListener\("focus", \(\) => \{\s*entradaDesdeFuera = performance\.now\(\);/);
   });
   it("el Espacio sobre un ancla de dato no desplaza el contenedor", () => {
     expect(fuente("directives/datoTip.js")).toMatch(/ev\.key === " " &&[\s\S]*?ev\.preventDefault\(\);/);

@@ -26,7 +26,7 @@
         <q-icon name="warning" />
       </template>
       {{ $t("storageMedia.detail.queryError") }}
-      <div class="text-caption q-mt-xs">{{ queryError }}</div>
+      <div class="text-caption q-mt-xs obs-pliega mono">{{ queryError }}</div>
     </q-banner>
 
     <q-banner

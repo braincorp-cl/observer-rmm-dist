@@ -1010,6 +1010,8 @@ function toggleAddSMSNumber() {
     message: t("alertTemplate.addNumberMessage"),
     prompt: {
       model: "",
+      // 🔴 050 V2-G01 (clase 15): el número que se teclea es un dato.
+      inputClass: "mono",
     },
     html: true,
     cancel: true,

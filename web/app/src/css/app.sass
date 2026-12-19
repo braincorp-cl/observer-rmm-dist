@@ -780,12 +780,19 @@ body .q-field.q-field--error .q-field__label
 .q-file .q-field__native > div
   min-width: 0
   overflow-wrap: anywhere
+// 🔴 V2-G08 (tanda wf_0ab8bc58-4ca sobre 0c97dcd): un nombre con espacios (cliente,
+// sitio, equipo) se veía cortado, sin title. Pliega entre palabras; el scroll queda
+// solo para un token sin espacios, que no se parte.
 .q-select .q-field__native > .q-chip
   height: auto
   max-width: 100%
+  padding-top: 2px
+  padding-bottom: 2px
   .q-chip__content
     min-width: 0
+    white-space: normal
   .q-chip__content > span.ellipsis
+    white-space: normal
     text-overflow: clip
     overflow-x: auto
     @include obs-rastro-scroll

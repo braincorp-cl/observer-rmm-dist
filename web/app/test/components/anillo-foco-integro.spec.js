@@ -131,4 +131,54 @@ describe("boot del anillo de foco: crea su capa con el teclado", () => {
     expect(capas.length).toBe(1);
     expect(capas[0].style.boxShadow).toContain("--obs-focus");
   });
+
+  // Tanda wf_0ab8bc58-4ca sobre 0c97dcd: al volver desde la barra del navegador, el
+  // control recibe el foco después del cuadro que sigue al `focus` de la ventana.
+  async function volverDesdeLaBarra(entreMedio) {
+    vi.resetModules();
+    const boot = (await import("@/boot/anillo-foco")).default;
+    boot();
+    document.querySelectorAll("#obs-anillo-foco").forEach((c) => c.remove());
+    const b = document.createElement("button");
+    b.textContent = "Reiniciar conexión";
+    document.body.appendChild(b);
+    b.getBoundingClientRect = () => ({
+      x: 40, y: 40, left: 40, top: 40, right: 140, bottom: 70,
+      width: 100, height: 30,
+    });
+    // La última interacción fue un clic: `teclado` queda en false.
+    document.dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
+    window.dispatchEvent(new window.Event("focus"));
+    vi.advanceTimersByTime(5); // el cuadro pasa con el `body` activo
+    if (entreMedio) entreMedio();
+    b.focus();
+    vi.advanceTimersByTime(60);
+    const capa = document.querySelector("#obs-anillo-foco");
+    return !!capa && capa.style.display === "block";
+  }
+
+  it("la reentrada pinta aunque el foco llegue después del cuadro", async () => {
+    expect(await volverDesdeLaBarra()).toBe(true);
+  });
+
+  it("control negativo: un clic entre la ventana y el foco no pinta", async () => {
+    expect(
+      await volverDesdeLaBarra(() =>
+        document.dispatchEvent(new window.Event("pointerdown", { bubbles: true })),
+      ),
+    ).toBe(false);
+  });
+
+  it("control negativo: un foco programático, pasada la ventana de tiempo, no pinta", async () => {
+    // vitest no simula performance.now: se adelanta a mano.
+    const ahora = performance.now.bind(performance);
+    const espia = vi.spyOn(performance, "now");
+    try {
+      expect(
+        await volverDesdeLaBarra(() => espia.mockImplementation(() => ahora() + 1500)),
+      ).toBe(false);
+    } finally {
+      espia.mockRestore();
+    }
+  });
 });
