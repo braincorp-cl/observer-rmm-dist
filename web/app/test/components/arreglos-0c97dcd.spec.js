@@ -122,3 +122,10 @@ describe("V2-G05 (lote AU): una política configurada no lleva color de estado",
     expect(fuente("components/automation/modals/RelationsView.vue")).not.toMatch(/error_outline" color="info"/);
   });
 });
+
+describe("V2-G06 (sonda t11b sobre bfdf29b): un q-scroll-area no crece a lo ancho", () => {
+  it("el contenido queda acotado al ancho visible", () => {
+    const regla = fuente("css/app.sass").split("\n.q-scrollarea__content\n")[1];
+    expect(regla?.split(/\n\S/)[0]).toMatch(/max-width: 100%/);
+  });
+});

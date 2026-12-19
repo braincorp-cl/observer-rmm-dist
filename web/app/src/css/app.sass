@@ -742,6 +742,12 @@ body .q-field.q-field--error .q-field__label
   white-space: normal
   overflow-wrap: normal
   min-width: min-content
+// 🔴 V2-G06 (sonda t11b sobre bfdf29b): el contenido de un q-scroll-area es
+// absoluto y crecía con el token más largo (722 px en 362, RelationsView): la
+// columna «Aplicado a…» quedaba fuera. Las tres áreas de la consola son
+// verticales, así que el contenido no pasa del ancho visible.
+.q-scrollarea__content
+  max-width: 100%
 .obs-select-envuelve
   .q-field__control, .q-field__native
     height: auto
