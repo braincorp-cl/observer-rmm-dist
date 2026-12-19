@@ -5,15 +5,12 @@
     </div>
     <template v-else>
       <div class="row items-center q-gutter-sm q-mb-sm">
-        <q-chip
-          dense
-          :color="globalEnabled ? 'positive' : 'grey-7'"
-          text-color="white"
-          icon="visibility"
-        >
+        <!-- 🔴 050 V2-G05 (enmienda 2026-12-17 b): el interruptor global es
+             configuración, no estado: el chip y su aviso van neutros. -->
+        <q-chip dense color="grey" class="obs-chip-neutral" icon="visibility">
           {{ $t("activityScope.monitored", { n: monitoreados }) }}
         </q-chip>
-        <span v-if="!globalEnabled" class="text-caption text-warning">
+        <span v-if="!globalEnabled" class="text-caption text-grey-7">
           {{ $t("activityScope.globalOffHint") }}
         </span>
         <q-space />

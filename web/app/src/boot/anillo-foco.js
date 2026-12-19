@@ -765,11 +765,21 @@ export default () => {
   // 🪤 Medido en a61aabc: un TAB que entra a un IFRAME NO dispara `focusin` en
   // este documento (el foco pasa al documento de adentro); lo único que llega
   // es el `blur` de la ventana, con el iframe ya como `activeElement`.
+  // 🔴 V2-G15 (tanda wf_9eedcc25-00b sobre 7cd15f3): en /webvnc el iframe es el
+  // PRIMER enfocable, así que el TAB desde la barra del navegador entra directo
+  // a él. Medido con ventana y teclas reales: en ese caso esta ventana recibe un
+  // `blur` con el iframe ya activo y sin ninguna tecla previa. Antes eso quedaba
+  // marcado como juzgado sin pintar y el vigía ya no lo miraba: 12 de 12 paradas
+  // sin anillo. Ahora la entrada se juzga acá mismo: un clic deja su
+  // `pointerdown` (mismo origen) o el puntero encima (otro origen); si no hay
+  // ninguno de los dos, entró con el teclado.
   window.addEventListener("blur", () => {
     const el = document.activeElement;
+    if (!esMarco(el)) return;
     // Esta entrada ya queda juzgada acá: el vigía no la vuelve a mirar.
-    if (esMarco(el)) marcoPrevio = el;
-    if (!marcoPorTeclado(el)) return;
+    marcoPrevio = el;
+    if (entroConPuntero(el, escucharMarco(el))) return;
+    teclado = true;
     objetivo = el;
     vistoVisible = true;
     pintar();

@@ -36,9 +36,9 @@ describe("V2-G01", () => {
     const s = fuente("views/VerifyCertificateView.vue");
     expect(s).toMatch(/<i18n-t keypath="erase\.verify\.issuedAtLine"[\s\S]*?<span class="mono">\{\{ formatearFecha\(resultado\.issued_at\) \}\}<\/span>/);
   });
-  it("clase 16: el detalle crudo de custodia va en Mono", () => {
+  it("clase 16: el detalle crudo de custodia va en Mono (la nota libre, desde 7cd15f3, en Archivo)", () => {
     const s = fuente("components/agents/AssetCustodyTimeline.vue");
-    expect(s).toMatch(/rotulo\("detail"\) \}\}<span class="mono">\{\{ detailText\(ev\) \}\}<\/span>/);
+    expect(s).toMatch(/<span class="mono">\{\{ par\.prefijo \}\}<\/span/);
   });
   it("clase 5: el nombre en el explorador de archivos va en Mono", () => {
     expect(fuente("components/FileBrowser.vue")).toMatch(/class="obs-rej__host mono"/);

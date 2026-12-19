@@ -1,5 +1,9 @@
 <template>
-  <div>
+  <!-- 🔴 050 V2-G06 (tanda wf_9eedcc25-00b sobre 7cd15f3): a 1024 el panel de
+       valores se desplaza en X, pero el alto fijo calc(100vh - 80px) lo hacía
+       25 px más alto que la ventana y su borde inferior quedaba bajo el corte
+       de la página remota. Ahora el divisor ocupa el alto que queda. -->
+  <div class="column no-wrap" style="flex: 1; min-height: 0">
     <div class="text-body2 row items-center px-2 folder-path">
       <q-input
         v-model="pathInput"
@@ -18,7 +22,7 @@
         </template>
       </q-input>
     </div>
-    <q-splitter v-model="splitter" :style="{ height: 'calc(100vh - 80px)' }">
+    <q-splitter v-model="splitter" class="col" style="min-height: 0">
       <!-- (Left Pane: Registry Keys) -->
       <template #before>
         <q-tree
@@ -518,9 +522,11 @@ const columns = computed<QTableColumn[]>(() => [
     label: t("registryManager.colData"),
     field: "data",
     align: "left",
+    // 🔴 050 V2-G06 (tanda wf_9eedcc25-00b): con 300 px de mínimo la tabla
+    // medía 668 px en un panel de 620 a 1024 y «Datos» quedaba 48 px fuera.
     style:
-      "min-width: 300px; max-width: 300px; white-space: normal; overflow-wrap: break-word;",
-    headerStyle: "min-width: 300px; max-width: 300px;",
+      "min-width: 240px; max-width: 300px; white-space: normal; overflow-wrap: break-word;",
+    headerStyle: "min-width: 240px; max-width: 300px;",
   },
 ]);
 

@@ -68,13 +68,18 @@
             :label="$t('agentTabs.summary.maintenanceMode')"
           >
             <q-tooltip>
-              {{
-                $t("agentTable.maintenanceSince", {
-                  since: agent.maintenance_mode_since
-                    ? store.getters.formatDate(agent.maintenance_mode_since)
-                    : $t("agentTable.maintenanceUnknown"),
-                })
-              }}<br />
+              <!-- 🔴 050 V2-G01 (tanda wf_9eedcc25-00b): la marca de tiempo de la fila
+                   «Desde:» va en Mono (clase 8). -->
+              <i18n-t keypath="agentTable.maintenanceSince" tag="span">
+                <template #since>
+                  <span v-if="agent.maintenance_mode_since" class="mono">{{
+                    store.getters.formatDate(agent.maintenance_mode_since)
+                  }}</span>
+                  <template v-else>{{
+                    $t("agentTable.maintenanceUnknown")
+                  }}</template>
+                </template> </i18n-t
+              ><br />
               {{
                 $t("agentTable.maintenanceBy", {
                   by:

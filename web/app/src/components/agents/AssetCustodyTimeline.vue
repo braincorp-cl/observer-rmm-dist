@@ -72,9 +72,18 @@
               <div>{{ campo("actor", ev.actor || dash) }}</div>
               <!-- 🔴 V2-G01 (tanda wf_167e1de3-173 sobre 934c67c): el detalle es el diccionario crudo
                    que manda la API (claves de backend, ids y marcas ISO): clase
-                   16, en Mono; el rótulo «Detalle:» queda en Archivo. -->
+                   16, en Mono; el rótulo «Detalle:» queda en Archivo.
+                   🔴 (tanda wf_9eedcc25-00b sobre 7cd15f3): la clase 16 excluye el
+                   texto que escribió una persona; el valor de una clave de texto
+                   libre (motivo, nota, comentario) va en Archivo. -->
               <div v-if="hasDetail(ev)" class="text-caption text-grey-7">
-                {{ rotulo("detail") }}<span class="mono">{{ detailText(ev) }}</span>
+                {{ rotulo("detail")
+                }}<template v-for="par in detailPares(ev)" :key="par.clave"
+                  ><span class="mono">{{ par.prefijo }}</span
+                  ><span :class="{ mono: !par.libre }">{{
+                    par.valor
+                  }}</span></template
+                >
               </div>
               <!-- 🔴 050 (G08, 13.ª corrida): el hash se corta EN JS a 16 de
                    64 hex, asi que el boot `autotitle` —que copia el textContent
@@ -151,6 +160,9 @@ import { formatDate } from "@/utils/format";
 
 // Mismo orden que `CustodyEventKind` en el modelo, menos `received`: ese lo
 // escribe el servidor al crear el acta y el backend rechaza un segundo.
+// Claves del detalle cuyo valor lo escribe una persona: texto libre, Archivo.
+const TEXTO_LIBRE = /^(reason|motivo|note|notes|nota|notas|comment|comentario|description|descripcion|observaciones?)$/i;
+
 const KINDS = [
   "relocated",
   "stored",
@@ -250,6 +262,13 @@ export default {
         Object.entries(ev.detail || {})
           .map(([k, v]) => `${k}: ${v}`)
           .join(" · "),
+      detailPares: (ev) =>
+        Object.entries(ev.detail || {}).map(([k, v], i) => ({
+          clave: k,
+          prefijo: `${i ? " · " : ""}${k}: `,
+          valor: v,
+          libre: TEXTO_LIBRE.test(k),
+        })),
     };
   },
 };

@@ -180,6 +180,27 @@ describe("V2-G15: anillo al volver a entrar a un iframe desde el navegador", () 
   });
 
   it("el clic que entra con la ventana enfocada ya lo juzgó el blur", () => {
+    // 7cd15f3: un clic deja su pointerdown en el documento de adentro antes del blur.
+    marco.contentDocument.dispatchEvent(new window.Event("pointerdown"));
+    activo = marco;
+    window.dispatchEvent(new window.Event("blur"));
+    vi.advanceTimersByTime(400);
+    expect(visible()).toBe(false);
+  });
+
+  it("un blur con el iframe activo y sin clic (TAB desde la barra al primer enfocable) pinta la capa", () => {
+    // 🔴 tanda wf_9eedcc25-00b sobre 7cd15f3: /webvnc, 12 de 12 paradas sin anillo.
+    Object.defineProperty(marco, "contentDocument", { configurable: true, get: () => null });
+    encima = false;
+    activo = marco;
+    window.dispatchEvent(new window.Event("blur"));
+    vi.advanceTimersByTime(400);
+    expect(visible()).toBe(true);
+  });
+
+  it("el mismo blur con el puntero encima de un iframe de otro origen no pinta", () => {
+    Object.defineProperty(marco, "contentDocument", { configurable: true, get: () => null });
+    encima = true;
     activo = marco;
     window.dispatchEvent(new window.Event("blur"));
     vi.advanceTimersByTime(400);

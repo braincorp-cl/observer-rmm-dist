@@ -782,9 +782,8 @@
                     :name="
                       settings.mesh_token_set ? 'check_circle' : 'error_outline'
                     "
-                    :color="settings.mesh_token_set ? 'positive' : 'warning'"
                     size="xs"
-                    class="q-mr-xs"
+                    class="q-mr-xs obs-icon-neutral"
                   />
                   {{
                     settings.mesh_token_set
@@ -822,11 +821,8 @@
                         ? 'check_circle'
                         : 'error_outline'
                     "
-                    :color="
-                      settings.sync_mesh_with_ormm ? 'positive' : 'warning'
-                    "
                     size="xs"
-                    class="q-mr-xs"
+                    class="q-mr-xs obs-icon-neutral"
                   />
                   {{
                     settings.sync_mesh_with_ormm

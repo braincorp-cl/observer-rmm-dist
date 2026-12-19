@@ -305,11 +305,16 @@
               -->
               <q-tooltip>
                 {{ $t("agentTable.maintenanceEnabled") }}<br />
-                {{
-                  $t("agentTable.maintenanceSince", {
-                    since: maintenanceSinceText(props.row),
-                  })
-                }}<br />
+                <!-- 🔴 050 V2-G01 (tanda wf_9eedcc25-00b): «Desde:» es una fila
+                     clave-valor; la marca de tiempo va en Mono (clase 8), como
+                     «Emitido:» de /verificar. «desconocido» queda en Archivo. -->
+                <i18n-t keypath="agentTable.maintenanceSince" tag="span">
+                  <template #since>
+                    <span :class="{ mono: !!props.row.maintenance_mode_since }">{{
+                      maintenanceSinceText(props.row)
+                    }}</span>
+                  </template>
+                </i18n-t><br />
                 {{
                   $t("agentTable.maintenanceBy", {
                     by:

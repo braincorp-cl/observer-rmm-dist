@@ -29,9 +29,19 @@
           v-model="model"
           input-class="mono"
           autofocus
-          :label="$t('confirmDialog.typeYes')"
           :rules="[(val) => (val || '').toLowerCase() === yesWord]"
-        />
+        >
+          <!-- 🔴 050 V2-G01 (tanda wf_9eedcc25-00b sobre 7cd15f3): el «yes» del
+               rótulo también es el literal de la clase 13: va en su propio span
+               Mono; el resto del rótulo queda en Archivo. -->
+          <template #label>
+            <i18n-t keypath="confirmDialog.typeYes" tag="span">
+              <template #yes
+                ><span class="mono">{{ yesWord }}</span></template
+              >
+            </i18n-t>
+          </template>
+        </q-input>
       </q-card-section>
 
       <q-card-actions align="right">

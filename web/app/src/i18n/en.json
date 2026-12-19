@@ -871,7 +871,7 @@
   },
   "confirmDialog": {
     "prompt": "Please type {yes} in the box below to confirm {action} of {hostname}.",
-    "typeYes": "Type yes to confirm",
+    "typeYes": "Type {yes} to confirm",
     "cancel": "Cancel",
     "defaultTitle": "Confirm action",
     "confirm": "Confirm"

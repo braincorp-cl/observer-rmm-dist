@@ -871,7 +871,7 @@
   },
   "confirmDialog": {
     "prompt": "Escribe {yes} en el recuadro para confirmar {action} de {hostname}.",
-    "typeYes": "Escribe yes para confirmar",
+    "typeYes": "Escribe {yes} para confirmar",
     "cancel": "Cancelar",
     "defaultTitle": "Confirmar acción",
     "confirm": "Confirmar"

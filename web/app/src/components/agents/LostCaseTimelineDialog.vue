@@ -89,9 +89,9 @@
             v-if="encrypted !== null"
             dense
             square
-            class="text-caption"
+            color="grey"
+            class="text-caption obs-chip-neutral"
             :icon="encrypted ? 'lock' : 'lock_open'"
-            :color="encrypted ? 'positive' : 'warning'"
           >
             {{
               $t(
