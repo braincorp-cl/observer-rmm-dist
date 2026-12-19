@@ -442,7 +442,7 @@
     "addEmailTitle": "Agregar correo",
     "add": "Agregar",
     "addNumberTitle": "Agregar número",
-    "addNumberMessage": "Usa el formato E.164: debe tener el símbolo <b>+</b> y el <span class='mono'>código de país</span>, seguido del <span class='mono'>número de teléfono</span>, por ejemplo <b>+<span class='mono'>1</span><span class='mono'>2131231234</span></b>",
+    "addNumberMessage": "Usa el formato E.164: debe tener el símbolo <b>+</b> y el código de país, seguido del número de teléfono, por ejemplo <b>+<span class='mono'>1</span><span class='mono'>2131231234</span></b>",
     "sendingTestEmail": "Enviando correo de prueba...",
     "sendingTestSms": "Enviando SMS de prueba...",
     "settingsEdited": "¡La configuración fue editada!",
@@ -2392,7 +2392,7 @@
     "addEmailTitle": "Agregar correo",
     "addBtn": "Agregar",
     "addNumberTitle": "Agregar número",
-    "addNumberMessage": "Usa el formato E.164: debe tener el símbolo <b>+</b> y el <span class='mono'>código de país</span>, seguido del <span class='mono'>número de teléfono</span>, p. ej. <b>+<span class='mono'>1</span><span class='mono'>2131231234</span></b>",
+    "addNumberMessage": "Usa el formato E.164: debe tener el símbolo <b>+</b> y el código de país, seguido del número de teléfono, p. ej. <b>+<span class='mono'>1</span><span class='mono'>2131231234</span></b>",
     "nameRequired": "Debes establecer un nombre",
     "notifyEdited": "¡Plantilla de alerta guardada!",
     "removeRecipient": "Quitar destinatario"

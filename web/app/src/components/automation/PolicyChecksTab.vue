@@ -420,11 +420,10 @@ export default {
         ? this.$t("policyChecksTab.actEnabled")
         : this.$t("policyChecksTab.actDisabled");
       // 🟡 050 V2-G05 (lote U sobre 2e0db1a, Uv0): desactivar una alerta es un
-      // éxito, no una advertencia; el ámbar no tenía qué avisar. Info, como
-      // AgentTable para el mismo caso.
-      const color = !action
-        ? this.dash_positive_color
-        : this.dash_info_color;
+      // éxito, no una advertencia; el ámbar no tenía qué avisar.
+      // 🔴 (lote AP sobre 7cd15f3): tampoco cambia según lo configurado:
+      // encender y apagar son el mismo resultado, éxito.
+      const color = this.dash_positive_color;
       this.$axios
         .put(`/checks/${id}/`, data)
         .then(() => {

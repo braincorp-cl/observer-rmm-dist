@@ -50,9 +50,11 @@
               }}</q-item-label>
             </q-item-section>
             <q-item-section side top>
+              <!-- 🔴 050 V2-G05 (lote AP sobre 7cd15f3, decisión del usuario 2026-12-18):
+                   activa o inactiva es configuración; la insignia va neutra y el texto dice el valor. -->
               <q-badge
-                :color="pol.active ? 'positive' : 'grey'"
-                :class="{ 'obs-chip-neutral': !pol.active }"
+                color="grey"
+                class="obs-chip-neutral"
                 >{{
                   pol.active
                     ? $t("automationManager.stateActive")
@@ -94,9 +96,11 @@
             />
           </ObsPageHead>
           <div class="row items-center q-gutter-sm obs-mgr__pol-meta">
+            <!-- 🔴 050 V2-G05 (lote AP sobre 7cd15f3, decisión del usuario 2026-12-18):
+                 activa o inactiva es configuración; la insignia va neutra y el texto dice el valor. -->
             <q-badge
-              :color="selectedPolicy.active ? 'positive' : 'grey'"
-              :class="{ 'obs-chip-neutral': !selectedPolicy.active }"
+              color="grey"
+              class="obs-chip-neutral"
               >{{
                 selectedPolicy.active
                   ? $t("automationManager.stateActive")

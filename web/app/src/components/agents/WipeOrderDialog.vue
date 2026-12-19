@@ -95,8 +95,14 @@
 
         <!-- Vista previa de las rutas resueltas (plantilla + añadidas − quitadas).
              Es orientativa: el servidor las materializa y valida el tope (RF-07). -->
+        <!-- 🔴 050 V2-G01 (lote AQ sobre 7cd15f3, enmienda 2026-12-18 b): el
+             conteo de la fila clave-valor va en Mono (clase 3). -->
         <div class="text-caption text-grey-7">
-          {{ $t("erase.wipe.resolvedTitle", { count: resolvedPaths.length }) }}
+          <i18n-t keypath="erase.wipe.resolvedTitle" tag="span">
+            <template #count>
+              <span class="mono">{{ resolvedPaths.length }}</span>
+            </template>
+          </i18n-t>
         </div>
         <q-list
           v-if="resolvedPaths.length"

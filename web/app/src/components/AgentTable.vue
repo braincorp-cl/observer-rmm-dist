@@ -295,12 +295,13 @@
               v-dato-tip="maintenanceTip(props.row)"
               name="construction"
               size="1.2em"
-              :color="dash_positive_color"
+              class="obs-icon-neutral"
             >
               <!--
-                El color se queda en dash_positive_color (verde) por decisión: el
-                aviso lo carga el banner global de MainLayout, no el color de las
-                filas. Lo que sí cambia (feature 036) es que el tooltip diga desde
+                🔴 050 V2-G05 (lote AP sobre 7cd15f3, decisión del usuario
+                2026-12-18): el modo mantenimiento es configuración; el ícono va
+                neutro y el glifo dice el valor. El aviso lo carga el banner
+                global de MainLayout. La feature 036 agregó al tooltip desde
                 cuándo y quién.
               -->
               <q-tooltip>
@@ -465,9 +466,13 @@
               size="1.4em"
               class="cursor-pointer obs-icon-neutral"
             >
+              <!-- 🔴 050 V2-G01 (lote AQ sobre 7cd15f3, enmienda 2026-12-18 b):
+                   el conteo de la fila clave-valor va en Mono (clase 3). -->
               <q-tooltip
                 >{{ $t("agentTable.pendingActionCount") }}
-                {{ props.row.pending_actions_count }}</q-tooltip
+                <span class="mono">{{
+                  props.row.pending_actions_count
+                }}</span></q-tooltip
               >
             </q-icon>
           </q-td>
@@ -736,9 +741,9 @@ export default {
       const data = {
         [db_field]: !alert_action,
       };
-      const alertColor = !alert_action
-        ? this.dash_positive_color
-        : this.dash_info_color;
+      // 🔴 050 V2-G05 (lote AP sobre 7cd15f3): encender y apagar la alerta son
+      // dos éxitos; el color dice el resultado (éxito), no lo configurado.
+      const alertColor = this.dash_positive_color;
       this.$axios.put(`/agents/${agent.agent_id}/`, data).then(() => {
         this.$q.notify({
           // A11Y: sin textColor. `black` lo remapeaba app.sass:327 a

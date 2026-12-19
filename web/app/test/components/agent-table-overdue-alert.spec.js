@@ -70,6 +70,8 @@ describe("AgentTable · el aviso de alerta por vencimiento", () => {
     notify.mockClear();
     montaje.wrapper.vm.overdueAlert("email", UN_EQUIPO, true);
     await vi.runAllTimersAsync();
-    expect(notify.mock.calls[0][0].color).toBe("info");
+    // 050 V2-G05 (lote AP sobre 7cd15f3): apagar también es un éxito; el
+    // color no sigue a lo que se configuró.
+    expect(notify.mock.calls[0][0].color).toBe("positive");
   });
 });

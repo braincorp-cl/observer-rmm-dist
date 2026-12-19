@@ -21,12 +21,15 @@
       </div>
       <div class="col"></div>
       <div class="col-3">
-        <span v-if="events">{{
-          $t("eventLogManager.totalRecords", {
-            type: logType,
-            count: events.length,
-          })
-        }}</span>
+        <!-- 🔴 050 V2-G01 (lote AQ sobre 7cd15f3, enmienda 2026-12-18 b): el
+             conteo de la fila clave-valor va en Mono (clase 3); el tipo de log
+             es texto de interfaz. -->
+        <i18n-t v-if="events" keypath="eventLogManager.totalRecords" tag="span">
+          <template #type>{{ logType }}</template>
+          <template #count>
+            <span class="mono">{{ events.length }}</span>
+          </template>
+        </i18n-t>
       </div>
     </div>
     <q-table

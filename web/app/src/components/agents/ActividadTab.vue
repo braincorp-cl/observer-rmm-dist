@@ -6,10 +6,13 @@
     <!-- Feature 049-B2: estado efectivo del monitoreo, para que "sin datos" no
          se confunda con "apagado", y acceso a encenderlo/apagarlo. -->
     <div v-if="estado" class="row items-center q-gutter-sm q-mb-sm">
+      <!-- 🔴 050 V2-G05 (lote AP sobre 7cd15f3, enmienda 2026-12-17 b): el
+           monitoreo encendido o apagado es configuración: chip neutro, el
+           glifo y el texto dicen el valor. -->
       <q-chip
         dense
-        :color="estado.active ? 'positive' : 'grey-7'"
-        text-color="white"
+        color="grey"
+        class="obs-chip-neutral"
         :icon="estado.active ? 'visibility' : 'visibility_off'"
       >
         {{ estado.active ? $t("agentActivity.monitoringOn") : $t("agentActivity.monitoringOff") }}

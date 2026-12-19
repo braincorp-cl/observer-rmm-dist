@@ -333,6 +333,10 @@ export default function () {
                     site: site,
                   };
 
+                  // 050 V2-G05: «green» es la marca interna de v1 para
+                  // mantenimiento (la leen el orden y el menú del nodo). El
+                  // árbol no la pinta: DashboardView.nodeStates dibuja el glifo
+                  // de mantenimiento en gris (.obs-fleet__state--green).
                   if (site.maintenance_mode) {
                     siteNode["color"] = "green";
                   } else if (site.failing_checks.error) {

@@ -98,8 +98,14 @@
                destrucción remota lleva la verificación por relectura ruta por ruta
                (RN-08). Sólo aparece cuando el certificado es de un wipe A2. -->
           <template v-if="pathRows.length">
+            <!-- 🔴 050 V2-G01 (lote AQ sobre 7cd15f3, enmienda 2026-12-18 b):
+                 el conteo va en Mono (clase 3). -->
             <div class="text-subtitle2 q-mt-md q-mb-xs">
-              {{ $t("erase.wipe.certPathsTitle", { count: pathRows.length }) }}
+              <i18n-t keypath="erase.wipe.certPathsTitle" tag="span">
+                <template #count>
+                  <span class="mono">{{ pathRows.length }}</span>
+                </template>
+              </i18n-t>
             </div>
             <div
               v-if="verificationLevel"

@@ -237,9 +237,8 @@ const DECLARADOS = {
     "q-chip: fondo propio, reporta screen.note del caso.",
   "src/components/agents/LostCaseTimelineDialog.vue:242":
     "q-chip: fondo propio, reporta webcam.note del caso.",
-  "src/components/automation/AutomationManager.vue:53":
-    "q-badge Activa/Inactiva: fondo propio y liga declarada al campo `active` " +
-    "de GET /automation/policies/.",
+  // AutomationManager.vue:53 (Activa/Inactiva) salió de la lista el 2026-12-18:
+  // es configuración y va neutra (lote AP sobre 7cd15f3, decisión del usuario).
   // SecretInput salió el 2026-12-09 (Uv3 del lote U sobre 2e0db1a): el rojo del
   // hint «se quitará al guardar» respondía a una condición local, no a un error
   // del campo; ahora va neutro.

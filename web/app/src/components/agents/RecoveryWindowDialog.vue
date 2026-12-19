@@ -22,8 +22,14 @@
           {{ $t("erase.recovery.expired") }}
         </div>
 
+        <!-- 🔴 050 V2-G01 (lote AQ sobre 7cd15f3): «Vence:» es una fila
+             clave-valor; la marca de tiempo va en Mono (clase 8). -->
         <div class="text-caption text-grey">
-          {{ $t("erase.recovery.deadline", { when: formatDate(order.recovery_deadline) }) }}
+          <i18n-t keypath="erase.recovery.deadline" tag="span">
+            <template #when>
+              <span class="mono">{{ formatDate(order.recovery_deadline) }}</span>
+            </template>
+          </i18n-t>
         </div>
       </q-card-section>
 

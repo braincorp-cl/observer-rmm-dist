@@ -75,3 +75,66 @@ describe("V2-G06: Registro remoto a 1024", () => {
     expect(s).toMatch(/"min-width: 240px; max-width: 300px; white-space: normal; overflow-wrap: break-word;"/);
   });
 });
+
+// Lotes AP y AQ sobre 7cd15f3 (2026-12-18).
+describe("V2-G05 (lote AP): el color no sigue a lo configurado", () => {
+  it("el chip de monitoreo del equipo va neutro", () => {
+    const s = fuente("components/agents/ActividadTab.vue");
+    expect(s).not.toMatch(/:color="estado\.active \? 'positive' : 'grey-7'"/);
+    expect(s).toMatch(/color="grey"\s*class="obs-chip-neutral"\s*:icon="estado\.active/);
+  });
+  it("encender o apagar una alerta da el mismo aviso de éxito", () => {
+    expect(fuente("components/AgentTable.vue")).toMatch(/const alertColor = this\.dash_positive_color;/);
+    expect(fuente("components/automation/PolicyChecksTab.vue")).toMatch(/const color = this\.dash_positive_color;/);
+  });
+});
+
+describe("V2-G01 (lote AQ): valores en filas clave-valor", () => {
+  it("clase 8: «Vence:» lleva la marca en Mono", () => {
+    const s = fuente("components/agents/RecoveryWindowDialog.vue");
+    expect(s).toMatch(/<i18n-t keypath="erase\.recovery\.deadline"[\s\S]*?<span class="mono">\{\{ formatDate\(order\.recovery_deadline\) \}\}<\/span>/);
+    expect(s).not.toMatch(/\$t\("erase\.recovery\.deadline", \{ when/);
+  });
+  it("clase 15: hora, día y reintentos de la política de parches en Mono", () => {
+    const s = fuente("components/modals/agents/EditAgent.vue");
+    expect(s.match(/<span class="mono">\{\{\s*agent\.effective_patch_policy\.run_time_hour\s*\}\}<\/span>/g)).toHaveLength(2);
+    expect(s).toMatch(/<span class="mono">\{\{\s*agent\.effective_patch_policy\.run_time_day\s*\}\}<\/span>/);
+    expect(s).toMatch(/class="mono"\s*>\{\{\s*agent\.effective_patch_policy\s*\.reprocess_failed_times\s*\}\}<\/span/);
+  });
+  it("«código de país» y «número de teléfono» son texto de interfaz", () => {
+    for (const f of ["i18n/es.json", "i18n/en.json"]) {
+      expect(fuente(f)).not.toMatch(/<span class='mono'>(código de país|número de teléfono|country code|phone number)<\/span>/);
+    }
+  });
+});
+
+describe("V2-G05 (decisión del usuario 2026-12-18): mantenimiento y política activa van neutros", () => {
+  it("el ícono de mantenimiento de la flota y la insignia del Resumen no van en verde", () => {
+    const t = fuente("components/AgentTable.vue");
+    expect(t).toMatch(/name="construction"\s*size="1\.2em"\s*class="obs-icon-neutral"/);
+    expect(t).not.toMatch(/name="construction"\s*size="1\.2em"\s*:color="dash_positive_color"/);
+    const r = fuente("components/agents/SummaryTab.vue");
+    expect(r).toMatch(/<q-badge\s*color="grey"\s*class="obs-chip-neutral"\s*v-dato-tip=/);
+  });
+  it("Activa/Inactiva de las políticas va neutra en la lista y en el detalle", () => {
+    const s = fuente("components/automation/AutomationManager.vue");
+    expect(s).not.toMatch(/active \? 'positive' : 'grey'/);
+    expect(s.match(/<q-badge\s*color="grey"\s*class="obs-chip-neutral"/g).length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("V2-G01 (enmienda 2026-12-18 b): el conteo de una fila clave-valor va en Mono", () => {
+  it("menú de servidores y estaciones: «Total:» y «Sin conexión:»", () => {
+    const s = fuente("layouts/MainLayout.vue");
+    for (const v of ["serverCount", "serverOfflineCount", "workstationCount", "workstationOfflineCount"]) {
+      expect(s).toMatch(new RegExp(`<span class="mono">\\{\\{ ${v} \\}\\}</span>`));
+    }
+    expect(s).not.toMatch(/\$t\("layout\.(total|offline)", \{ count/);
+  });
+  it("acciones pendientes, rutas resueltas, verificación por ruta y total de registros", () => {
+    expect(fuente("components/AgentTable.vue")).toMatch(/<span class="mono">\{\{\s*props\.row\.pending_actions_count\s*\}\}<\/span>/);
+    expect(fuente("components/agents/WipeOrderDialog.vue")).toMatch(/<span class="mono">\{\{ resolvedPaths\.length \}\}<\/span>/);
+    expect(fuente("components/agents/EraseCertificateDetailDialog.vue")).toMatch(/<span class="mono">\{\{ pathRows\.length \}\}<\/span>/);
+    expect(fuente("components/agents/remotebg/EventLogManager.vue")).toMatch(/<span class="mono">\{\{ events\.length \}\}<\/span>/);
+  });
+});

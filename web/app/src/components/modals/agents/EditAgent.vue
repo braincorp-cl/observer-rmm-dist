@@ -357,7 +357,9 @@
                             )
                           }}
                           <b>{{ $t("editAgent.atHour") }}</b>
-                          {{ agent.effective_patch_policy.run_time_hour }}
+                          <span class="mono">{{
+                            agent.effective_patch_policy.run_time_hour
+                          }}</span>
                         </q-item-label>
                       </q-item-section>
                       <q-item-section
@@ -368,9 +370,13 @@
                       >
                         <q-item-label>
                           <b>{{ $t("editAgent.everyMonthOnDay") }}</b>
-                          {{ agent.effective_patch_policy.run_time_day }}
+                          <span class="mono">{{
+                            agent.effective_patch_policy.run_time_day
+                          }}</span>
                           <b>{{ $t("editAgent.atHour") }}</b>
-                          {{ agent.effective_patch_policy.run_time_hour }}
+                          <span class="mono">{{
+                            agent.effective_patch_policy.run_time_hour
+                          }}</span>
                         </q-item-label>
                       </q-item-section>
                       <q-item-section v-else>
@@ -407,12 +413,15 @@
                         >
                         <q-item-label v-else>
                           <b>{{ $t("editAgent.reprocessFailedPatches") }}</b>
-                          {{
-                            agent.effective_patch_policy.reprocess_failed
-                              ? agent.effective_patch_policy
-                                  .reprocess_failed_times
-                              : $t("editAgent.never")
-                          }}
+                          <span
+                            v-if="agent.effective_patch_policy.reprocess_failed"
+                            class="mono"
+                            >{{
+                              agent.effective_patch_policy
+                                .reprocess_failed_times
+                            }}</span
+                          >
+                          <template v-else>{{ $t("editAgent.never") }}</template>
                           <b>{{ $t("editAgent.emailOnFail") }}</b>
                           {{
                             agent.effective_patch_policy.email_if_fail

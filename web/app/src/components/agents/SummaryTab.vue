@@ -61,12 +61,15 @@
       <b>{{ summary.hostname }}</b>
       <span v-if="summary.maintenance_mode" class="q-mr-sm">
         <!--
-          Feature 036: el badge se queda verde, pero deja de ser un dato mudo —
-          el tooltip dice desde cuándo y quién lo activó. `since` nulo se muestra
-          como "desconocido", nunca como una fecha inventada.
+          Feature 036: el badge deja de ser un dato mudo; el tooltip dice desde
+          cuándo y quién lo activó. `since` nulo se muestra como "desconocido",
+          nunca como una fecha inventada.
+          🔴 050 V2-G05 (lote AP sobre 7cd15f3, decisión del usuario 2026-12-18):
+          el modo mantenimiento es configuración; el badge va neutro.
         -->
         <q-badge
-          color="positive"
+          color="grey"
+          class="obs-chip-neutral"
           v-dato-tip="
             [
               $t('agentTabs.summary.maintenanceMode'),

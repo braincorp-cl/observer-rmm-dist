@@ -180,9 +180,15 @@
                 </q-item-section>
 
                 <q-item-section no-wrap>
-                  <q-item-label>{{
-                    $t("layout.total", { count: serverCount })
-                  }}</q-item-label>
+                  <!-- 🔴 050 V2-G01 (lote AQ sobre 7cd15f3, enmienda 2026-12-18 b): el
+                       conteo de las filas «Total:» y «Sin conexión:» va en Mono (clase 3). -->
+                  <q-item-label>
+                    <i18n-t keypath="layout.total" tag="span">
+                      <template #count>
+                        <span class="mono">{{ serverCount }}</span>
+                      </template>
+                    </i18n-t>
+                  </q-item-label>
                 </q-item-section>
               </q-item>
               <q-item>
@@ -198,9 +204,13 @@
                 </q-item-section>
 
                 <q-item-section no-wrap>
-                  <q-item-label>{{
-                    $t("layout.offline", { count: serverOfflineCount })
-                  }}</q-item-label>
+                  <q-item-label>
+                    <i18n-t keypath="layout.offline" tag="span">
+                      <template #count>
+                        <span class="mono">{{ serverOfflineCount }}</span>
+                      </template>
+                    </i18n-t>
+                  </q-item-label>
                 </q-item-section>
               </q-item>
               <q-item-label header>{{
@@ -212,9 +222,13 @@
                 </q-item-section>
 
                 <q-item-section no-wrap>
-                  <q-item-label>{{
-                    $t("layout.total", { count: workstationCount })
-                  }}</q-item-label>
+                  <q-item-label>
+                    <i18n-t keypath="layout.total" tag="span">
+                      <template #count>
+                        <span class="mono">{{ workstationCount }}</span>
+                      </template>
+                    </i18n-t>
+                  </q-item-label>
                 </q-item-section>
               </q-item>
               <q-item>
@@ -228,9 +242,13 @@
                 </q-item-section>
 
                 <q-item-section no-wrap>
-                  <q-item-label>{{
-                    $t("layout.offline", { count: workstationOfflineCount })
-                  }}</q-item-label>
+                  <q-item-label>
+                    <i18n-t keypath="layout.offline" tag="span">
+                      <template #count>
+                        <span class="mono">{{ workstationOfflineCount }}</span>
+                      </template>
+                    </i18n-t>
+                  </q-item-label>
                 </q-item-section>
               </q-item>
             </q-list>
