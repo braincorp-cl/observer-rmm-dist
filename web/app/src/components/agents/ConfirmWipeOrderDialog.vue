@@ -94,6 +94,7 @@
           autofocus
           class="q-mt-sm"
           input-class="mono"
+          label-slot
           :rules="[(val) => (val || '').toLowerCase() === yesWord]"
         >
           <!-- 🔴 050 V2-G01 (tanda wf_9eedcc25-00b sobre 7cd15f3): el «yes» del

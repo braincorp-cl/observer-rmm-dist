@@ -138,3 +138,33 @@ describe("V2-G01 (enmienda 2026-12-18 b): el conteo de una fila clave-valor va e
     expect(fuente("components/agents/remotebg/EventLogManager.vue")).toMatch(/<span class="mono">\{\{ events\.length \}\}<\/span>/);
   });
 });
+
+// Sondas 267c636: el rótulo de ConfirmYes y de la orden de borrado había desaparecido.
+describe("Quasar: un campo con la ranura #label lleva label-slot", () => {
+  it("todo q-input, q-select o q-field con <template #label> declara label-slot", () => {
+    const { readdirSync, statSync } = require("fs");
+    const vues = [];
+    const recorre = (d) => {
+      for (const n of readdirSync(d)) {
+        const p = resolve(d, n);
+        if (statSync(p).isDirectory()) recorre(p);
+        else if (p.endsWith(".vue")) vues.push(p);
+      }
+    };
+    recorre(SRC);
+    const faltan = [];
+    for (const p of vues) {
+      const s = readFileSync(p, "utf8");
+      // Etiqueta de apertura (los `=>` y `>=` de :rules no la cierran); se saltan las autocerradas.
+      const re = /<q-(input|select|field)\b((?:=>|>=|[^>])*)>/g;
+      let m;
+      while ((m = re.exec(s))) {
+        if (m[2].trimEnd().endsWith("/")) continue;
+        const fin = s.indexOf(`</q-${m[1]}>`, re.lastIndex);
+        const cuerpo = s.slice(re.lastIndex, fin < 0 ? undefined : fin);
+        if (/<template (#label|v-slot:label)>/.test(cuerpo) && !/\blabel-slot\b/.test(m[2])) faltan.push(p.slice(SRC.length));
+      }
+    }
+    expect(faltan).toEqual([]);
+  });
+});

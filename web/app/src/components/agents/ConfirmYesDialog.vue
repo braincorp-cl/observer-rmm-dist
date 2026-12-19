@@ -29,11 +29,14 @@
           v-model="model"
           input-class="mono"
           autofocus
+          label-slot
           :rules="[(val) => (val || '').toLowerCase() === yesWord]"
         >
           <!-- 🔴 050 V2-G01 (tanda wf_9eedcc25-00b sobre 7cd15f3): el «yes» del
                rótulo también es el literal de la clase 13: va en su propio span
                Mono; el resto del rótulo queda en Archivo. -->
+          <!-- 🔴 050 (sondas 267c636): Quasar solo pinta la ranura #label con
+               `label-slot`; sin él, el rótulo desaparecía. -->
           <template #label>
             <i18n-t keypath="confirmDialog.typeYes" tag="span">
               <template #yes
