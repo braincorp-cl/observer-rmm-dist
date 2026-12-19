@@ -9,6 +9,11 @@
 
 body
   font-variant-numeric: tabular-nums
+  // 🔴 V2-G06 (lote AT sobre 3352c85): un token largo (nombre, serie, correo) salía
+  // de su caja, tapaba el control vecino o desplazaba el diálogo. `break-word` parte
+  // solo cuando el token no cabe y no cambia el ancho mínimo, así que las columnas
+  // y los nombres que caben quedan igual. Las reglas propias le ganan.
+  overflow-wrap: break-word
   // Lienzo de un terminal: oscuro en ambos temas, por la misma razón por la que
   // $obs-paper es papel en ambos. Los 16 colores ANSI que xterm trae por defecto
   // son la paleta Tango, calibrada para fondo oscuro: sobre --obs-deep claro
@@ -1158,6 +1163,14 @@ svg.q-spinner
   font-family: $obs-font-mono
 // Opciones del menú de un select de valores (boot/monooptions.js); una opción que es
 // palabra («Último día») lleva obs-ui-text y queda en Archivo.
+// Excepción (enmienda 2026-12-09 b, B): un filtro de la VISTA no es configuración.
+.q-field.obs-ui-text input[type="number"]
+  font-family: $typography-font-family
+// El mensaje de un diálogo que es salida cruda (clase 16), p. ej. el error con que
+// falló un reporte.
+.obs-dialog-salida .q-dialog__message
+  font-family: $obs-font-mono
+  white-space: pre-wrap
 .obs-mono-options .q-item__label
   font-family: $obs-font-mono
 .obs-mono-options .q-item__label.obs-ui-text,

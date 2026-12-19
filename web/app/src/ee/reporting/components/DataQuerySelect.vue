@@ -11,10 +11,13 @@
         </q-btn>
       </q-bar>
       <q-card-section>
+        <!-- 🔴 050 V2-G01 (enmienda 2026-12-09 b C, lote AS): la clave de data source
+             va en Mono; el nombre de una consulta guardada, en Archivo. -->
         <observer-dropdown
           v-model="selectedQuery"
           :options="queryOptions"
           :label="$t('reporting.dataQuerySelect.queriesLabel')"
+          :class="{ 'obs-mono-values obs-opciones-valor': !!dataSources }"
           outlined
         />
       </q-card-section>

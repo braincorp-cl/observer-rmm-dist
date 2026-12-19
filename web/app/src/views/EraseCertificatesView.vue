@@ -195,7 +195,7 @@
         <q-input
           dense
           outlined
-          class="obs-page__field"
+          class="obs-page__field obs-ui-text"
           type="number"
           v-model.number="recFilters.stalled_days"
           :label="$t('erase.reconciliation.stalledDays')"

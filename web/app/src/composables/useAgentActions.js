@@ -206,6 +206,8 @@ export function useAgentActions() {
       prompt: {
         model: "5900",
         type: "text",
+        // 🔴 050 V2-G01 (clase 15, lote AS): el puerto es un dato.
+        inputClass: "mono",
       },
       cancel: true,
       ok: { label: t("agentActions.launch"), color: "primary" },

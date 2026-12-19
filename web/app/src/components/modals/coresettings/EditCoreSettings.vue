@@ -689,7 +689,9 @@
                       @click="removeSMSNumber(num)"
                     >
                       <q-item-section>
-                        <q-item-label class="mono">{{ num }}</q-item-label>
+                        <q-item-label class="mono obs-pliega">{{
+                          num
+                        }}</q-item-label>
                       </q-item-section>
                       <q-item-section side>
                         <q-icon name="delete" />

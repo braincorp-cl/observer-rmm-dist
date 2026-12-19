@@ -72,3 +72,53 @@ describe("V2-S05 (enmienda 2026-12-18, punto 4): aviso del paso en la tarea auto
     for (const f of ["i18n/es.json", "i18n/en.json"]) expect(json(f).automatedTask.stepIncomplete).toBeTruthy();
   });
 });
+
+// Lotes AS, AT y AU sobre 3352c85 (2026-12-19).
+describe("V2-G01 (lote AS)", () => {
+  it("clase 15: puerto VNC y destinatario SMS en Mono", () => {
+    expect(fuente("composables/useAgentActions.js")).toMatch(/model: "5900",[\s\S]{0,140}?inputClass: "mono",/);
+    for (const f of [
+      "components/modals/alerts/AlertTemplateForm.vue",
+      "components/modals/coresettings/EditCoreSettings.vue",
+    ]) {
+      expect(fuente(f)).toMatch(/<q-item-label class="mono obs-pliega">\{\{\s*num\s*\}\}/);
+    }
+  });
+  it("un filtro de la vista va en Archivo", () => {
+    const e = fuente("components/agents/remotebg/EventLogManager.vue");
+    expect(e).not.toMatch(/class="obs-mono-values"\s*v-model="days"/);
+    expect(fuente("views/EraseCertificatesView.vue")).toMatch(/class="obs-page__field obs-ui-text"\s*type="number"\s*v-model\.number="recFilters\.stalled_days"/);
+    expect(fuente("css/app.sass")).toMatch(/\.q-field\.obs-ui-text input\[type="number"\]\n\s+font-family: \$typography-font-family/);
+  });
+  it("«Último día» elegido va en Archivo en la programación", () => {
+    expect(fuente("core/settings/components/ScheduleForm.vue")).toMatch(
+      /days of month select input[\s\S]*?v-slot:selected-item="\{ opt \}"[\s\S]*?class="obs-sel-item"/,
+    );
+  });
+  it("la clave de data source y el error crudo de un reporte van en Mono", () => {
+    expect(fuente("ee/reporting/components/DataQuerySelect.vue")).toMatch(/'obs-mono-values obs-opciones-valor': !!dataSources/);
+    expect(fuente("ee/reporting/components/ReportHistoryTable.vue")).toMatch(/message: msg,[\s\S]{0,160}?class: "obs-dialog-salida"/);
+    expect(fuente("css/app.sass")).toMatch(/\.obs-dialog-salida \.q-dialog__message\n\s+font-family: \$obs-font-mono/);
+  });
+});
+
+describe("V2-G06 y V2-G08 (lote AT)", () => {
+  it("un token que no cabe se parte en toda la consola", () => {
+    const bloque = fuente("css/app.sass").split("\nbody\n")[1].split(/\n\S/)[0];
+    expect(bloque).toContain("\n  overflow-wrap: break-word");
+  });
+  it("los ítems flex con texto largo pliegan", () => {
+    expect(fuente("components/agents/remotebg/ServiceDetail.vue")).toMatch(/<div class="obs-pliega">\{\{ service\.description \}\}<\/div>/);
+    expect(fuente("components/modals/alerts/AlertsOverview.vue")).toMatch(/<span class="obs-pliega">\{\{\s*scope\.opt\.label/);
+  });
+  it("el rótulo de una dependencia del reporte se puede leer entero", () => {
+    expect(fuente("ee/reporting/components/ReportDependencyPrompt.vue")).toMatch(/:title="controlLabel\(label\)"/);
+  });
+});
+
+describe("V2-G05 (lote AU): una política configurada no lleva color de estado", () => {
+  it("«Aprobar» de las actualizaciones y las políticas predeterminadas", () => {
+    expect(fuente("components/agents/WinUpdateTab.vue")).not.toMatch(/name="fas fa-check"\s*color="info"/);
+    expect(fuente("components/automation/modals/RelationsView.vue")).not.toMatch(/error_outline" color="info"/);
+  });
+});

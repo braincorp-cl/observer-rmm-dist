@@ -151,7 +151,10 @@
                     dense
                   >
                     <q-item-section>
-                      <q-item-label>{{ num }}</q-item-label>
+                      <!-- 🔴 050 V2-G01 (clase 15) y V2-G06 (lote AT). -->
+                      <q-item-label class="mono obs-pliega">{{
+                        num
+                      }}</q-item-label>
                     </q-item-section>
                     <q-item-section side>
                       <q-btn

@@ -151,8 +151,10 @@
                 v-else-if="props.row.action === 'approve'"
                 v-dato-tip="$t('agentTabs.patches.approve')"
                 name="fas fa-check"
-                color="info"
+                class="obs-icon-neutral"
               >
+                <!-- 🔴 V2-G05 (lote AU sobre 3352c85): «Aprobar» también es una
+                     política configurada, como «Ignorar». -->
                 <q-tooltip>{{ $t("agentTabs.patches.approve") }}</q-tooltip>
               </q-icon>
               <q-icon

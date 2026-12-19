@@ -43,7 +43,7 @@
                 style="height: auto; max-width: 100%"
                 @remove="scope.removeAtIndex(scope.index)"
               >
-                <span style="white-space: normal; overflow-wrap: break-word">{{
+                <span class="obs-pliega">{{
                   scope.opt.label
                 }}</span>
               </q-chip>

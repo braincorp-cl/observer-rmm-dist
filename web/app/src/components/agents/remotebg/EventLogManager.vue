@@ -8,12 +8,13 @@
     <div class="row q-pt-sm q-pl-sm">
       <!-- V2-G06 (wf-grupos 609e44b, c256): en col-2 el rótulo flotado
            «Mostrar últimos N días» se cortaba a 1024; a md el campo cabe. -->
+      <!-- 🔴 050 V2-G01 (enmienda 2026-12-09 b, B; lote AS): el rango es un filtro
+           de la vista, no configuración: Archivo. -->
       <div class="col-12 col-sm-4 col-md-3">
         <q-select
           dense
           options-dense
           outlined
-          class="obs-mono-values"
           v-model="days"
           :options="lastDaysOptions"
           :label="showDays"

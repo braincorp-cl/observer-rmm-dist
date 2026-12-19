@@ -15,12 +15,12 @@
         "
       >
         <div v-if="related.default_server_policy" class="text-body">
-          <q-icon name="error_outline" color="info" size="1.5em" />{{
+          <q-icon name="error_outline" class="obs-icon-neutral" size="1.5em" />{{
             $t("relationsView.defaultServerPolicy")
           }}
         </div>
         <div v-if="related.default_workstation_policy" class="text-body">
-          <q-icon name="error_outline" color="info" size="1.5em" />{{
+          <q-icon name="error_outline" class="obs-icon-neutral" size="1.5em" />{{
             $t("relationsView.defaultWorkstationPolicy")
           }}
         </div>

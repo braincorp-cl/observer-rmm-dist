@@ -25,9 +25,10 @@
         <div class="row">
           <div class="col-3">{{ $t("serviceDetail.description") }}</div>
           <div class="col-9">
-            <q-field outlined :color="$q.dark.isActive ? 'white' : 'black'">{{
-              service.description
-            }}</q-field>
+            <!-- 🔴 050 V2-G06 (lote AT): el texto es un ítem flex del campo. -->
+            <q-field outlined :color="$q.dark.isActive ? 'white' : 'black'"
+              ><div class="obs-pliega">{{ service.description }}</div></q-field
+            >
           </div>
         </div>
         <br />

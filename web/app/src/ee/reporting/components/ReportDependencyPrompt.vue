@@ -80,6 +80,7 @@
           v-else
           v-model="dependencies[label]"
           :label="controlLabel(label)"
+          :title="controlLabel(label)"
           outlined
           dense
           :clearable="isOptional(label)"

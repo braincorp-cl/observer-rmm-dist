@@ -357,6 +357,8 @@ function deleteHistory(entry: ReportHistory) {
 function openErrorMessage(msg: string) {
   $q.dialog({
     message: msg,
+    // 🔴 050 V2-G01 (clase 16, lote AS): es el error crudo de la generación.
+    class: "obs-dialog-salida",
     color: "primary",
   });
 }

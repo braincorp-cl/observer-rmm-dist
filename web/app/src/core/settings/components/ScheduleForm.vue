@@ -141,6 +141,15 @@
             emit-value
             map-options
           >
+            <!-- 🔴 050 V2-G01 (lote AS): «Último día» es una palabra ⇒ Archivo
+                 también en el valor elegido, como en la tarea automatizada. -->
+            <template v-slot:selected-item="{ opt }">
+              <span
+                class="obs-sel-item"
+                :class="{ 'obs-ui-text': !/^\d+$/.test(opt.label) }"
+                >{{ opt.label }}</span
+              >
+            </template>
             <template v-slot:before-options>
               <q-item>
                 <q-item-section>
