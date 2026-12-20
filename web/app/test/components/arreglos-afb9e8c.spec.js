@@ -7,12 +7,14 @@ import { mount } from "@vue/test-utils";
 import { createI18n } from "vue-i18n";
 import { createStore } from "vuex";
 import messages from "@/i18n";
+import { valorEnMono } from "@/utils/campo-personalizado";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import WmiDetail from "@/components/agents/WmiDetail.vue";
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), "../../src");
 const lee = (p) => readFileSync(resolve(SRC, p), "utf8");
-const i18n = () => createI18n({ legacy: false, globalInjection: true, locale: "es", messages });
+const i18n = () =>
+  createI18n({ legacy: false, globalInjection: true, locale: "es", messages });
 window.scrollTo = () => {};
 
 describe("V2-S05: la acción principal va rellena y la salida no", () => {
@@ -49,23 +51,66 @@ describe("V2-S05: la acción principal va rellena y la salida no", () => {
 
 describe("V2-G01: el mismo valor, la misma familia", () => {
   it("el comando va en Mono en la celda y en el título de su salida", () => {
-    expect(lee("components/agents/HistoryTab.vue")).toContain("titleMono: true");
-    expect(lee("components/ui/PreDialog.vue")).toContain('class="text-h6" :class="{ mono: titleMono }"');
+    expect(lee("components/agents/HistoryTab.vue")).toContain(
+      "titleMono: true",
+    );
+    expect(lee("components/ui/PreDialog.vue")).toContain(
+      'class="text-h6" :class="{ mono: titleMono }"',
+    );
   });
   it("el árbol de recursos usa la familia de la tabla", () => {
-    expect(lee("components/FileBrowser.vue")).toContain('class="obs-arbol-archivos"');
-    expect(lee("css/app.sass")).toMatch(/\.obs-arbol-archivos \.q-tree__children .*> div\n\s+font-family: \$obs-font-mono/);
+    expect(lee("components/FileBrowser.vue")).toContain(
+      'class="obs-arbol-archivos"',
+    );
+    expect(lee("css/app.sass")).toMatch(
+      /\.obs-arbol-archivos \.q-tree__children .*> div\n\s+font-family: \$obs-font-mono/,
+    );
+  });
+  it("una ruta va en Mono aunque el campo sea de texto; el resto del texto, en Archivo", () => {
+    for (const r of [
+      "C:\\ProgramData\\a b\\f.xlsx",
+      "D:/datos",
+      "\\\\srv\\compartido",
+      "/opt/observer",
+      "~/notas/x",
+      "Files\\app.exe",
+    ])
+      expect(valorEnMono("text", r), r).toBe(true);
+    for (const t of [
+      "val-06",
+      "Bodega 1/2",
+      "y/o",
+      "/",
+      "Santiago Centro",
+      "C: principal",
+      "",
+    ])
+      expect(valorEnMono("text", t), t).toBe(false);
+    expect(valorEnMono("single", "C:\\x")).toBe(false);
+    expect(lee("components/ui/CustomField.vue")).toContain(
+      ':class="{ mono: esRuta(t.s) }"',
+    );
   });
   it("BankLabel y Tag salen en Archivo con cualquier valor", () => {
     const w = mount(WmiDetail, {
       props: {
-        info: [[{ BankLabel: "BANK 0", Tag: "Physical Memory 0" }], [{ BankLabel: "P0 CHANNEL A", Tag: "RAM-01 X" }]],
+        info: [
+          [{ BankLabel: "BANK 0", Tag: "Physical Memory 0" }],
+          [{ BankLabel: "P0 CHANNEL A", Tag: "RAM-01 X" }],
+        ],
         seccion: "mem",
       },
-      global: { plugins: [i18n(), createStore({ state: () => ({ tabHeight: "300px" }) })] },
+      global: {
+        plugins: [
+          i18n(),
+          createStore({ state: () => ({ tabHeight: "300px" }) }),
+        ],
+      },
     });
     for (const v of ["BANK 0", "P0 CHANNEL A", "RAM-01 X"]) {
-      const n = [...w.element.querySelectorAll("*")].find((e) => !e.children.length && e.textContent.trim() === v);
+      const n = [...w.element.querySelectorAll("*")].find(
+        (e) => !e.children.length && e.textContent.trim() === v,
+      );
       expect(n, v).toBeTruthy();
       expect(n.closest(".mono"), v).toBeNull();
     }

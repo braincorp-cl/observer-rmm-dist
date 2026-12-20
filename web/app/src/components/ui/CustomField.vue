@@ -35,8 +35,14 @@
           <i18n-t keypath="customField.defaultValue" tag="span"
             ><template #value
               ><span :class="{ mono: defectoEnMono(field) }"
-                ><template v-for="(t, i) in trozos(valorDefecto(field))" :key="i"
-                  ><span v-if="t.tok" class="obs-token-entero">{{ t.s }}</span
+                ><template
+                  v-for="(t, i) in trozos(valorDefecto(field))"
+                  :key="i"
+                  ><span
+                    v-if="t.tok"
+                    class="obs-token-entero"
+                    :class="{ mono: esRuta(t.s) }"
+                    >{{ t.s }}</span
                   ><template v-else>{{ t.s }}</template></template
                 ></span
               ></template
@@ -90,15 +96,18 @@
 </template>
 
 <script>
-import { valorEnMono } from "@/utils/campo-personalizado";
+import { esRuta, valorEnMono } from "@/utils/campo-personalizado";
 
 export default {
   name: "CustomField",
   props: ["field", "modelValue"],
   methods: {
+    esRuta,
     // Valor por defecto de un campo de texto o número, como texto; "" si no hay.
     valorDefecto(field) {
-      return field.default_value_string ? String(field.default_value_string) : "";
+      return field.default_value_string
+        ? String(field.default_value_string)
+        : "";
     },
     // V2-G06 (sondas f5df9ee, c235): el aviso pliega entre palabras, pero un
     // token sin espacios (una ruta) va entero en .obs-token-entero, con scroll
