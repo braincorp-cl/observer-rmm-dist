@@ -127,7 +127,9 @@
           <!-- For everything else -->
           <!-- 🔴 050 V2-G01 (lote Z sobre 9c50c59, Zd6): el valor por defecto de un
                campo de TEXTO lo escribe una persona (enmiendas 2026-11-24 C y
-               2026-11-26): Archivo; el numérico sigue en Mono. -->
+               2026-11-26): Archivo; el numérico sigue en Mono. Si el texto es una
+               IP, MAC, versión, URL o ruta, va en Mono como en su celda (tanda
+               wf_2adccb51-c98 sobre 1e65e64). -->
           <q-input
             v-else
             :label="$t('customFieldsCommon.defaultValue')"
@@ -136,7 +138,9 @@
             dense
             v-model="localField.default_value_string"
             :class="
-              localField.type === 'text' ? 'obs-ui-text' : 'obs-mono-values'
+              valorEnMono(localField.type, localField.default_value_string)
+                ? 'obs-mono-values'
+                : 'obs-ui-text'
             "
             :rules="defaultValueRules"
             reactive-rules
@@ -177,6 +181,7 @@
 
 <script>
 import mixins from "@/mixins/mixins";
+import { valorEnMono } from "@/utils/campo-personalizado";
 
 export default {
   name: "CustomFieldsForm",
@@ -234,6 +239,7 @@ export default {
     },
   },
   methods: {
+    valorEnMono,
     submit() {
       this.$q.loading.show();
 

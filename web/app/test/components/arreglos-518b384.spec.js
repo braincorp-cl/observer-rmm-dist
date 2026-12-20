@@ -9,7 +9,8 @@ import { valorEnMono } from "@/utils/campo-personalizado";
 const lee = (r) => readFileSync(resolve(__dirname, "../../src", r), "utf8");
 const i18nT = {
   props: ["keypath", "tag"],
-  template: '<span class="aviso">Valor por defecto: <slot name="value" /></span>',
+  template:
+    '<span class="aviso">Valor por defecto: <slot name="value" /></span>',
 };
 const campo = (type, valor) =>
   mount(CustomField, {
@@ -28,9 +29,9 @@ describe("V2-G01: el valor por defecto va en Mono y su rótulo en Archivo", () =
     expect(valorEnMono("datetime", "2025-03-14 10:00")).toBe(true);
     expect(valorEnMono("text", "2026-11-30")).toBe(false);
     expect(valorEnMono("single", "Opción A")).toBe(false);
-    expect(lee("components/modals/coresettings/CustomFieldsTable.vue")).toContain(
-      "mono: valorEnMono(",
-    );
+    expect(
+      lee("components/modals/coresettings/CustomFieldsTable.vue"),
+    ).toContain("<ValorCampo");
   });
   it.each([
     ["number", "42"],
@@ -43,7 +44,9 @@ describe("V2-G01: el valor por defecto va en Mono y su rótulo en Archivo", () =
   });
   it("un texto y una fecha sola siguen en Archivo", () => {
     expect(campo("text", "val-06").find(".aviso .mono").exists()).toBe(false);
-    expect(campo("text", "2026-11-30").find(".aviso .mono").exists()).toBe(false);
+    expect(campo("text", "2026-11-30").find(".aviso .mono").exists()).toBe(
+      false,
+    );
   });
 });
 
@@ -53,7 +56,9 @@ describe("V2-G01: otros pares «rótulo: valor»", () => {
     expect(valorEnMono("text", "Santiago Centro")).toBe(false);
     expect(valorEnMono("multiple", ["A", "B"])).toBe(false);
     const s = lee("components/agents/SummaryTab.vue");
-    expect(s).toContain('<span :class="{ mono: field.mono }">{{ field.value }}</span>');
+    expect(s).toContain(
+      '<ValorCampo :tipo="field.tipo" :valor="field.value" />',
+    );
   });
   it("retención heredada del servidor: el plazo con su unidad en Mono", () => {
     const s = lee("components/clients/ClientsForm.vue");
@@ -72,7 +77,9 @@ describe("V2-G01: mensaje de un evento de Windows y cadena de custodia", () => {
     expect(d).toContain("'obs-pre--texto': !mono");
     expect(d).toMatch(/mono: \{\n\s+type: Boolean,\n\s+default: true/);
     expect(d).toMatch(/pre\.obs-pre--texto \{\n\s+font-family: inherit/);
-    expect(lee("components/agents/remotebg/EventLogManager.vue")).toMatch(/message: message,\n\s+mono: false/);
+    expect(lee("components/agents/remotebg/EventLogManager.vue")).toMatch(
+      /message: message,\n\s+mono: false/,
+    );
   });
   it("las claves del detalle de custodia son rótulos", () => {
     const s = lee("components/agents/AssetCustodyTimeline.vue");

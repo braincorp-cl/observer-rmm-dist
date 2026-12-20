@@ -63,7 +63,9 @@
                 outlined
                 style="max-width: 200px"
               />
-              <span v-else class="registry-key__label">{{ prop.node.label }}</span>
+              <span v-else class="registry-key__label">{{
+                prop.node.label
+              }}</span>
               <!-- 050 (V2-G15): vía de teclado al menú del nodo; el
                    context-menu queda como atajo de ratón. -->
               <q-btn
@@ -81,10 +83,7 @@
                 @dblclick.stop
                 @keyup.stop
               >
-                <q-menu
-                  transition-show="jump-up"
-                  transition-hide="jump-down"
-                >
+                <q-menu transition-show="jump-up" transition-hide="jump-down">
                   <q-list dense style="min-width: 180px">
                     <q-item clickable style="padding-right: 4px !important">
                       <q-item-section>{{
@@ -125,12 +124,20 @@
                         $t("registryManager.refresh")
                       }}</q-item-section>
                     </q-item>
-                    <q-item clickable v-close-popup @click="renameKey(prop.node)">
+                    <q-item
+                      clickable
+                      v-close-popup
+                      @click="renameKey(prop.node)"
+                    >
                       <q-item-section>{{
                         $t("registryManager.rename")
                       }}</q-item-section>
                     </q-item>
-                    <q-item clickable v-close-popup @click="deleteKey(prop.node)">
+                    <q-item
+                      clickable
+                      v-close-popup
+                      @click="deleteKey(prop.node)"
+                    >
                       <q-item-section>{{
                         $t("registryManager.delete")
                       }}</q-item-section>
@@ -1259,6 +1266,10 @@ watch(currentPath, (newPath) => {
 .registry-icon {
   flex-shrink: 0;
   opacity: 0.85;
+  /* V2-G05 (tanda wf_2adccb51-c98 sobre 1e65e64, decisión del usuario): el «ab»
+     rojo de los valores de texto marca un tipo de dato, no un estado. Los dos
+     íconos de tipo van en gris; se distinguen por la forma. */
+  filter: grayscale(1);
   transition:
     transform 0.15s ease,
     opacity 0.15s ease;

@@ -16,7 +16,7 @@
     <div :id="rotuloId" class="obs-cf__rotulo">{{ field.name }}</div>
     <q-input
       :class="longTextClass(field)"
-      :input-class="field.type === 'number' ? 'mono' : ''"
+      :input-class="valorEnMono(field.type, modelValue) ? 'mono' : ''"
       v-if="field.type === 'text' || field.type === 'number'"
       ref="input"
       outlined
@@ -34,20 +34,11 @@
         <div>
           <i18n-t keypath="customField.defaultValue" tag="span"
             ><template #value
-              ><span :class="{ mono: defectoEnMono(field) }"
-                ><template
-                  v-for="(t, i) in trozos(valorDefecto(field))"
-                  :key="i"
-                  ><span
-                    v-if="t.tok"
-                    class="obs-token-entero"
-                    :class="{ mono: esRuta(t.s) }"
-                    >{{ t.s }}</span
-                  ><template v-else>{{ t.s }}</template></template
-                ></span
-              ></template
-            ></i18n-t
-          >
+              ><ValorCampo
+                :tipo="field.type"
+                :valor="valorDefecto(field)"
+                entero /></template
+          ></i18n-t>
         </div>
       </template>
     </q-input>
@@ -96,27 +87,20 @@
 </template>
 
 <script>
-import { esRuta, valorEnMono } from "@/utils/campo-personalizado";
+import { valorEnMono } from "@/utils/campo-personalizado";
+import ValorCampo from "@/components/ui/ValorCampo.vue";
 
 export default {
   name: "CustomField",
+  components: { ValorCampo },
   props: ["field", "modelValue"],
   methods: {
-    esRuta,
+    valorEnMono,
     // Valor por defecto de un campo de texto o número, como texto; "" si no hay.
     valorDefecto(field) {
       return field.default_value_string
         ? String(field.default_value_string)
         : "";
-    },
-    // V2-G06 (sondas f5df9ee, c235): el aviso pliega entre palabras, pero un
-    // token sin espacios (una ruta) va entero en .obs-token-entero, con scroll
-    // propio si no cabe, en vez de partirse por dentro.
-    trozos(txt) {
-      return String(txt)
-        .split(/(\s+)/)
-        .filter((x) => x !== "")
-        .map((x) => ({ s: x, tok: !/\s/.test(x) }));
     },
     // V2-G01 (tanda wf_1cd2b637-25a sobre 518b384, enmienda 2026-12-19 c): el rótulo
     // del aviso va en Archivo y su valor en Mono, como en la celda de Ajustes.

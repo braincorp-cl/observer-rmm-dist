@@ -4,137 +4,137 @@
        nombre es la única parada de TAB: Enter edita y la tecla Menú abre el
        menú contextual de la fila (Editar / Eliminar). -->
   <div @focusin="alEntrarFoco" @keydown="alTeclaRejilla">
-  <q-table
-    ref="tablaRejilla"
-    @virtual-scroll="alDesplazarVirtual"
-    :virtual-scroll-item-size="33"
-    :virtual-scroll-sticky-size-start="28"
-    dense
-    :rows="data"
-    :columns="columns"
-    v-model:pagination="pagination"
-    row-key="id"
-    binary-state-sort
-    hide-pagination
-    virtual-scroll
-    :rows-per-page-options="[0]"
-    :no-data-label="$t('customFieldsTable.noData')"
-  >
-    <!-- body slots -->
-    <template v-slot:body="props">
-      <q-tr
-        :props="props"
-        class="cursor-pointer"
-        @dblclick="editCustomField(props.row)"
-      >
-        <!-- context menu -->
-        <q-menu context-menu>
-          <q-list dense style="min-width: 200px">
-            <q-item clickable v-close-popup @click="editCustomField(props.row)">
-              <q-item-section side>
-                <q-icon name="edit" />
-              </q-item-section>
-              <q-item-section>{{
-                $t("customFieldsCommon.edit")
-              }}</q-item-section>
-            </q-item>
-            <q-item
-              clickable
-              v-close-popup
-              @click="deleteCustomField(props.row)"
-            >
-              <q-item-section side>
-                <q-icon name="delete" />
-              </q-item-section>
-              <q-item-section>{{
-                $t("customFieldsCommon.delete")
-              }}</q-item-section>
-            </q-item>
-
-            <q-separator></q-separator>
-
-            <q-item clickable v-close-popup>
-              <q-item-section>{{
-                $t("customFieldsCommon.close")
-              }}</q-item-section>
-            </q-item>
-          </q-list>
-        </q-menu>
-        <!-- name -->
-        <q-td>
-          <!-- 050 (lote AD): el id del campo solo vive en el tooltip del q-td;
-               el host de la fila lo abre con foco y lo lleva en aria-label. -->
-          <span
-            class="obs-rej__host"
-            :data-fila="props.rowIndex"
-            :tabindex="props.rowIndex === filaFoco ? 0 : -1"
-            v-dato-tip:padre="
-              `${props.row.name} · ${$t('customFieldsTable.idTooltip', {
-                id: props.row.id,
-              })}`
-            "
-            @focus="filaFoco = props.rowIndex"
-            @keyup.enter="editCustomField(props.row)"
-            >{{ props.row.name }}</span
-          >
-          <!-- 🔴 050 V2-G01 clase 10 (tanda wf_5fd58e73-9a6 sobre cb47239): el id
-               generado va en Mono y el rótulo «ID:» en Archivo. -->
-          <q-tooltip :delay="600"
-            ><i18n-t keypath="customFieldsTable.idTooltip" tag="span"
-              ><template #id
-                ><span class="mono">{{ props.row.id }}</span></template
-              ></i18n-t
-            ></q-tooltip
-          >
-        </q-td>
-        <!-- type -->
-        <q-td>
-          {{ capitalize(props.row.type) }}
-        </q-td>
-        <!-- hide in ui -->
-        <q-td>
-          <q-icon v-if="props.row.hide_in_ui" name="check" />
-        </q-td>
-        <!-- hide in summary tab -->
-        <q-td>
-          <q-icon v-if="props.row.hide_in_summary" name="check" />
-        </q-td>
-        <!-- default value -->
-        <q-td v-if="props.row.type === 'checkbox'" class="mono">
-          {{ props.row.default_value_bool }}
-        </q-td>
-        <q-td v-else-if="props.row.type === 'multiple'">
-          <span v-if="props.row.default_values_multiple.length > 0">{{
-            props.row.default_values_multiple
-          }}</span>
-        </q-td>
-        <!-- 050 (G01, enmienda 2026-11-11): 'datetime' lleva fecha y hora en su
-             celda (clase 8) y va en Mono con el resto de valores. -->
-        <!-- 050 (G01, enmienda 2026-11-24 C): 'single' es un enumerado escrito por
-             una persona y también va en Archivo. -->
-        <!-- 050 (G01, tanda db8ba85): una fecha SIN hora («2026-11-30») queda
-             fuera de la lista cerrada y va en Archivo (pista 2026-10-18 d). -->
-        <q-td
-          v-else
-          :class="{
-            mono: valorEnMono(
-              props.row.type,
-              props.row.default_value_string,
-            ),
-          }"
+    <q-table
+      ref="tablaRejilla"
+      @virtual-scroll="alDesplazarVirtual"
+      :virtual-scroll-item-size="33"
+      :virtual-scroll-sticky-size-start="28"
+      dense
+      :rows="data"
+      :columns="columns"
+      v-model:pagination="pagination"
+      row-key="id"
+      binary-state-sort
+      hide-pagination
+      virtual-scroll
+      :rows-per-page-options="[0]"
+      :no-data-label="$t('customFieldsTable.noData')"
+    >
+      <!-- body slots -->
+      <template v-slot:body="props">
+        <q-tr
+          :props="props"
+          class="cursor-pointer"
+          @dblclick="editCustomField(props.row)"
         >
-          <!-- 🟡 050 V2-G06 (lote X sobre 2e0db1a, F4): el valor por defecto se
+          <!-- context menu -->
+          <q-menu context-menu>
+            <q-list dense style="min-width: 200px">
+              <q-item
+                clickable
+                v-close-popup
+                @click="editCustomField(props.row)"
+              >
+                <q-item-section side>
+                  <q-icon name="edit" />
+                </q-item-section>
+                <q-item-section>{{
+                  $t("customFieldsCommon.edit")
+                }}</q-item-section>
+              </q-item>
+              <q-item
+                clickable
+                v-close-popup
+                @click="deleteCustomField(props.row)"
+              >
+                <q-item-section side>
+                  <q-icon name="delete" />
+                </q-item-section>
+                <q-item-section>{{
+                  $t("customFieldsCommon.delete")
+                }}</q-item-section>
+              </q-item>
+
+              <q-separator></q-separator>
+
+              <q-item clickable v-close-popup>
+                <q-item-section>{{
+                  $t("customFieldsCommon.close")
+                }}</q-item-section>
+              </q-item>
+            </q-list>
+          </q-menu>
+          <!-- name -->
+          <q-td>
+            <!-- 050 (lote AD): el id del campo solo vive en el tooltip del q-td;
+               el host de la fila lo abre con foco y lo lleva en aria-label. -->
+            <span
+              class="obs-rej__host"
+              :data-fila="props.rowIndex"
+              :tabindex="props.rowIndex === filaFoco ? 0 : -1"
+              v-dato-tip:padre="
+                `${props.row.name} · ${$t('customFieldsTable.idTooltip', {
+                  id: props.row.id,
+                })}`
+              "
+              @focus="filaFoco = props.rowIndex"
+              @keyup.enter="editCustomField(props.row)"
+              >{{ props.row.name }}</span
+            >
+            <!-- 🔴 050 V2-G01 clase 10 (tanda wf_5fd58e73-9a6 sobre cb47239): el id
+               generado va en Mono y el rótulo «ID:» en Archivo. -->
+            <q-tooltip :delay="600"
+              ><i18n-t keypath="customFieldsTable.idTooltip" tag="span"
+                ><template #id
+                  ><span class="mono">{{ props.row.id }}</span></template
+                ></i18n-t
+              ></q-tooltip
+            >
+          </q-td>
+          <!-- type -->
+          <q-td>
+            {{ capitalize(props.row.type) }}
+          </q-td>
+          <!-- hide in ui -->
+          <q-td>
+            <q-icon v-if="props.row.hide_in_ui" name="check" />
+          </q-td>
+          <!-- hide in summary tab -->
+          <q-td>
+            <q-icon v-if="props.row.hide_in_summary" name="check" />
+          </q-td>
+          <!-- default value -->
+          <q-td v-if="props.row.type === 'checkbox'" class="mono">
+            {{ props.row.default_value_bool }}
+          </q-td>
+          <q-td v-else-if="props.row.type === 'multiple'">
+            <span v-if="props.row.default_values_multiple.length > 0">{{
+              props.row.default_values_multiple
+            }}</span>
+          </q-td>
+          <!-- 050 (G01, enmienda 2026-11-11): 'datetime' lleva fecha y hora en su
+             celda (clase 8) y va en Mono con el resto de valores. -->
+          <!-- 050 (G01, enmienda 2026-11-24 C): 'single' es un enumerado escrito por
+             una persona y también va en Archivo. -->
+          <!-- 050 (G01, tanda db8ba85): una fecha SIN hora («2026-11-30») queda
+             fuera de la lista cerrada y va en Archivo (pista 2026-10-18 d). -->
+          <q-td v-else>
+            <!-- 🟡 050 V2-G06 (lote X sobre 2e0db1a, F4): el valor por defecto se
                cortaba en JS a 60 y su único canal era un tooltip; va entero y
                pliega en la celda. -->
-          <span class="obs-pliega">{{ props.row.default_value_string }}</span>
-        </q-td>
-        <!-- required -->
-        <q-td>
-          <q-icon v-if="props.row.required" name="check" />
-        </q-td>
-      </q-tr>
-    </template>
-  </q-table>
+            <span class="obs-pliega"
+              ><ValorCampo
+                :tipo="props.row.type"
+                :valor="props.row.default_value_string"
+            /></span>
+          </q-td>
+          <!-- required -->
+          <q-td>
+            <q-icon v-if="props.row.required" name="check" />
+          </q-td>
+        </q-tr>
+      </template>
+    </q-table>
   </div>
 </template>
 
@@ -142,10 +142,11 @@
 import CustomFieldsForm from "@/components/modals/coresettings/CustomFieldsForm.vue";
 import mixins from "@/mixins/mixins";
 import { mixinRejillaTabla } from "@/composables/rejillaTabla";
-import { valorEnMono } from "@/utils/campo-personalizado";
+import ValorCampo from "@/components/ui/ValorCampo.vue";
 
 export default {
   name: "CustomFieldsTable",
+  components: { ValorCampo },
   emits: ["refresh"],
   mixins: [mixins, mixinRejillaTabla],
   props: {
@@ -209,7 +210,6 @@ export default {
     },
   },
   methods: {
-    valorEnMono,
     editCustomField(field) {
       this.$q
         .dialog({

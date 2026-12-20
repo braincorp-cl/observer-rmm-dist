@@ -89,9 +89,7 @@ describe("V2-G01: el mismo valor, la misma familia", () => {
     ])
       expect(valorEnMono("text", t), t).toBe(false);
     expect(valorEnMono("single", "C:\\x")).toBe(false);
-    expect(lee("components/ui/CustomField.vue")).toContain(
-      ':class="{ mono: esRuta(t.s) }"',
-    );
+    expect(lee("components/ui/CustomField.vue")).toContain("<ValorCampo");
   });
   it("BankLabel y Tag salen en Archivo con cualquier valor", () => {
     const w = mount(WmiDetail, {

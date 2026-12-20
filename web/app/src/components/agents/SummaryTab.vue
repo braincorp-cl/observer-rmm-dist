@@ -95,9 +95,11 @@
                 <span v-if="summary.maintenance_mode_since" class="mono">{{
                   store.getters.formatDate(summary.maintenance_mode_since)
                 }}</span>
-                <template v-else>{{ $t("agentTable.maintenanceUnknown") }}</template>
-              </template>
-            </i18n-t><br />
+                <template v-else>{{
+                  $t("agentTable.maintenanceUnknown")
+                }}</template>
+              </template> </i18n-t
+            ><br />
             {{
               $t("agentTable.maintenanceBy", {
                 by:
@@ -290,9 +292,7 @@
             <small
               ><i18n-t keypath="agentTabs.summary.checksPassing" tag="span"
                 ><template #n
-                  ><span>{{
-                    summary.checks.passing
-                  }}</span></template
+                  ><span>{{ summary.checks.passing }}</span></template
                 ></i18n-t
               ></small
             >
@@ -307,9 +307,7 @@
             <small
               ><i18n-t keypath="agentTabs.summary.checksFailing" tag="span"
                 ><template #n
-                  ><span>{{
-                    summary.checks.failing
-                  }}</span></template
+                  ><span>{{ summary.checks.failing }}</span></template
                 ></i18n-t
               ></small
             >
@@ -324,9 +322,7 @@
             <small
               ><i18n-t keypath="agentTabs.summary.checksWarning" tag="span"
                 ><template #n
-                  ><span>{{
-                    summary.checks.warning
-                  }}</span></template
+                  ><span>{{ summary.checks.warning }}</span></template
                 ></i18n-t
               ></small
             >
@@ -373,7 +369,7 @@
               <i18n-t keypath="agentTabs.summary.customField" tag="span">
                 <template #name>{{ field.name }}</template>
                 <template #value>
-                  <span :class="{ mono: field.mono }">{{ field.value }}</span>
+                  <ValorCampo :tipo="field.tipo" :valor="field.value" />
                 </template>
               </i18n-t>
             </q-item-section>
@@ -448,7 +444,7 @@ import {
 import { notifySuccess } from "@/utils/notify";
 import { fetchCustomFields } from "@/api/core";
 import { esAusente } from "@/utils/ausencia";
-import { valorEnMono } from "@/utils/campo-personalizado";
+import ValorCampo from "@/components/ui/ValorCampo.vue";
 
 // ui imports
 import AgentActionMenu from "@/components/agents/AgentActionMenu.vue";
@@ -459,6 +455,7 @@ export default {
   components: {
     AgentActionMenu,
     AgentLocationDialog,
+    ValorCampo,
   },
   props: {
     // 046: true dentro de AgentWorkspace (la cabecera ya muestra estado y botones).
@@ -539,7 +536,7 @@ export default {
           ret.push({
             name: definition.name,
             value: customField.value,
-            mono: valorEnMono(definition.type, customField.value),
+            tipo: definition.type,
           });
         }
       }
