@@ -54,7 +54,7 @@ describe("V2-G01: el mismo valor, la misma familia", () => {
   });
   it("el árbol de recursos usa la familia de la tabla", () => {
     expect(lee("components/FileBrowser.vue")).toContain('class="obs-arbol-archivos"');
-    expect(lee("css/app.sass")).toMatch(/\.obs-arbol-archivos .*> div\n\s+font-family: \$obs-font-mono/);
+    expect(lee("css/app.sass")).toMatch(/\.obs-arbol-archivos \.q-tree__children .*> div\n\s+font-family: \$obs-font-mono/);
   });
   it("BankLabel y Tag salen en Archivo con cualquier valor", () => {
     const w = mount(WmiDetail, {

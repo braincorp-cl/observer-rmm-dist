@@ -787,8 +787,9 @@ body .q-field.q-field--error .q-field__label
 // overflow:hidden del q-file. Parte entero en líneas y el campo crece (q-file
 // también es q-field--auto-height).
 // V2-G01 (lote AW sobre afb9e8c): la misma carpeta salía en Mono en la tabla de
-// recursos (clase 5) y en Archivo en el árbol.
-.obs-arbol-archivos .q-tree__node-header-content > div
+// recursos (clase 5) y en Archivo en el árbol. La raíz («Activos») es un texto de la
+// interfaz y sigue en Archivo: solo cuentan los nodos hijos.
+.obs-arbol-archivos .q-tree__children .q-tree__node-header-content > div
   font-family: $obs-font-mono
 .q-file .q-field__native
   overflow: visible
