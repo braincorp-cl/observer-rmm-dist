@@ -82,6 +82,8 @@ describe("V2-G01: el mismo valor, la misma familia", () => {
       "y/o",
       "/",
       "Santiago Centro",
+      "C:\\a\\f.xlsx es la ficha",
+      "/opt/x es la carpeta",
       "C: principal",
       "",
     ])

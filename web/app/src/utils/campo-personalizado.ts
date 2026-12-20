@@ -6,12 +6,15 @@
 // sea de texto (regresión de 6ec6e0f, hallada por la sonda de cc87e9b).
 const FECHA_SOLA = /^\d{4}-\d{2}-\d{2}$/;
 
-// C:\carpeta, \\servidor\recurso, /opt/x, ~/x, o un token con «\» («Files\app.exe»)
-const RUTA =
-  /^(?:[A-Za-z]:[\\/]|\\\\[^\\\s]|~?\/[^\s/]+(?:\/|$)|[^\s\\]+\\\S+$)/;
+// El valor ENTERO es una ruta: C:\carpeta, \\servidor\recurso, /opt/x, ~/x, o un token con
+// «\» («Files\app.exe»). Una ruta de Windows puede llevar espacios; un archivo seguido de
+// palabras («C:\a.xlsx es la ficha») ya es una frase: ahí la ruta se marca token a token.
+const RUTA_WIN = /^(?:[A-Za-z]:[\\/]|\\\\[^\\\s])(?!.*\.\w{1,5}\s)/;
+const RUTA_TOKEN = /^(?:~?\/[^\s/]+(?:\/\S*)?|[^\s\\]+\\\S+)$/;
 
 export function esRuta(valor: unknown): boolean {
-  return RUTA.test(String(valor ?? "").trim());
+  const v = String(valor ?? "").trim();
+  return RUTA_WIN.test(v) || RUTA_TOKEN.test(v);
 }
 
 export function valorEnMono(tipo: string, valor: unknown): boolean {
