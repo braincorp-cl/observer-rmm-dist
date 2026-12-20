@@ -72,7 +72,7 @@ describe("V2-G06: Registro remoto a 1024", () => {
     expect(s).toMatch(/<q-splitter v-model="splitter" class="col" style="min-height: 0">/);
   });
   it("la columna Datos baja su mínimo a 240 px", () => {
-    expect(s).toMatch(/"min-width: 240px; max-width: 300px; white-space: normal; overflow-wrap: break-word;"/);
+    expect(s).toMatch(/"min-width: 240px; max-width: 300px; white-space: normal; overflow-wrap: anywhere;"/);
   });
 });
 

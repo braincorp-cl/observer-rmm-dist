@@ -909,6 +909,17 @@ body .q-field.q-field--error .q-field__label
   overflow-wrap: normal
   overflow-x: auto
   @include obs-rastro-scroll
+// V2-G06 (lote AV sobre cb47572): el nombre de un campo personalizado de casilla va
+// en el rótulo del propio interruptor, que es un inline-flex: sin tope, una palabra
+// larga ensanchaba el diálogo.
+.obs-cf__toggle
+  max-width: 100%
+  .q-toggle__label
+    min-width: 0
+    overflow-wrap: anywhere
+// V2-G06 (mismo lote): el valor WMI suma 8 px de margen a su tope de 100 %.
+.obs-wmi__valor
+  max-width: calc(100% - 8px)
 body .leaflet-container
   background: var(--obs-raised)
   color: var(--obs-text)

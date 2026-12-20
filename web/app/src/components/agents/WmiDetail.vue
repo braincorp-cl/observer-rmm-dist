@@ -18,7 +18,7 @@
                scroll propio y el nombre pliega. -->
           <q-badge
             multi-line
-            class="q-ml-sm text-caption obs-chip-neutral"
+            class="q-ml-sm text-caption obs-chip-neutral obs-wmi__valor"
             :class="
               !esFechaSinHora(v) && !esNombre(k, v, j)
                 ? 'mono obs-token-entero'

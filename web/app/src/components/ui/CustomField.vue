@@ -3,10 +3,11 @@
        administrador (hasta 100 caracteres) y como rótulo interno del q-field se
        cortaba con elipsis a 1024. Va como texto encima del control, que pliega;
        el control lo recibe como aria-label. El toggle conserva su rótulo al
-       lado: ese ya pliega. -->
+       lado; una palabra que no cabe se parte (.obs-cf__toggle, lote AV). -->
   <q-toggle
     v-if="field.type === 'checkbox'"
     ref="input"
+    class="obs-cf__toggle"
     :label="field.name"
     :model-value="modelValue"
     @update:model-value="(value) => $emit('update:modelValue', value)"

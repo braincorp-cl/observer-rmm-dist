@@ -2,7 +2,7 @@
   <q-dialog ref="dialogRef" @hide="onDialogHide">
     <q-card class="q-dialog-plugin" :style="dialogStyle">
       <q-card-section class="row items-center q-pb-none">
-        <div class="text-h6">{{ title }}</div>
+        <div class="text-h6 obs-pliega">{{ title }}</div>
       </q-card-section>
       <q-card-section>
         <div>

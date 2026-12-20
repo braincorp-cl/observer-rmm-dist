@@ -27,7 +27,7 @@
       <template v-if="isWindowsManual">
         <p>
           <q-field outlined :color="$q.dark.isActive ? 'white' : 'black'">
-            <code>{{ info.data.cmd }}</code>
+            <code class="obs-pliega">{{ info.data.cmd }}</code>
           </q-field>
           <q-btn
             size="md"
@@ -54,7 +54,9 @@
         </div>
         <p>
           <q-field outlined :color="$q.dark.isActive ? 'white' : 'black'">
-            <code>{{ psInstallCmd }}</code>
+            <!-- V2-G06 (lote AV): el nombre del archivo lleva cliente y sitio sin
+                 espacios; a 1024 el comando salía del recuadro. -->
+            <code class="obs-pliega">{{ psInstallCmd }}</code>
           </q-field>
           <q-btn
             size="md"
@@ -94,7 +96,7 @@
         </div>
         <p>
           <q-field outlined :color="$q.dark.isActive ? 'white' : 'black'">
-            <code>{{ installCmd }}</code>
+            <code class="obs-pliega">{{ installCmd }}</code>
           </q-field>
           <q-btn
             size="md"
@@ -112,7 +114,7 @@
           </div>
           <p>
             <q-field outlined :color="$q.dark.isActive ? 'white' : 'black'">
-              <code>{{ uninstallCmd }}</code>
+              <code class="obs-pliega">{{ uninstallCmd }}</code>
             </q-field>
             <q-btn
               size="md"

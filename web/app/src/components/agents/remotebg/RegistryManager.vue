@@ -505,8 +505,9 @@ const columns = computed<QTableColumn[]>(() => [
     field: "name",
     align: "left",
     // 050 (V2-G06): el nombre pliega en vez de recortarse con ellipsis; el
-    // .cell-hover queda solo como atajo de ratón.
-    style: "min-width: 240px; white-space: normal; overflow-wrap: break-word;",
+    // .cell-hover queda solo como atajo de ratón. `anywhere` (lote AV): con
+    // `break-word` un nombre sin espacios (la ruta de una DLL) ensanchaba la tabla.
+    style: "min-width: 240px; white-space: normal; overflow-wrap: anywhere;",
     headerStyle: "min-width: 240px;",
   },
   {
@@ -525,7 +526,7 @@ const columns = computed<QTableColumn[]>(() => [
     // 🔴 050 V2-G06 (tanda wf_9eedcc25-00b): con 300 px de mínimo la tabla
     // medía 668 px en un panel de 620 a 1024 y «Datos» quedaba 48 px fuera.
     style:
-      "min-width: 240px; max-width: 300px; white-space: normal; overflow-wrap: break-word;",
+      "min-width: 240px; max-width: 300px; white-space: normal; overflow-wrap: anywhere;",
     headerStyle: "min-width: 240px; max-width: 300px;",
   },
 ]);
@@ -1192,7 +1193,7 @@ watch(currentPath, (newPath) => {
 }
 .cell-text {
   white-space: normal;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 .cell-hover {
   position: absolute;

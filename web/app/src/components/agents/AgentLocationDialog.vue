@@ -64,7 +64,7 @@
       <template v-else-if="location">
         <q-card-section class="q-pb-none">
           <div class="row items-center justify-between no-wrap">
-            <div class="text-caption text-grey-7">
+            <div class="text-caption text-grey-7 obs-pliega">
               {{
                 $t("agentTabs.location.meta", {
                   source: sourceLabel ? $t(sourceLabel) : "?",
