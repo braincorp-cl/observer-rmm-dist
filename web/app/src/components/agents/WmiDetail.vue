@@ -100,6 +100,9 @@ export default {
       "Manufacturer",
       "DeviceLocator",
       "SocketDesignation",
+      // Lote AW sobre afb9e8c: «BANK 0» salía en Archivo y «P0 CHANNEL A» en Mono.
+      "BankLabel",
+      "Tag",
       "Organization",
       "OSArchitecture",
       "MUILanguages",
@@ -244,13 +247,7 @@ export default {
     // calzan con el patrón y siguen en mono.
     // Enmienda 2026-11-29 B: DeviceID va en mono por su ranura (clase 10),
     // también cuando vale «CPU0» o «VideoController1».
-    const CLAVES_ROTULO_ZOCALO = new Set([
-      "Tag",
-      "DeviceLocator",
-      "BankLabel",
-      "SocketDesignation",
-      "Name",
-    ]);
+    const CLAVES_ROTULO_ZOCALO = new Set(["Name"]);
     // Lo que escribe un fabricante cuando no grabó el dato (enmienda 2026-11-29 C).
     const MARCADOR_AUSENCIA =
       /^(?:none|invalid|n\/a|not specified|default string|sku number|(?:to be )?fill(?:ed)? by o\.?e\.?m\.?)$/i;

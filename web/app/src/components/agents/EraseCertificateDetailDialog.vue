@@ -149,9 +149,11 @@
             :loading="downloading === 'json'"
             @click="download('json')"
           />
+          <!-- V2-S05 (lote AX sobre afb9e8c): diálogo de solo lectura, Cerrar no va relleno. -->
           <q-btn
             flat
             color="primary"
+            class="obs-btn-secundario"
             :label="$t('erase.detail.close')"
             v-close-popup
           />

@@ -220,6 +220,9 @@ export default {
         component: PreDialog,
         componentProps: {
           title: title,
+          // V2-G01 (lote AW sobre afb9e8c): el título es el comando, que en la
+          // celda va en Mono (clase 6).
+          titleMono: true,
           dialogStyle: "width: 70vw; max-width: 80vw",
           message: output,
         },

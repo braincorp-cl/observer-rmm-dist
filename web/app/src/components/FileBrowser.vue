@@ -5,6 +5,7 @@
       <template #before>
         <q-tree
           ref="folderTree"
+          class="obs-arbol-archivos"
           v-model:selected="selectedTreeNode"
           node-key="id"
           filter="filter"

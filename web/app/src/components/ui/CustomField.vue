@@ -90,7 +90,7 @@
 </template>
 
 <script>
-import { valorPorDefectoEnMono } from "@/utils/campo-personalizado";
+import { valorEnMono } from "@/utils/campo-personalizado";
 
 export default {
   name: "CustomField",
@@ -112,7 +112,7 @@ export default {
     // V2-G01 (tanda wf_1cd2b637-25a sobre 518b384, enmienda 2026-12-19 c): el rótulo
     // del aviso va en Archivo y su valor en Mono, como en la celda de Ajustes.
     defectoEnMono(field) {
-      return valorPorDefectoEnMono(field.type, this.valorDefecto(field));
+      return valorEnMono(field.type, this.valorDefecto(field));
     },
     validate(...args) {
       return this.$refs.input.validate(...args);

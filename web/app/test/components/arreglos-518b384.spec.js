@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import CustomField from "@/components/ui/CustomField.vue";
-import { valorEnMono, valorPorDefectoEnMono } from "@/utils/campo-personalizado";
+import { valorEnMono } from "@/utils/campo-personalizado";
 
 // Arreglos de la tanda wf_1cd2b637-25a sobre 518b384.
 const lee = (r) => readFileSync(resolve(__dirname, "../../src", r), "utf8");
@@ -22,18 +22,18 @@ const campo = (type, valor) =>
 
 describe("V2-G01: el valor por defecto va en Mono y su rótulo en Archivo", () => {
   it("la misma regla en la celda de Ajustes y en el aviso", () => {
-    expect(valorPorDefectoEnMono("number", "42")).toBe(true);
-    expect(valorPorDefectoEnMono("text", "val-06")).toBe(true);
-    expect(valorPorDefectoEnMono("datetime", "2025-03-14 10:00")).toBe(true);
-    expect(valorPorDefectoEnMono("text", "2026-11-30")).toBe(false);
-    expect(valorPorDefectoEnMono("single", "Opción A")).toBe(false);
+    expect(valorEnMono("number", "42")).toBe(true);
+    // Enmienda 2026-12-20: el texto lo escribe una persona ⇒ Archivo, como en el Resumen.
+    expect(valorEnMono("text", "val-06")).toBe(false);
+    expect(valorEnMono("datetime", "2025-03-14 10:00")).toBe(true);
+    expect(valorEnMono("text", "2026-11-30")).toBe(false);
+    expect(valorEnMono("single", "Opción A")).toBe(false);
     expect(lee("components/modals/coresettings/CustomFieldsTable.vue")).toContain(
-      "mono: valorPorDefectoEnMono(",
+      "mono: valorEnMono(",
     );
   });
   it.each([
     ["number", "42"],
-    ["text", "val-06"],
     ["datetime", "2025-03-14 10:00"],
   ])("aviso de un campo %s", (tipo, valor) => {
     const aviso = campo(tipo, valor).find(".aviso");
@@ -41,7 +41,8 @@ describe("V2-G01: el valor por defecto va en Mono y su rótulo en Archivo", () =
     expect(aviso.find(".mono").text()).toBe(valor);
     expect(aviso.classes()).not.toContain("mono");
   });
-  it("una fecha sola sigue en Archivo", () => {
+  it("un texto y una fecha sola siguen en Archivo", () => {
+    expect(campo("text", "val-06").find(".aviso .mono").exists()).toBe(false);
     expect(campo("text", "2026-11-30").find(".aviso .mono").exists()).toBe(false);
   });
 });

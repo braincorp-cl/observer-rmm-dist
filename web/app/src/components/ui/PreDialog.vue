@@ -2,7 +2,7 @@
   <q-dialog ref="dialogRef" @hide="onDialogHide">
     <q-card class="q-dialog-plugin" :style="dialogStyle">
       <q-card-section>
-        <div class="text-h6">{{ title }}</div>
+        <div class="text-h6" :class="{ mono: titleMono }">{{ title }}</div>
         <q-btn
           dense
           flat
@@ -48,6 +48,10 @@ const props = defineProps({
   mono: {
     type: Boolean,
     default: true,
+  },
+  titleMono: {
+    type: Boolean,
+    default: false,
   },
 });
 

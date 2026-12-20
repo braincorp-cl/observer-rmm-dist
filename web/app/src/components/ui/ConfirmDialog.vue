@@ -16,8 +16,10 @@
 
       <q-card-actions align="right">
         <template v-if="type === 'confirm'">
+          <!-- V2-S05 (lote AX sobre afb9e8c): con los dos botones planos, la regla
+               del último botón rellenaba «No». -->
           <q-btn
-            flat
+            unelevated
             :label="$t('uiConfirmDialog.yes')"
             color="primary"
             @click="confirmAction"
@@ -31,7 +33,7 @@
         </template>
         <template v-else>
           <q-btn
-            flat
+            unelevated
             :label="$t('uiConfirmDialog.ok')"
             color="primary"
             @click="closeDialog"

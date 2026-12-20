@@ -786,6 +786,10 @@ body .q-field.q-field--error .q-field__label
 // certificado de borrado): el nombre del archivo elegido quedaba recortado por el
 // overflow:hidden del q-file. Parte entero en líneas y el campo crece (q-file
 // también es q-field--auto-height).
+// V2-G01 (lote AW sobre afb9e8c): la misma carpeta salía en Mono en la tabla de
+// recursos (clase 5) y en Archivo en el árbol.
+.obs-arbol-archivos .q-tree__node-header-content > div
+  font-family: $obs-font-mono
 .q-file .q-field__native
   overflow: visible
 .q-file .q-field__native > div
