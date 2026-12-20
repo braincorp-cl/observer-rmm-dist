@@ -112,7 +112,8 @@ describe("V2-G06 y V2-G08 (lote AT)", () => {
     expect(fuente("components/modals/alerts/AlertsOverview.vue")).toMatch(/<span class="obs-pliega">\{\{\s*scope\.opt\.label/);
   });
   it("el rótulo de una dependencia del reporte se puede leer entero", () => {
-    expect(fuente("ee/reporting/components/ReportDependencyPrompt.vue")).toMatch(/:title="controlLabel\(label\)"/);
+    // Desde la tanda sobre 3fc50c0 va como texto encima del control (arreglos-3fc50c0.spec.js).
+    expect(fuente("ee/reporting/components/ReportDependencyPrompt.vue")).toMatch(/class="obs-cf__rotulo"\s*>\s*\{\{ controlLabel\(label\) \}\}/);
   });
 });
 

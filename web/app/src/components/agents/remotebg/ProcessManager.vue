@@ -87,8 +87,8 @@
           <q-badge
             align="middle"
             size="sm"
-            class="text-h6 obs-ui-text"
-            color="blue"
+            class="text-h6 obs-ui-text obs-chip-neutral"
+            color="grey"
             :label="pollInterval"
           />
           {{ $t("processManager.refreshInterval") }}
@@ -284,7 +284,11 @@ export default {
     async function getProcesses() {
       loading.value = true;
       try {
-        processes.value = await fetchAgentProcesses(props.agent_id);
+        // 🔴 V2-G15 (tanda wf_f8895506-9ae sobre 3fc50c0): un sondeo fallido vaciaba la
+        // tabla y con ella se iba el control enfocado. Se conserva la última lista;
+        // el fallo lo dice el aviso.
+        const filas = await fetchAgentProcesses(props.agent_id, {}, null);
+        if (filas) processes.value = filas;
       } catch (error) {
         console.error(error);
       }

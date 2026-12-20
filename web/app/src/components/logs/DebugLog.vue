@@ -121,6 +121,13 @@
           {{ formatDate(props.value) }}
         </q-td>
       </template>
+      <!-- 🔴 V2-G01 (tanda wf_f8895506-9ae sobre 3fc50c0): el mensaje del registro
+           de depuración es salida cruda del servidor en su propia celda (clase 16,
+           enmienda 2026-12-19 b): excepciones y respuestas de SMTP incluidas. Va
+           en Mono toda la columna: decide la ranura, no el texto de cada fila. -->
+      <template v-slot:body-cell-message="props">
+        <q-td :props="props" class="mono">{{ props.value }}</q-td>
+      </template>
     </q-table>
   </q-card>
 </template>

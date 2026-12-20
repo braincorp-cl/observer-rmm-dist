@@ -120,14 +120,17 @@ describe("CheckGraph: descarga en los tres formatos de v1", () => {
   });
 });
 
-describe("V2-G01: las pausas de Actividad van en Archivo", () => {
-  it("el rango se rinde en la misma frase que su rótulo, sin Mono", () => {
+// Reemplazado a propósito (tanda wf_f8895506-9ae sobre 3fc50c0): «Pausas: 12:00–12:45» es un
+// rótulo con su valor, no una frase (enmienda 2026-12-18): rótulo en Archivo, rangos en Mono.
+describe("V2-G01: las pausas de Actividad", () => {
+  it("el rótulo va en Archivo y solo los rangos en Mono", () => {
     const s = fuente("components/agents/ActividadTab.vue");
     const i = s.indexOf('v-if="(u.pausas || []).length"');
     expect(i).toBeGreaterThan(0);
     const bloque = s.slice(i, s.indexOf("</div>", i));
     expect(bloque).toContain("agentActivity.breaks");
     expect(bloque).toContain("u.pausas.map(");
-    expect(bloque).not.toContain("mono");
+    expect(bloque).toMatch(/class="text-caption text-grey q-mt-xs">/);
+    expect(bloque).toMatch(/breaks"\)\}: ` \}\}<span class="mono">\{\{ u\.pausas\.map\(/);
   });
 });

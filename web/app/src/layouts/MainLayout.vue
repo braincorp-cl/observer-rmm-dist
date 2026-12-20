@@ -257,7 +257,13 @@
 
         <AlertsIcon />
 
-        <q-btn-dropdown flat no-caps stretch :label="displayName || ''">
+        <q-btn-dropdown
+          flat
+          no-caps
+          stretch
+          class="obs-usermenu"
+          :label="displayName || ''"
+        >
           <q-list>
             <q-item
               clickable

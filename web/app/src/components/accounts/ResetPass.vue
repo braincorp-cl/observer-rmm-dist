@@ -9,6 +9,7 @@
             dense
             v-model="pass"
             :type="isPwd ? 'password' : 'text'"
+            input-class="mono"
             :rules="[(val) => !!val || $t('resetPass.required')]"
           >
             <template v-slot:append>
@@ -30,6 +31,7 @@
             dense
             v-model="pass2"
             :type="isPwd ? 'password' : 'text'"
+            input-class="mono"
             :rules="[(val) => val === pass || $t('resetPass.passwordsNoMatch')]"
           >
             <template v-slot:append>

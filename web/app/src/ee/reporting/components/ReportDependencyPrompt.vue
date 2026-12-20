@@ -11,11 +11,22 @@
         </q-btn>
       </q-bar>
 
-      <q-card-section v-for="label in dependsOn" :key="label" class="q-pb-none">
+      <q-card-section v-for="(label, i) in dependsOn" :key="label" class="q-pb-none">
+        <!-- 🔴 V2-G08 (tanda wf_f8895506-9ae sobre 3fc50c0): el nombre de la dependencia
+             lo escribe quien hace la plantilla y como rótulo interno del q-field se
+             cortaba con elipsis. Va como texto encima del control, igual que en
+             CustomField; el control lo recibe como aria-labelledby. -->
+        <div
+          v-if="field(label) !== 'laboral'"
+          :id="`obs-dep-${i}`"
+          class="obs-cf__rotulo"
+        >
+          {{ controlLabel(label) }}
+        </div>
         <observer-dropdown
           v-if="field(label) === 'client'"
           v-model="dependencies[label]"
-          :label="controlLabel(label)"
+          :aria-labelledby="`obs-dep-${i}`"
           :options="clientOptions"
           outlined
           mapOptions
@@ -26,7 +37,7 @@
         <observer-dropdown
           v-else-if="field(label) === 'site'"
           v-model="dependencies[label]"
-          :label="controlLabel(label)"
+          :aria-labelledby="`obs-dep-${i}`"
           :options="siteOptions"
           outlined
           mapOptions
@@ -39,7 +50,7 @@
         <observer-dropdown
           v-else-if="field(label) === 'agent'"
           v-model="dependencies[label]"
-          :label="controlLabel(label)"
+          :aria-labelledby="`obs-dep-${i}`"
           :options="agentOptions"
           outlined
           mapOptions
@@ -50,7 +61,7 @@
         <observer-dropdown
           v-else-if="field(label) === 'equipo'"
           v-model="dependencies[label]"
-          :label="controlLabel(label)"
+          :aria-labelledby="`obs-dep-${i}`"
           :options="agentOptions"
           outlined
           filterable
@@ -69,18 +80,16 @@
           v-else-if="isDate(label)"
           v-model="dependencies[label]"
           type="date"
-          :label="controlLabel(label)"
+          :aria-labelledby="`obs-dep-${i}`"
           outlined
           dense
-          stack-label
           :clearable="isOptional(label)"
         />
 
         <q-input
           v-else
           v-model="dependencies[label]"
-          :label="controlLabel(label)"
-          :title="controlLabel(label)"
+          :aria-labelledby="`obs-dep-${i}`"
           outlined
           dense
           :clearable="isOptional(label)"

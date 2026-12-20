@@ -180,7 +180,8 @@ export async function runBulkAction(payload) {
   return data;
 }
 
-export async function fetchAgentProcesses(agent_id, params = {}) {
+// `siFalla`: lo que se devuelve si la petición no llega (por defecto, tabla vacía).
+export async function fetchAgentProcesses(agent_id, params = {}, siFalla = []) {
   try {
     const { data } = await axios.get(`${baseUrl}/${agent_id}/processes/`, {
       params: params,
@@ -191,7 +192,7 @@ export async function fetchAgentProcesses(agent_id, params = {}) {
     // V2-G11 (2026-11-11): sin este return la funcion devuelve undefined y el
     // llamador lo asigna a las filas de una q-table, que lee rows.length y
     // revienta. Un fallo de red tiene que dar tabla vacia, no excepcion.
-    return [];
+    return siFalla;
   }
 }
 

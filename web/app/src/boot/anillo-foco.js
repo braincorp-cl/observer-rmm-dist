@@ -646,7 +646,12 @@ function pintar() {
   // el foco por teclado: medido en «Actualizar agentes», paradas 1 a 4 sobre la
   // X del diálogo, con cero píxeles del token. Lo usan 37 componentes, así que
   // se arregla acá: mientras hay un velo visible, la capa sube por encima de él.
-  c.style.zIndex = veloDeCargaVisible() ? Z_SOBRE_VELO : Z_NORMAL;
+  // 🔴 V2-G15 (tanda wf_f8895506-9ae sobre 3fc50c0): un aviso (z 9500) tapaba la capa
+  // cuando el enfocado era su propia X: 8 de 8 sin un píxel del anillo. Con el foco
+  // DENTRO del aviso la capa sube; con el foco en la página sigue por debajo.
+  const enAviso = !!(caja.closest && caja.closest(".q-notifications"));
+  c.style.zIndex =
+    enAviso || veloDeCargaVisible() ? Z_SOBRE_VELO : Z_NORMAL;
   c.style.display = "block";
   c.style.transform = `translate(${Math.round(rv.left)}px, ${Math.round(rv.top)}px)`;
   c.style.width = `${Math.round(rv.width)}px`;

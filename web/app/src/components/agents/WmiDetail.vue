@@ -131,6 +131,13 @@ export default {
       // en mono; como llega en arreglo, la regla de «arreglo de nombres» la
       // mandaba a Archivo.
       "BIOSVersion",
+      // 🔴 V2-G01 (tanda wf_f8895506-9ae sobre 3fc50c0): VideoModeDescription es
+      // la resolución del modo de video («1528 x 694 x 4294967296 colores»,
+      // clase 7) y OEMStringArray trae los identificadores que graba el
+      // fabricante (un hash SHA1 incluido, clase 10). Por el sufijo o por llegar
+      // en arreglo caían en Archivo.
+      "VideoModeDescription",
+      "OEMStringArray",
       // Lote Q (6077156): direcciones, rutas y listas de códigos por RANURA.
       // Sus instancias vacías (null, "", []) caían unas en Archivo y otras en
       // mono: la misma ranura en dos familias.

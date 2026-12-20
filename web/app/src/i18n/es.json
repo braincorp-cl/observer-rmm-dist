@@ -2696,6 +2696,7 @@
     "appliedToWorkstations": "Aplicada a Estaciones de Trabajo"
   },
   "checkGraph": {
+    "serverCut": "El servidor guarda los primeros {n} caracteres de cada salida; las que llegan a ese largo terminan en «…». La salida completa de la última ejecución está en «Más información» del chequeo.",
     "close": "Cerrar",
     "noData": "Sin datos",
     "title": "Historial de {desc}",

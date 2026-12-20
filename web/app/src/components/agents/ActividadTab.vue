@@ -185,10 +185,10 @@
           />
         </div>
         <div v-if="(u.pausas || []).length" class="text-caption text-grey q-mt-xs">
-          <!-- 🔴 V2-G01 (tanda wf_04a4bb5f-596 sobre 8c25212): los rangos de «Pausas»
-               son horas dentro de una frase, como la jornada de arriba: van en
-               Archivo con la frase. -->
-          {{ `${$t("agentActivity.breaks")}: ${u.pausas.map((p) => `${p[0]}–${p[1]}`).join(" · ")}` }}
+          <!-- 🔴 V2-G01 (tanda wf_f8895506-9ae sobre 3fc50c0): «Pausas: 12:00–12:45»
+               no es una frase corrida sino un rótulo con su valor, como «Total: 12»
+               (enmienda 2026-12-18): el rótulo en Archivo y los rangos en Mono. -->
+          {{ `${$t("agentActivity.breaks")}: ` }}<span class="mono">{{ u.pausas.map((p) => `${p[0]}–${p[1]}`).join(" · ") }}</span>
         </div>
       </div>
       <div v-if="usuarios.some((x) => x.tramosVista)" class="row items-center q-gutter-sm q-mt-xs text-caption text-grey">

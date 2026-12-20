@@ -122,7 +122,7 @@
               class="obs-chip-neutral"
               >{{ $t("automationManager.defaultWorkstation") }}</q-badge
             >
-            <span class="obs-text-muted">{{ selectedPolicy.desc }}</span>
+            <span class="obs-text-muted obs-pliega">{{ selectedPolicy.desc }}</span>
           </div>
           <div class="obs-page__filters">
             <q-btn

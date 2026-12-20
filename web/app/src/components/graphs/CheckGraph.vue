@@ -124,10 +124,13 @@
                 @keydown.space.prevent="verValor(props.col.label, props.value)"
                 >{{ truncateText(props.value, 60) }}</span
               >
-              <span v-else>{{ props.value }}</span>
+              <span v-else>{{ conMarcaDeCorte(props.col.name, props.value) }}</span>
             </q-td>
           </template>
         </q-table>
+        <div v-if="hayCorteServidor" class="text-caption obs-text-muted q-mt-sm">
+          {{ $t("checkGraph.serverCut", { n: LARGO_SERVIDOR }) }}
+        </div>
       </q-card-section>
     </q-card>
   </q-dialog>
@@ -183,6 +186,10 @@ export default {
       results: [],
       verDatos: false,
       SALIDAS: ["stdout", "errout", "resultado"],
+      // 🔴 V2-G08 (tanda wf_f8895506-9ae sobre 3fc50c0): el servidor guarda solo los
+      // primeros 60 caracteres de cada salida (checks/models.py). Sin marca, una
+      // salida cortada se leía como entera.
+      LARGO_SERVIDOR: 60,
       timeFilter: 1,
       chartOptions: {
         tooltip: {
@@ -251,6 +258,11 @@ export default {
     },
     // 050 (lote AD): las MISMAS ejecuciones que pinta el gráfico (history y
     // results son la misma respuesta), en filas para la tabla «Ver datos».
+    hayCorteServidor() {
+      return this.filasDatos.some((f) =>
+        this.SALIDAS.some((c) => this.llegaAlTope(f[c])),
+      );
+    },
     filasDatos() {
       return (this.results || []).map((r, i) => {
         const res = r && r.results !== undefined ? r.results : null;
@@ -259,7 +271,9 @@ export default {
           fila.retcode = res.retcode;
           fila.execution_time = res.execution_time;
           fila.stdout = res.stdout || "";
-          fila.errout = res.errout || "";
+          // El servidor lo guarda como `stderr` (checks/models.py); `errout` no
+          // llega nunca y la columna salía siempre vacía.
+          fila.errout = res.stderr || res.errout || "";
         } else {
           fila.resultado =
             res === null || res === undefined
@@ -347,6 +361,14 @@ export default {
     truncateText,
     // 050 (lote AD): valor entero de una salida, en un diálogo con <pre> Mono
     // (clase 16). Se escapa: es salida cruda del agente.
+    llegaAlTope(valor) {
+      return typeof valor === "string" && valor.length === this.LARGO_SERVIDOR;
+    },
+    conMarcaDeCorte(columna, valor) {
+      return this.SALIDAS.includes(columna) && this.llegaAlTope(valor)
+        ? `${valor}…`
+        : valor;
+    },
     verValor(titulo, valor) {
       this.$q.dialog({
         title: titulo,
@@ -522,7 +544,11 @@ export default {
             formatted +=
               this.$t("checkGraph.errOut") +
               '<pre class="mono q-ma-none">' +
-              escapeHtml(this.results[dataPointIndex].results.errout) +
+              escapeHtml(
+                this.results[dataPointIndex].results.stderr ||
+                  this.results[dataPointIndex].results.errout ||
+                  "",
+              ) +
               "</pre>";
             // V2-G01 (tanda 9e327c5): la duración va en Mono (clase 15), igual
             // que en «Salida del script».

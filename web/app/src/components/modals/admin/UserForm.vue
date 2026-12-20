@@ -28,6 +28,7 @@
               dense
               v-model="localUser.password"
               :type="isPwd ? 'password' : 'text'"
+              input-class="mono"
               :rules="[(val) => !!val || $t('userForm.required')]"
               class="q-pa-none"
             >

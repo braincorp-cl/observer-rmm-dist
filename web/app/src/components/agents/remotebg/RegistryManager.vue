@@ -27,7 +27,7 @@
       <template #before>
         <q-tree
           no-transition
-          class="q-pb-md q-pt-xs"
+          class="q-pb-md q-pt-xs registry-tree"
           ref="registryTree"
           v-model:selected="selectedKey"
           node-key="id"
@@ -42,7 +42,7 @@
           <template v-slot:default-header="prop">
             <div
               v-if="!prop.node.isLoadMore"
-              class="row items-center nowrap flex-nowrap"
+              class="row items-center flex-nowrap registry-key"
               @dblclick="toggleNode(prop.node)"
               style="cursor: pointer"
             >
@@ -63,7 +63,7 @@
                 outlined
                 style="max-width: 200px"
               />
-              <span v-else>{{ prop.node.label }}</span>
+              <span v-else class="registry-key__label">{{ prop.node.label }}</span>
               <!-- 050 (V2-G15): vía de teclado al menú del nodo; el
                    context-menu queda como atajo de ratón. -->
               <q-btn
@@ -539,7 +539,9 @@ const registryValueTypes = computed(() => [
   { label: t("registryManager.typeExpandString"), type: "REG_EXPAND_SZ" },
 ]);
 
-const splitter = ref(25);
+// 🔴 V2-G06 (tanda wf_f8895506-9ae sobre 3fc50c0): con 25 % a 1024 px el panel medía
+// 207 px y las claves raíz piden 254: se cortaban y su menú quedaba fuera.
+const splitter = ref(window.innerWidth < 1280 ? 32 : 25);
 const loading = ref(false);
 const selectedKey = ref<string | null>(null);
 const currentPath = ref<string>();
@@ -1226,6 +1228,21 @@ watch(currentPath, (newPath) => {
 }
 .flex-nowrap {
   flex-wrap: nowrap;
+}
+/* 🔴 V2-G06 (tanda wf_f8895506-9ae sobre 3fc50c0): el nombre de la clave pliega y su
+   menú queda siempre a la vista. En una ruta profunda el nodo conserva un ancho
+   legible y el panel se desplaza, en vez de partir el nombre letra a letra. */
+.registry-tree :deep(.q-tree__node-header-content) {
+  min-width: 150px;
+}
+.registry-key__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.registry-key > .q-icon,
+.registry-key > .q-btn {
+  flex: none;
+  overflow-wrap: normal;
 }
 .q-field--dense .q-field__control {
   height: 36px;

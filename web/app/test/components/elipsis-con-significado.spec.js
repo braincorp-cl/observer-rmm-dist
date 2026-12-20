@@ -38,6 +38,8 @@ const APP = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ELIPSIS_LEGITIMA = {
   "src/utils/format.ts":
     "truncateText: solo pega «...» cuando txt.length > chars, y cada llamador declara su canal",
+  "src/components/graphs/CheckGraph.vue":
+    "conMarcaDeCorte: el servidor guarda 60 caracteres de cada salida; la marca aparece solo al llegar a ese largo y una nota bajo la tabla dice dónde leer la salida completa",
 };
 
 let vue;

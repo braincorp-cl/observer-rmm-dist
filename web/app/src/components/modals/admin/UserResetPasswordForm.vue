@@ -17,6 +17,7 @@
               dense
               v-model="password"
               :type="isPwd ? 'password' : 'text'"
+              input-class="mono"
               :rules="[(val) => !!val || $t('userResetPassword.required')]"
             >
               <template v-slot:append>

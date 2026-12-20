@@ -873,6 +873,25 @@ body .q-field.q-field--error .q-field__label
   text-overflow: clip
   overflow-wrap: anywhere
   min-width: 0
+// 🔴 V2-G06 (tanda wf_f8895506-9ae sobre 3fc50c0): un nombre sin espacios (equipo,
+// script, acción de URL) en un ítem de menú se imprimía encima de la columna vecina
+// («Más acciones») o salía del menú. `break-word` (heredado de body) no bastaba: no
+// baja el ancho mínimo y las columnas del menú crecían con el token. Parte solo el
+// token que no cabe.
+.q-menu .q-item__section--main
+  overflow-wrap: anywhere
+// 🔴 V2-G06 (misma tanda): el nombre de usuario de la cabecera no tenía tope. Con 80
+// caracteres a 1024 salía de la ventana sin scroll, perdía la flecha del menú y
+// dejaba el selector de idioma sobre el título. Pliega dentro de 240 px.
+.obs-usermenu
+  max-width: 240px
+  .q-btn__content
+    flex-wrap: nowrap
+    > .block
+      min-width: 0
+      line-height: 1.2
+      white-space: normal
+      overflow-wrap: anywhere
 // V2-G06 (sondas f5df9ee, c199): sección de q-item que no crece con su
 // contenido; lo que no cabe se resuelve dentro (scroll propio o pliegue).
 .obs-min-w-0
@@ -935,7 +954,11 @@ body.body--dark
   border-color: var(--obs-text)
 .q-field--dark .q-field__prefix, .q-field--dark .q-field__suffix
   color: var(--obs-text)
-.q-toggle--dark .q-toggle__inner
+// 🔴 V2-G05 (tanda wf_f8895506-9ae sobre 3fc50c0): solo el interruptor APAGADO.
+// Sin el :not, esta regla también le ganaba al teal de Quasar cuando estaba
+// encendido: en oscuro el interruptor global de Monitoreo salía blanco y el mismo
+// control con color="primary" (Alertas), teal.
+.q-toggle--dark .q-toggle__inner:not(.q-toggle__inner--truthy)
   color: var(--obs-on-dark)
 .text-deep-orange
   color: var(--q-negative) !important
@@ -1448,6 +1471,16 @@ svg.q-spinner
 // no hay ya uno relleno (QDialogPlugin pinta OK y Cancelar iguales; los diálogos
 // heredados declaran el principal plano).
 .q-dialog .q-card__actions:not(:has(.bg-primary)) > .q-btn--flat:last-child:not(:first-child)
+  background: var(--q-primary) !important
+  color: var(--obs-on-brand) !important
+  font-weight: 600
+  &:before
+    border: none
+// 🔴 V2-S05 (tanda wf_f8895506-9ae sobre 3fc50c0): un aviso del plugin de Quasar con
+// un solo botón («Reinicio pendiente») lo dejaba como secundario de contorno. Ese
+// OK es la acción principal. Solo el plugin (título o mensaje propios): una tarjeta
+// heredada cuyo único botón es Cancelar o Cerrar conserva el contorno.
+.q-dialog-plugin:has(> .q-dialog__title, > .q-dialog__message) > .q-card__actions:not(:has(.bg-primary)) > .q-btn--flat:only-child
   background: var(--q-primary) !important
   color: var(--obs-on-brand) !important
   font-weight: 600

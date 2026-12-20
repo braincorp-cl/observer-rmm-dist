@@ -2696,6 +2696,7 @@
     "appliedToWorkstations": "Applied to Workstations"
   },
   "checkGraph": {
+    "serverCut": "The server keeps the first {n} characters of each output; those that reach that length end in “…”. The full output of the latest run is under “More information” of the check.",
     "close": "Close",
     "noData": "No Data",
     "title": "{desc} history",
