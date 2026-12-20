@@ -4,9 +4,13 @@
       <div class="text-subtitle2">{{ $t("diskEncryption.detailTitle") }}</div>
       <q-space />
       <span v-if="measuredAt" class="text-caption text-grey q-mr-sm">
-        {{
-          $t("diskEncryption.lastMeasured", { when: formatDate(measuredAt) })
-        }}
+        <!-- V2-G01: rótulo y valor, igual que «Emitido:» y «Vence:»: la marca de
+             tiempo va en Mono (enmienda 2026-11-11). -->
+        <i18n-t keypath="diskEncryption.lastMeasured" tag="span">
+          <template #when
+            ><span class="mono">{{ formatDate(measuredAt) }}</span></template
+          >
+        </i18n-t>
       </span>
       <q-btn
         dense

@@ -32,6 +32,37 @@ describe("V2-G01", () => {
     expect(esNombre("ErrorDescription", "Sin errores", {})).toBe(true);
     expect(esNombre("Description", "Microsoft Basic Display Adapter", {})).toBe(true);
   });
+  it("una clave WMI sale en una sola familia, traiga o no dígitos (valores reales de staging)", () => {
+    const archivo = [
+      ["comp_sys", "Caption", ["SCL-OFI-02", "LENOVOG480"]],
+      ["comp_sys", "PrimaryOwnerName", ["c.lopez", "cajero09"]],
+      ["comp_sys", "Workgroup", ["WORKGROUP", "GRUPO2"]],
+      ["network_adapter", "Manufacturer", ["Microsoft", "TAP-Windows Provider V9"]],
+      ["mem", "DeviceLocator", ["DIMM1", "Controller0-ChannelA"]],
+      ["cpu", "SocketDesignation", ["CPU 0", "U3E1"]],
+    ];
+    const mono = [
+      ["mem", "PartNumber", ["SHARETRONIC", "VMW-4096MB"]],
+      ["comp_sys", "SystemFamily", ["Latitude", "IdeaPad 5 15ITL05"]],
+      ["comp_sys", "ChassisSKUNumber", ["Notebook", "E8X86AV#047"]],
+      ["comp_sys_prod", "Name", ["Latitude 7420", "VMware20,1"]],
+      ["base_board", "Product", ["440BX Desktop Reference Platform", "18EA"]],
+      ["base_board", "SerialNumber", ["MXL524333Y"]],
+    ];
+    const ausente = [
+      ["cpu", "AssetTag", ["Fill By OEM", "To Be Filled By O.E.M."]],
+      ["base_board", "Product", ["INVALID"]],
+      ["base_board", "SerialNumber", ["None"]],
+      ["comp_sys", "ChassisSKUNumber", ["SKU Number"]],
+    ];
+    for (const [casos, esperado] of [[archivo, true], [mono, false], [ausente, true]]) {
+      for (const [seccion, clave, valores] of casos) {
+        const x = mount(WmiDetail, { props: { info: [], seccion }, global: { plugins: [i18n()], provide: { store: { state: { tabHeight: 300 } } } } });
+        for (const v of valores) expect([seccion, clave, v, x.vm.esNombre(clave, v, { [clave]: v })]).toEqual([seccion, clave, v, esperado]);
+        x.unmount();
+      }
+    }
+  });
   it("una contraseña tecleada va en Mono en todos sus campos", () => {
     for (const [f, n] of [
       ["components/accounts/ResetPass.vue", 2],
@@ -40,6 +71,9 @@ describe("V2-G01", () => {
     ]) {
       expect(fuente(f).match(/:type="isPwd \? 'password' : 'text'"\s*input-class="mono"/g)).toHaveLength(n);
     }
+  });
+  it("«Última medición» del cifrado: rótulo en Archivo y marca de tiempo en Mono", () => {
+    expect(fuente("components/agents/DiskEncryptionDetail.vue")).toMatch(/keypath="diskEncryption\.lastMeasured"[\s\S]{0,60}?#when\s*><span class="mono">\{\{ formatDate\(measuredAt\) \}\}/);
   });
   it("el mensaje del registro de depuración va en Mono", () => {
     expect(fuente("components/logs/DebugLog.vue")).toMatch(/v-slot:body-cell-message="props">\s*<q-td :props="props" class="mono">/);
@@ -51,6 +85,9 @@ describe("V2-G05 y V2-S05: color del interruptor y de la acción principal", () 
   it("el neutro en oscuro alcanza solo al interruptor apagado", () => {
     expect(css).toMatch(/\.q-toggle--dark \.q-toggle__inner:not\(\.q-toggle__inner--truthy\)\n\s+color: var\(--obs-on-dark\)/);
     expect(css).not.toMatch(/\.q-toggle--dark \.q-toggle__inner\n/);
+  });
+  it("el OK único del detalle de un parche va en teal", () => {
+    expect(fuente("components/ui/WinUpdateDialog.vue")).toMatch(/color="primary"\s*:label="\$t\('winUpdateDialog\.ok'\)"/);
   });
   it("el único botón de un aviso del plugin va en teal, sin tocar las tarjetas heredadas", () => {
     const m = css.match(/^(\.q-dialog-plugin:has\(.*only-child)\n\s+background: var\(--q-primary\)/m);

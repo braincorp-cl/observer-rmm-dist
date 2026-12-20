@@ -91,6 +91,15 @@ export default {
       "SystemName",
       "UserName",
       "RegisteredUser",
+      // Censo de las 487 claves WMI de staging (2026-12-19): estas mostraban la
+      // misma clave en dos familias según trajera o no un dígito («cajero09» en
+      // mono y «seba» en Archivo). Persona, grupo de trabajo, fabricante y
+      // rótulo de zócalo son nombres por su ranura ⇒ Archivo.
+      "PrimaryOwnerName",
+      "Workgroup",
+      "Manufacturer",
+      "DeviceLocator",
+      "SocketDesignation",
       "Organization",
       "OSArchitecture",
       "MUILanguages",
@@ -138,6 +147,16 @@ export default {
       // en arreglo caían en Archivo.
       "VideoModeDescription",
       "OEMStringArray",
+      // Mismo censo: identificador de pieza, serie, inventario, SKU y modelo
+      // (clases 7 y 10) van en mono también cuando salen hechos solo de letras
+      // («SHARETRONIC», «Latitude»). «None» o «To Be Filled By O.E.M.» no son
+      // valor: los manda a Archivo MARCADOR_AUSENCIA.
+      "PartNumber",
+      "SerialNumber",
+      "AssetTag",
+      "ChassisSKUNumber",
+      "SystemFamily",
+      "Product",
       // Lote Q (6077156): direcciones, rutas y listas de códigos por RANURA.
       // Sus instancias vacías (null, "", []) caían unas en Archivo y otras en
       // mono: la misma ranura en dos familias.
@@ -232,9 +251,19 @@ export default {
       "SocketDesignation",
       "Name",
     ]);
+    // Lo que escribe un fabricante cuando no grabó el dato (enmienda 2026-11-29 C).
+    const MARCADOR_AUSENCIA =
+      /^(?:none|invalid|n\/a|not specified|default string|sku number|(?:to be )?fill(?:ed)? by o\.?e\.?m\.?)$/i;
     const ROTULO_ZOCALO = /^\p{L}+(?: \p{L}+)* ?#?\d+$/u;
     function esNombre(k, v, j) {
       const clave = String(k);
+      if (typeof v === "string" && MARCADOR_AUSENCIA.test(v.trim())) return true;
+      // El Name del producto es el MODELO del equipo («Latitude 7420», clase 7);
+      // el Caption y el Name del equipo son su hostname, que WMI repite en
+      // mayúsculas («LENOVOG480») y por eso no calzaba con DNSHostName.
+      if (props.seccion === "comp_sys_prod" && clave === "Name") return false;
+      if (props.seccion === "comp_sys" && /^(?:Name|Caption)$/.test(clave))
+        return true;
       if (
         CLAVES_ROTULO_ZOCALO.has(clave) &&
         typeof v === "string" &&

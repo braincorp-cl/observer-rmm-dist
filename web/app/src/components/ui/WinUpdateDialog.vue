@@ -33,7 +33,13 @@
         </div>
       </q-card-section>
       <q-card-actions align="right">
-        <q-btn :label="$t('winUpdateDialog.ok')" @click="onDialogOK" />
+        <!-- 🔴 V2-S05 (tanda wf_f8895506-9ae sobre 3fc50c0): un OK único es la acción
+             principal, como en PreDialog. -->
+        <q-btn
+          color="primary"
+          :label="$t('winUpdateDialog.ok')"
+          @click="onDialogOK"
+        />
       </q-card-actions>
     </q-card>
   </q-dialog>
