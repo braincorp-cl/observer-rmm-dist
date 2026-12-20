@@ -56,6 +56,20 @@ describe("menús de fila con el teclado", () => {
     expect(document.activeElement.id).toBe("editar");
   });
 
+  // Sondas de 2b8573a: en la campana el único q-item enfocable es el último.
+  it("si hay un enlace o un botón antes del primer ítem, el foco va a ese control", () => {
+    document.body.innerHTML = `
+      <button id="host">campana</button>
+      <div class="q-menu" tabindex="-1" id="menu">
+        <div class="q-item"><a href="/agents/1" id="enlace">equipo</a>
+          <button tabindex="-1" id="fuera">x</button><button id="posponer">posponer</button></div>
+        <div class="q-item" tabindex="0" id="todas">Ver todas</div>
+      </div>`;
+    tecla("Enter", document.getElementById("host"));
+    document.getElementById("menu").focus();
+    expect(document.activeElement.id).toBe("enlace");
+  });
+
   it("abierto con el ratón, el foco no se mueve", () => {
     const m = menu();
     document.dispatchEvent(new Event("pointerdown"));

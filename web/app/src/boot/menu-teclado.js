@@ -16,7 +16,9 @@ import { boot } from "quasar/wrappers";
 //
 // Arreglo, para TODOS los menús (q-menu) de la consola y no menú por menú:
 //   1. si el menú se abrió con el teclado y el foco cae en el `div.q-menu`, pasa
-//      al primer q-item enfocable;
+//      al primer control enfocable (2026-12-20, sondas de 2b8573a: en la campana el
+//      primer q-item enfocable es «Ver todas», el último; los enlaces y botones de
+//      cada alerta quedaban detrás y solo se llegaba con Shift+TAB);
 //   2. dentro de un menú, Flecha abajo/arriba recorren los ítems (con vuelta),
 //      e Inicio y Fin van al primero y al último;
 //   3. boot/trampa-dialogo.js no tira el foco de vuelta cuando cae en un menú.
@@ -25,6 +27,10 @@ import { boot } from "quasar/wrappers";
 
 export const ITEMS_DE_MENU =
   '.q-item[tabindex]:not([tabindex="-1"]):not(.disabled):not([aria-disabled="true"])';
+
+// Todo lo que el TAB alcanza dentro del menú, ítem o no.
+export const CONTROLES_DE_MENU =
+  'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"]):not(.disabled):not([aria-disabled="true"])';
 
 function visible(el) {
   return !!(el.offsetParent !== null || (el.getClientRects && el.getClientRects().length));
@@ -36,12 +42,21 @@ export function itemsDe(menu) {
   );
 }
 
+export function primerControlDe(menu) {
+  return [...menu.querySelectorAll(CONTROLES_DE_MENU)].find(
+    (el) =>
+      el.closest(".q-menu") === menu &&
+      el.getAttribute("tabindex") !== "-1" &&
+      visible(el),
+  );
+}
+
 let ultimaFueTecla = false;
 
 export function alEntrarFoco(ev) {
   const t = ev.target;
   if (!ultimaFueTecla || !t || !t.classList || !t.classList.contains("q-menu")) return;
-  const primero = itemsDe(t)[0];
+  const primero = primerControlDe(t);
   if (primero) primero.focus({ focusVisible: true });
 }
 
