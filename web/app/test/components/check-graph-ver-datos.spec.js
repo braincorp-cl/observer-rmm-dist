@@ -1,8 +1,7 @@
 // 050 / V2-G06 y V2-G08 (lote AD sobre c0f01e7, decisión del usuario
 // 2026-12-12): el dato de cada ejecución de un chequeo (retcode, salidas,
 // duración) solo vivía en el tooltip de ApexCharts, sin vía de teclado.
-// «Ver datos» despliega una tabla con las mismas ejecuciones; la salida larga
-// se corta con marca y se abre entera con Enter. Tipografía según G01: fecha
+// «Ver datos» despliega una tabla con las mismas ejecuciones. Tipografía según G01: fecha
 // (marca de tiempo compacta en su celda, clase 8; 🔴 de la tanda
 // wf_5fd58e73-9a6 sobre cb47239), retcode, duración y salidas en Mono.
 import { describe, it, expect, vi, afterEach } from "vitest";
@@ -11,10 +10,10 @@ import { createI18n } from "vue-i18n";
 import messages from "@/i18n";
 import CheckGraph from "@/components/graphs/CheckGraph.vue";
 
-const LARGA = "x".repeat(80);
+const GUARDADA = "x".repeat(60);
 const HISTORIA = [
   { x: "2026-12-10T10:00:00Z", y: 0, results: { retcode: 0, stdout: "ok", errout: "", execution_time: 1.25 } },
-  { x: "2026-12-10T11:00:00Z", y: 1, results: { retcode: 2, stdout: LARGA, errout: "fallo", execution_time: 3.5 } },
+  { x: "2026-12-10T11:00:00Z", y: 1, results: { retcode: 2, stdout: GUARDADA, errout: "fallo", execution_time: 3.5 } },
 ];
 
 // jsdom no implementa scrollTo, que el diálogo de Quasar llama al abrir.
@@ -64,18 +63,17 @@ describe("CheckGraph: tabla «Ver datos»", () => {
     expect(celdas[4].textContent.trim()).toBe("fallo");
   });
 
-  it("la salida larga se corta con marca y Enter abre el valor entero", async () => {
-    const dialog = await montar();
+  // Enmienda 2026-12-20 de V2-G08: el historial guarda un resumen de 60 caracteres.
+  it("la columna declara el resumen y la celda muestra entero lo guardado, sin marca", async () => {
+    await montar();
     [...document.querySelectorAll("button")].find((b) => /Ver datos|View data|viewData/.test(b.textContent)).click();
     await flushPromises();
-    const corte = document.querySelector(".obs-check-graph__corte");
-    expect(corte.getAttribute("role")).toBe("button");
-    expect(corte.getAttribute("tabindex")).toBe("0");
-    expect(corte.textContent).toBe(`${"x".repeat(60)}...`);
-    corte.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    expect(dialog).toHaveBeenCalledTimes(1);
-    expect(dialog.mock.calls[0][0].message).toContain(LARGA);
-    // la salida corta no es botón ni lleva marca
-    expect(document.querySelectorAll(".obs-check-graph__corte").length).toBe(1);
+    const tabla = document.querySelector(".obs-check-graph__datos");
+    const titulos = [...tabla.querySelectorAll("thead th")].map((t) => t.textContent);
+    expect(titulos[3]).toContain("Salida estándar (primeros 60 caracteres)");
+    expect(titulos[4]).toContain("Salida de error (primeros 60 caracteres)");
+    expect(tabla.querySelectorAll("tbody tr")[1].querySelectorAll("td")[3].textContent.trim()).toBe(GUARDADA);
+    expect(tabla.querySelector("[role=button]")).toBeNull();
+    expect(document.body.textContent).toContain("«Más información»");
   });
 });

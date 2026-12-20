@@ -30,35 +30,6 @@ afterEach(() => {
 });
 
 describe("V2-G08: title con la salida entera", () => {
-  it("CheckGraph: la salida cortada trae el valor completo en su title", async () => {
-    w = mount(CheckGraph, {
-      attachTo: document.body,
-      props: { check: { check_type: "script", readable_desc: "Script", check_result: { id: 7 } } },
-      global: {
-        plugins: [createI18n({ legacy: false, globalInjection: true, locale: "es", messages })],
-        stubs: { apexchart: { template: "<div />" } },
-        mocks: {
-          $axios: {
-            patch: vi.fn().mockResolvedValue({
-              data: [
-                { x: "2026-12-10T10:00:00Z", y: 0, results: { retcode: 0, stdout: "corta", errout: LARGA, execution_time: 1 } },
-              ],
-            }),
-          },
-          $store: { getters: { formatDate: (v) => v } },
-        },
-      },
-    });
-    w.vm.show();
-    await flushPromises();
-    [...document.querySelectorAll("button")].find((b) => /Ver datos/.test(b.textContent)).click();
-    await flushPromises();
-    const cortes = document.querySelectorAll(".obs-check-graph__corte");
-    expect(cortes.length).toBe(1);
-    expect(cortes[0].textContent.trim()).toBe("y".repeat(60) + "...");
-    expect(cortes[0].getAttribute("title")).toBe(LARGA);
-  });
-
   it("ChecksTab: salidaCortada devuelve el valor entero solo si hubo corte", () => {
     const s = fuente("components/agents/ChecksTab.vue");
     expect(s).toMatch(/:title="salidaCortada\(props\.row\.check_result\)"/);

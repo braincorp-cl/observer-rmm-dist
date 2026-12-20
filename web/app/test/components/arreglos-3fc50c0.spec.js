@@ -143,15 +143,10 @@ describe("V2-G08", () => {
     const t = [...document.querySelectorAll(".obs-check-graph__datos tbody td")].map((td) => td.textContent.trim());
     return { t, nota: document.body.textContent.includes("primeros 60 caracteres") };
   }
-  it("una salida que llega al tope del servidor se marca y se explica", async () => {
+  it("la salida guardada va entera y sin marca, y la nota explica el resumen", async () => {
     const r = await grafico({ retcode: 0, stdout: "x".repeat(60), stderr: "", execution_time: 1 });
-    expect(r.t).toContain(`${"x".repeat(60)}…`);
+    expect(r.t).toContain("x".repeat(60));
     expect(r.nota).toBe(true);
-  });
-  it("una salida corta va sin marca ni nota", async () => {
-    const r = await grafico({ retcode: 0, stdout: "x".repeat(59), stderr: "", execution_time: 1 });
-    expect(r.t).toContain("x".repeat(59));
-    expect(r.nota).toBe(false);
   });
   it("la salida de error sale de la clave que escribe el servidor", async () => {
     const r = await grafico({ retcode: 1, stdout: "", stderr: "fallo real", execution_time: 1 });

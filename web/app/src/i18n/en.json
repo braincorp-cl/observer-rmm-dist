@@ -2696,7 +2696,8 @@
     "appliedToWorkstations": "Applied to Workstations"
   },
   "checkGraph": {
-    "serverCut": "The server keeps the first {n} characters of each output; those that reach that length end in “…”. The full output of the latest run is under “More information” of the check.",
+    "serverCut": "The history keeps a summary: the first {n} characters of each output. The full output of the latest run is under “More information” of the check.",
+    "colFirstChars": "{col} (first {n} characters)",
     "close": "Close",
     "noData": "No Data",
     "title": "{desc} history",
@@ -2714,8 +2715,6 @@
     "passing": "Passing",
     "failing": "Failing",
     "returnCode": "Return Code: ",
-    "stdOut": "Std Out: ",
-    "errOut": "Err Out: ",
     "executionTime": "Execution Time: ",
     "download": "Download chart",
     "downloadSvg": "Download SVG",

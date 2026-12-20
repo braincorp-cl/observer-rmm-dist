@@ -106,29 +106,8 @@
           flat
           :pagination="{ rowsPerPage: 25 }"
           :rows-per-page-options="[25, 50, 100]"
-        >
-          <template #body-cell="props">
-            <q-td :props="props">
-              <!-- V2-G08: la salida se corta a 60 con marca y su valor entero
-                   se abre con clic, Enter o Espacio; además va en el title
-                   (🔴 tanda wf_04a4bb5f-596: el diálogo no es su tooltip). -->
-              <span
-                v-if="SALIDAS.includes(props.col.name) && props.value && props.value.length > 60"
-                role="button"
-                tabindex="0"
-                class="text-primary obs-check-graph__corte"
-                style="cursor: pointer; text-decoration: underline"
-                :title="props.value"
-                @click="verValor(props.col.label, props.value)"
-                @keydown.enter.prevent="verValor(props.col.label, props.value)"
-                @keydown.space.prevent="verValor(props.col.label, props.value)"
-                >{{ truncateText(props.value, 60) }}</span
-              >
-              <span v-else>{{ conMarcaDeCorte(props.col.name, props.value) }}</span>
-            </q-td>
-          </template>
-        </q-table>
-        <div v-if="hayCorteServidor" class="text-caption obs-text-muted q-mt-sm">
+        />
+        <div v-if="guardaResumen" class="text-caption obs-text-muted q-mt-sm">
           {{ $t("checkGraph.serverCut", { n: LARGO_SERVIDOR }) }}
         </div>
       </q-card-section>
@@ -138,7 +117,6 @@
 <script>
 import VueApexCharts from "vue3-apexcharts";
 import { getCssVar } from "quasar";
-import { truncateText } from "@/utils/format";
 
 // 046 (UI-D02): los colores del gráfico salen de los tokens del tema y no de
 // hex literales (el azul previo al rebranding y el rojo/ámbar de Quasar no
@@ -185,10 +163,9 @@ export default {
       history: [],
       results: [],
       verDatos: false,
-      SALIDAS: ["stdout", "errout", "resultado"],
-      // 🔴 V2-G08 (tanda wf_f8895506-9ae sobre 3fc50c0): el servidor guarda solo los
-      // primeros 60 caracteres de cada salida (checks/models.py). Sin marca, una
-      // salida cortada se leía como entera.
+      // V2-G08 (enmienda 2026-12-20, decisión del usuario): el historial guarda un
+      // RESUMEN, los primeros 60 caracteres de cada salida (checks/models.py). La
+      // columna y una nota lo declaran; la celda muestra entero lo guardado.
       LARGO_SERVIDOR: 60,
       timeFilter: 1,
       chartOptions: {
@@ -258,10 +235,9 @@ export default {
     },
     // 050 (lote AD): las MISMAS ejecuciones que pinta el gráfico (history y
     // results son la misma respuesta), en filas para la tabla «Ver datos».
-    hayCorteServidor() {
-      return this.filasDatos.some((f) =>
-        this.SALIDAS.some((c) => this.llegaAlTope(f[c])),
-      );
+    // Los otros tipos guardan un porcentaje o un conteo, no una salida.
+    guardaResumen() {
+      return ["script", "ping", "winsvc"].includes(this.check.check_type);
     },
     filasDatos() {
       return (this.results || []).map((r, i) => {
@@ -310,14 +286,22 @@ export default {
             classes: "mono",
             format: (v) => (v === null || v === undefined ? "—" : this.$t("scriptOutput.secondsValue", { n: v })),
           },
-          { name: "stdout", label: this.$t("checkGraph.colStdOut"), field: "stdout", align: "left", classes: "mono" },
-          { name: "errout", label: this.$t("checkGraph.colErrOut"), field: "errout", align: "left", classes: "mono" },
+          { name: "stdout", label: this.rotuloDeSalida(this.$t("checkGraph.colStdOut")), field: "stdout", align: "left", classes: "mono" },
+          { name: "errout", label: this.rotuloDeSalida(this.$t("checkGraph.colErrOut")), field: "errout", align: "left", classes: "mono" },
         ];
       }
       return [
         fecha,
         { name: "valor", label: this.$t("checkGraph.colValue"), field: "y", align: "right", classes: "mono" },
-        { name: "resultado", label: this.$t("checkGraph.colResult"), field: "resultado", align: "left", classes: "mono" },
+        {
+          name: "resultado",
+          label: this.guardaResumen
+            ? this.rotuloDeSalida(this.$t("checkGraph.colResult"))
+            : this.$t("checkGraph.colResult"),
+          field: "resultado",
+          align: "left",
+          classes: "mono",
+        },
       ];
     },
     title() {
@@ -358,24 +342,8 @@ export default {
     },
   },
   methods: {
-    truncateText,
-    // 050 (lote AD): valor entero de una salida, en un diálogo con <pre> Mono
-    // (clase 16). Se escapa: es salida cruda del agente.
-    llegaAlTope(valor) {
-      return typeof valor === "string" && valor.length === this.LARGO_SERVIDOR;
-    },
-    conMarcaDeCorte(columna, valor) {
-      return this.SALIDAS.includes(columna) && this.llegaAlTope(valor)
-        ? `${valor}…`
-        : valor;
-    },
-    verValor(titulo, valor) {
-      this.$q.dialog({
-        title: titulo,
-        message: `<pre class="mono q-ma-none obs-pliega" style="white-space: pre-wrap">${escapeHtml(valor)}</pre>`,
-        html: true,
-        style: "min-width: 50vw; max-width: 90vw",
-      });
+    rotuloDeSalida(rotulo) {
+      return this.$t("checkGraph.colFirstChars", { col: rotulo, n: this.LARGO_SERVIDOR });
     },
     getChartData() {
       this.$q.loading.show();
@@ -537,12 +505,14 @@ export default {
               escapeHtml(this.results[dataPointIndex].results.retcode) +
               "</span><br/>";
             formatted +=
-              this.$t("checkGraph.stdOut") +
+              this.rotuloDeSalida(this.$t("checkGraph.colStdOut")) +
+              ": " +
               '<pre class="mono q-ma-none">' +
               escapeHtml(this.results[dataPointIndex].results.stdout) +
               "</pre>";
             formatted +=
-              this.$t("checkGraph.errOut") +
+              this.rotuloDeSalida(this.$t("checkGraph.colErrOut")) +
+              ": " +
               '<pre class="mono q-ma-none">' +
               escapeHtml(
                 this.results[dataPointIndex].results.stderr ||

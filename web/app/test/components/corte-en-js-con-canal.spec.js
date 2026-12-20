@@ -85,10 +85,8 @@ const ESPERADO = {
   // clic, Enter o Espacio. Desde el 2026-12-17 (🔴 tanda wf_04a4bb5f-596 sobre
   // 8c25212) lleva además el valor entero en el title (salidaCortada).
   "components/agents/ChecksTab.vue": ["salida"],
-  // CheckGraph entró el 2026-12-12 (lote AD, tabla «Ver datos»): stdout,
-  // errout y resultado se cortan a 60; el canal es verValor (diálogo con el
-  // valor entero), con clic, Enter o Espacio, y desde el 2026-12-17 el title.
-  "components/graphs/CheckGraph.vue": ["props.value"],
+  // CheckGraph salió el 2026-12-20 (enmienda de V2-G08): muestra entero el
+  // resumen de 60 caracteres que guarda el servidor y la columna lo declara.
   // ServicesManager salió el 2026-12-09 (F4 del lote X sobre 2e0db1a).
 };
 

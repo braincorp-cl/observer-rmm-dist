@@ -1,6 +1,11 @@
 <template>
   <q-dialog ref="dialogRef" @hide="onDialogHide" persistent>
-    <q-card class="q-dialog-plugin" style="width: 65vw; min-width: 65vw">
+    <!-- V2-G08 (sondas de afb9e8c): a 1024, 65vw son 665 px y el rótulo «Ejecutar en
+         semanas» quedaba en «Ejecutar en sema…»; con 720 entra entero. -->
+    <q-card
+      class="q-dialog-plugin"
+      style="width: 65vw; min-width: max(65vw, min(720px, 95vw))"
+    >
       <q-bar>
         {{
           task

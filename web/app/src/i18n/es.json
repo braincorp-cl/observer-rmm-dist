@@ -2696,7 +2696,8 @@
     "appliedToWorkstations": "Aplicada a Estaciones de Trabajo"
   },
   "checkGraph": {
-    "serverCut": "El servidor guarda los primeros {n} caracteres de cada salida; las que llegan a ese largo terminan en «…». La salida completa de la última ejecución está en «Más información» del chequeo.",
+    "serverCut": "El historial guarda un resumen: los primeros {n} caracteres de cada salida. La salida completa de la última ejecución está en «Más información» del chequeo.",
+    "colFirstChars": "{col} (primeros {n} caracteres)",
     "close": "Cerrar",
     "noData": "Sin datos",
     "title": "Historial de {desc}",
@@ -2714,8 +2715,6 @@
     "passing": "Correcto",
     "failing": "Con fallo",
     "returnCode": "Código de retorno: ",
-    "stdOut": "Salida estándar: ",
-    "errOut": "Salida de error: ",
     "executionTime": "Tiempo de ejecución: ",
     "download": "Descargar gráfico",
     "downloadSvg": "Descargar SVG",
