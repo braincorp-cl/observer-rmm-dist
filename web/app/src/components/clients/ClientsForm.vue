@@ -42,7 +42,7 @@
             clearable
             v-model.number="state.erase_attachment_retention_days"
             :label="$t('erase.retention.label')"
-            :hint="retentionHint"
+            bottom-slots
             :rules="[
               (val) =>
                 val === null ||
@@ -51,7 +51,21 @@
                 val >= retentionFloor ||
                 $t('erase.retention.floorError', { days: retentionFloor }),
             ]"
-          />
+          >
+            <!-- V2-G01 (enmienda 2026-12-19 c): rótulo en Archivo, plazo en Mono. -->
+            <template #hint>
+              <i18n-t
+                v-if="retentionInherited"
+                keypath="erase.retention.inherited"
+                tag="span"
+              >
+                <template #value>
+                  <span class="mono">{{ retentionInherited }}</span>
+                </template>
+              </i18n-t>
+              <template v-else>{{ $t("erase.retention.hint") }}</template>
+            </template>
+          </q-input>
         </q-card-section>
 
         <div class="q-pl-sm text-h6" v-if="customFields.length > 0">
@@ -119,11 +133,11 @@ export default {
     // modelo y, al leer, en `resolve_attachment_retention()`.
     const retentionFloor = 366;
     const inheritedRetention = ref(null);
-    const retentionHint = computed(() =>
+    const retentionInherited = computed(() =>
       state.value.erase_attachment_retention_days == null &&
       inheritedRetention.value != null
-        ? t("erase.retention.inherited", { days: inheritedRetention.value })
-        : t("erase.retention.hint"),
+        ? t("erase.retention.inheritedDays", { days: inheritedRetention.value })
+        : "",
     );
 
     async function submit() {
@@ -194,7 +208,7 @@ export default {
       custom_fields,
       loading,
       retentionFloor,
-      retentionHint,
+      retentionInherited,
 
       // methods
       submit,

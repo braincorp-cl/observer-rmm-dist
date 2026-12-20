@@ -38,7 +38,8 @@ describe("V2-G01", () => {
   });
   it("clase 16: el detalle crudo de custodia va en Mono (la nota libre, desde 7cd15f3, en Archivo)", () => {
     const s = fuente("components/agents/AssetCustodyTimeline.vue");
-    expect(s).toMatch(/<span class="mono">\{\{ par\.prefijo \}\}<\/span/);
+    // Enmienda G01 2026-12-19 c: la clave es rótulo (Archivo); el valor va en Mono.
+    expect(s).toMatch(/<span>\{\{ par\.prefijo \}\}<\/span/);
   });
   it("clase 5: el nombre en el explorador de archivos va en Mono", () => {
     expect(fuente("components/FileBrowser.vue")).toMatch(/class="obs-rej__host mono"/);

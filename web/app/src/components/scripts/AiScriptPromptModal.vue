@@ -24,17 +24,14 @@
       </q-card-section>
 
       <q-card-section class="q-pt-none">
-        <!-- 🔴 050 (G08, 15.ª corrida): acá vivía un `<div>` suelto con el
-             prefijo más un «…» pegado (`lead`), para que se leyera como la
-             entrada de la frase que el operador continúa. Pero ese «…» es
-             INDISTINGUIBLE, para quien lee y para el detector, de la marca de
-             un texto recortado: terminaba en U+2026 con `scrollWidth ==
-             clientWidth` y sin ningún canal (ni title, ni aria, ni tooltip).
-             🔑 La relación «este texto sigue en ese campo» es ESTRUCTURAL, no
-             tipográfica: el prefijo es el rótulo del campo que se completa, y
-             como rótulo de `q-input` se lee sin ambigüedad y no necesita
-             glifo. Sigue siendo el MISMO texto que `submit()` antepone, así
-             que tampoco hay dos redacciones que mantener. -->
+        <!-- V2-S05 (tanda wf_1cd2b637-25a sobre 518b384): el prefijo vuelve a ser el
+             texto de v1 sobre un campo sin rótulo; como rótulo del campo, además,
+             Quasar dejaba el área de texto en 30 px en vez de 180.
+             V2-G08 (15.ª corrida): sin el «…» que v1 le pegaba, que se lee como la
+             marca de un texto recortado. Es el MISMO texto que `submit()` antepone. -->
+        <div :id="prefijoId" class="text-body2 text-weight-medium q-mb-sm">
+          {{ prefix.trim() }}
+        </div>
         <q-input
           v-model="promptText"
           type="textarea"
@@ -44,8 +41,7 @@
           counter
           maxlength="2000"
           input-class="ai-prompt-textarea"
-          :label="prefix.trim()"
-          stack-label
+          :aria-labelledby="prefijoId"
           :placeholder="$t('aiScriptPrompt.placeholder')"
           @keydown.ctrl.enter.prevent="submit"
           @keydown.meta.enter.prevent="submit"
@@ -113,6 +109,8 @@ const { dialogRef, onDialogHide, onDialogOK, onDialogCancel } =
   useDialogPluginComponent();
 
 const { t } = useI18n();
+
+const prefijoId = "ai-script-prompt-prefijo";
 
 const promptText = ref("");
 const hasText = computed(() => !!promptText.value.trim());

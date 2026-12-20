@@ -1481,7 +1481,9 @@ svg.q-spinner
 // La acción principal va rellena en teal: en el pie, el último botón plano cuando
 // no hay ya uno relleno (QDialogPlugin pinta OK y Cancelar iguales; los diálogos
 // heredados declaran el principal plano).
-.q-dialog .q-card__actions:not(:has(.bg-primary)) > .q-btn--flat:last-child:not(:first-child)
+// 🔴 V2-S05 (tanda wf_1cd2b637-25a sobre 518b384): en «Viendo …» (guion en solo lectura)
+// no hay Guardar y el último botón es Cancelar: `.obs-btn-secundario` lo deja fuera.
+.q-dialog .q-card__actions:not(:has(.bg-primary)) > .q-btn--flat:last-child:not(:first-child):not(.obs-btn-secundario)
   background: var(--q-primary) !important
   color: var(--obs-on-brand) !important
   font-weight: 600

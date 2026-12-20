@@ -75,11 +75,13 @@
                    16, en Mono; el rótulo «Detalle:» queda en Archivo.
                    🔴 (tanda wf_9eedcc25-00b sobre 7cd15f3): la clase 16 excluye el
                    texto que escribió una persona; el valor de una clave de texto
-                   libre (motivo, nota, comentario) va en Archivo. -->
+                   libre (motivo, nota, comentario) va en Archivo.
+                   🔴 (tanda wf_1cd2b637-25a sobre 518b384, enmienda 2026-12-19 c): la
+                   clave es el rótulo de su valor y va en Archivo. -->
               <div v-if="hasDetail(ev)" class="text-caption text-grey-7">
                 {{ rotulo("detail")
                 }}<template v-for="par in detailPares(ev)" :key="par.clave"
-                  ><span class="mono">{{ par.prefijo }}</span
+                  ><span>{{ par.prefijo }}</span
                   ><span :class="{ mono: !par.libre }">{{
                     par.valor
                   }}</span></template

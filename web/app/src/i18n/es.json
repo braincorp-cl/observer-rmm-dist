@@ -3736,7 +3736,8 @@
     "retention": {
       "label": "Retención de adjuntos (días)",
       "hint": "Días que se conserva la fotografía de una destrucción y los archivos recuperados de este cliente. El certificado es permanente y no caduca nunca.",
-      "inherited": "Hereda del servidor: {days} días",
+      "inherited": "Hereda del servidor: {value}",
+      "inheritedDays": "{days} días",
       "inheritedHint": "Vacío = hereda el plazo global del servidor. No significa cero días.",
       "floorError": "El mínimo legal es {days} días"
     },

@@ -368,12 +368,15 @@
             <q-item-section thumbnail>
               <q-icon name="fas fa-user" size="xs" />
             </q-item-section>
-            <q-item-section>{{
-              $t("agentTabs.summary.customField", {
-                name: field.name,
-                value: field.value,
-              })
-            }}</q-item-section>
+            <!-- V2-G01 (enmienda 2026-12-19 c): rótulo en Archivo, valor en Mono. -->
+            <q-item-section>
+              <i18n-t keypath="agentTabs.summary.customField" tag="span">
+                <template #name>{{ field.name }}</template>
+                <template #value>
+                  <span :class="{ mono: field.mono }">{{ field.value }}</span>
+                </template>
+              </i18n-t>
+            </q-item-section>
           </q-item>
         </q-list>
       </div>
@@ -445,6 +448,7 @@ import {
 import { notifySuccess } from "@/utils/notify";
 import { fetchCustomFields } from "@/api/core";
 import { esAusente } from "@/utils/ausencia";
+import { valorEnMono } from "@/utils/campo-personalizado";
 
 // ui imports
 import AgentActionMenu from "@/components/agents/AgentActionMenu.vue";
@@ -535,6 +539,7 @@ export default {
           ret.push({
             name: definition.name,
             value: customField.value,
+            mono: valorEnMono(definition.type, customField.value),
           });
         }
       }

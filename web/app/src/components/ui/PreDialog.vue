@@ -14,7 +14,10 @@
       </q-card-section>
 
       <q-card-section class="q-pt-none">
-        <pre class="q-pa-sm">{{ message }}</pre>
+        <!-- V2-G01 (tanda wf_1cd2b637-25a sobre 518b384, enmienda 2026-12-19 d): la salida
+             cruda va en Mono; el mensaje de un evento de Windows es texto de lectura y
+             va en Archivo, igual que la celda que abre este diálogo. -->
+        <pre class="q-pa-sm" :class="{ 'obs-pre--texto': !mono }">{{ message }}</pre>
       </q-card-section>
 
       <q-card-actions align="right">
@@ -42,6 +45,10 @@ const props = defineProps({
     type: String,
     default: "",
   },
+  mono: {
+    type: Boolean,
+    default: true,
+  },
 });
 
 defineEmits([...useDialogPluginComponent.emits]);
@@ -59,5 +66,8 @@ function onOKClick() {
 pre {
   font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   white-space: pre-wrap;
+}
+pre.obs-pre--texto {
+  font-family: inherit;
 }
 </style>

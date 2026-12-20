@@ -273,6 +273,7 @@
         <q-btn
           dense
           flat
+          class="obs-btn-secundario"
           :label="$t('scriptsCommon.cancel')"
           @click="closeEditor"
         />

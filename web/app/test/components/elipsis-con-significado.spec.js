@@ -13,8 +13,7 @@
 // lee —y para el detector— es indistinguible de un recorte.
 //
 // 🔑 La relación «este texto sigue en ese campo» es ESTRUCTURAL, no
-// tipográfica. El prefijo pasó a ser el rótulo del `q-input` que se completa:
-// un rótulo se lee sin ambigüedad y no necesita glifo.
+// tipográfica. El prefijo nombra al `q-input` por `aria-labelledby`, sin glifo.
 //
 // 🪤 Y el censo de la clase destapó un segundo sitio que nadie midió:
 // `AutomationManager.policyMeta` rellenaba el conteo ausente con «…», que
@@ -119,7 +118,7 @@ describe("censo: quién pega una elipsis a un valor", () => {
   });
 });
 
-describe("AiScriptPromptModal: el prefijo es rótulo, no fragmento con glifo", () => {
+describe("AiScriptPromptModal: el prefijo se lee sin glifo de corte", () => {
   let fuente;
   beforeAll(async () => {
     fuente = await readFile(
@@ -133,9 +132,12 @@ describe("AiScriptPromptModal: el prefijo es rótulo, no fragmento con glifo", (
     expect(fuente).not.toMatch(/\{\{ lead \}\}/);
   });
 
-  it("el prefijo entra como rótulo del campo que se completa", () => {
-    expect(fuente).toMatch(/:label="prefix\.trim\(\)"/);
-    expect(fuente).toMatch(/stack-label/);
+  // V2-S05 (tanda wf_1cd2b637-25a sobre 518b384): el prefijo vuelve a ser el texto de
+  // v1 sobre un campo sin rótulo, sin el «…», y nombra al campo por aria-labelledby.
+  it("el prefijo es el texto de v1, sin glifo, y nombra al campo", () => {
+    expect(fuente).toMatch(/\{\{ prefix\.trim\(\) \}\}/);
+    expect(fuente).toMatch(/:aria-labelledby="prefijoId"/);
+    expect(fuente).not.toMatch(/stack-label/);
   });
 
   // El prefijo tiene que seguir siendo EL MISMO texto que se envía: si se

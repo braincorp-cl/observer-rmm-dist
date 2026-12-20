@@ -34,9 +34,11 @@
         <div>
           <i18n-t keypath="customField.defaultValue" tag="span"
             ><template #value
-              ><template v-for="(t, i) in trozos(valorDefecto(field))" :key="i"
-                ><span v-if="t.tok" :class="['obs-token-entero', { mono: esRuta(t.s) }]">{{ t.s }}</span
-                ><template v-else>{{ t.s }}</template></template
+              ><span :class="{ mono: defectoEnMono(field) }"
+                ><template v-for="(t, i) in trozos(valorDefecto(field))" :key="i"
+                  ><span v-if="t.tok" class="obs-token-entero">{{ t.s }}</span
+                  ><template v-else>{{ t.s }}</template></template
+                ></span
               ></template
             ></i18n-t
           >
@@ -47,7 +49,7 @@
     <q-input
       v-else-if="field.type === 'datetime'"
       :aria-labelledby="rotuloId"
-      :hint="hintText(field) || undefined"
+      :bottom-slots="!!valorDefecto(field)"
       ref="input"
       type="datetime-local"
       dense
@@ -56,7 +58,17 @@
       @update:model-value="(value) => $emit('update:modelValue', value)"
       :rules="[...validationRules]"
       reactive-rules
-    />
+    >
+      <template v-if="valorDefecto(field)" #hint>
+        <i18n-t keypath="customField.defaultValue" tag="span"
+          ><template #value
+            ><span :class="{ mono: defectoEnMono(field) }">{{
+              valorDefecto(field)
+            }}</span></template
+          ></i18n-t
+        >
+      </template>
+    </q-input>
 
     <q-select
       v-else-if="field.type === 'single' || field.type === 'multiple'"
@@ -78,6 +90,8 @@
 </template>
 
 <script>
+import { valorPorDefectoEnMono } from "@/utils/campo-personalizado";
+
 export default {
   name: "CustomField",
   props: ["field", "modelValue"],
@@ -95,11 +109,10 @@ export default {
         .filter((x) => x !== "")
         .map((x) => ({ s: x, tok: !/\s/.test(x) }));
     },
-    // V2-G01 (tanda 2b64e0f): una ruta dentro del aviso (C:\ProgramData\…,
-    // \\servidor\share, /etc/…) es un valor (clase 5) y va en Mono; el resto
-    // del aviso es frase y sigue en Archivo.
-    esRuta(tok) {
-      return /^[A-Za-z]:[\\/]|^\\\\|^\/[^\s/]|[\\]/.test(tok);
+    // V2-G01 (tanda wf_1cd2b637-25a sobre 518b384, enmienda 2026-12-19 c): el rótulo
+    // del aviso va en Archivo y su valor en Mono, como en la celda de Ajustes.
+    defectoEnMono(field) {
+      return valorPorDefectoEnMono(field.type, this.valorDefecto(field));
     },
     validate(...args) {
       return this.$refs.input.validate(...args);

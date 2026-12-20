@@ -117,11 +117,10 @@
         <q-td
           v-else
           :class="{
-            mono:
-              props.row.type !== 'single' &&
-              !/^\d{4}-\d{2}-\d{2}$/.test(
-                String(props.row.default_value_string || '').trim(),
-              ),
+            mono: valorPorDefectoEnMono(
+              props.row.type,
+              props.row.default_value_string,
+            ),
           }"
         >
           <!-- 🟡 050 V2-G06 (lote X sobre 2e0db1a, F4): el valor por defecto se
@@ -143,6 +142,7 @@
 import CustomFieldsForm from "@/components/modals/coresettings/CustomFieldsForm.vue";
 import mixins from "@/mixins/mixins";
 import { mixinRejillaTabla } from "@/composables/rejillaTabla";
+import { valorPorDefectoEnMono } from "@/utils/campo-personalizado";
 
 export default {
   name: "CustomFieldsTable",
@@ -209,6 +209,7 @@ export default {
     },
   },
   methods: {
+    valorPorDefectoEnMono,
     editCustomField(field) {
       this.$q
         .dialog({

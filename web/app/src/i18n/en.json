@@ -3736,7 +3736,8 @@
     "retention": {
       "label": "Attachment retention (days)",
       "hint": "Days the destruction photo and this client's retrieved files are kept. The certificate is permanent and never expires.",
-      "inherited": "Inherits from server: {days} days",
+      "inherited": "Inherits from server: {value}",
+      "inheritedDays": "{days} days",
       "inheritedHint": "Empty = inherits the server-wide period. It does not mean zero days.",
       "floorError": "The legal minimum is {days} days"
     },

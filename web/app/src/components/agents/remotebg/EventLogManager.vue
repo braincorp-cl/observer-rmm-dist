@@ -239,6 +239,7 @@ export default {
         componentProps: {
           dialogStyle: "width: 85vw; max-width: 90vw",
           message: message,
+          mono: false,
         },
       });
     }
