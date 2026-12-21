@@ -1398,10 +1398,17 @@ svg.q-spinner
   min-width: 0
   white-space: normal
   overflow-wrap: break-word
+// 🔴 V2-G06 (tanda wf_2adccb51-c98 sobre 1e65e64): el título de «Restablecer
+// contraseña de {usuario}» con un usuario de 80 caracteres sin espacios es un ítem
+// flex con min-width auto; se ensanchaba a su min-content (882 px) y la tarjeta
+// entera quedaba con scroll horizontal, sin el botón a la vista. Que se encoja y
+// parta solo el token que no cabe. Vale para todo título .text-h6 de diálogo.
 .q-dialog .q-card .text-h6
   font-size: 17px
   font-weight: 600
   line-height: 1.3
+  min-width: 0
+  overflow-wrap: anywhere
 .q-dialog .q-card__actions
   gap: 8px
   padding: 12px 20px

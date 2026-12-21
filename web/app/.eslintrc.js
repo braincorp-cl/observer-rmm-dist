@@ -208,6 +208,7 @@ module.exports = {
         // Ola 8a: widgets compartidos ui/ (2 sin texto entran limpios al gate).
         "src/components/ui/ConfirmDialog.vue",
         "src/components/ui/CustomField.vue",
+        "src/components/ui/ValorCampo.vue",
         "src/components/ui/DialogWrapper.vue",
         "src/components/ui/ExportTableBtn.vue",
         "src/components/ui/IntegrationsContextMenu.vue",

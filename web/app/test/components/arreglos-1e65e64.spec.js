@@ -1,4 +1,4 @@
-// 050: violaciones de la tanda wf_2adccb51-c98 sobre 1e65e64 (V2-G01 y V2-G05).
+// 050: violaciones de la tanda wf_2adccb51-c98 sobre 1e65e64 (V2-G01, V2-G05 y V2-G06).
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
@@ -115,6 +115,19 @@ describe("V2-G05: el tipo de un valor del Registro no usa rojo", () => {
   it("los íconos de tipo van en gris", () => {
     expect(lee("components/agents/remotebg/RegistryManager.vue")).toMatch(
       /\.registry-icon \{[^}]*filter: grayscale\(1\);/,
+    );
+  });
+});
+
+describe("V2-G06: un título de diálogo con un dato largo no ensancha la tarjeta", () => {
+  it("todo .text-h6 de diálogo se encoge y parte el token que no cabe", () => {
+    expect(lee("css/app.sass")).toMatch(
+      /\.q-dialog \.q-card \.text-h6\n(?: {2}.*\n)*? {2}min-width: 0\n {2}overflow-wrap: anywhere/,
+    );
+  });
+  it("«Restablecer contraseña» deja el título en la misma línea que la X", () => {
+    expect(lee("components/modals/admin/UserResetPasswordForm.vue")).toContain(
+      '<div class="text-h6 col">',
     );
   });
 });

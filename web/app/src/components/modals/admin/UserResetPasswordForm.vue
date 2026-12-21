@@ -3,7 +3,7 @@
     <q-card style="width: 60vw">
       <q-form ref="form" @submit="onSubmit">
         <q-card-section class="row items-center">
-          <div class="text-h6">
+          <div class="text-h6 col">
             {{ $t("userResetPassword.title", { username: user.username }) }}
           </div>
           <q-space />
@@ -27,7 +27,9 @@
                   dense
                   :icon="isPwd ? 'visibility_off' : 'visibility'"
                   :aria-label="
-                    isPwd ? $t('userResetPassword.showPassword') : $t('userResetPassword.hidePassword')
+                    isPwd
+                      ? $t('userResetPassword.showPassword')
+                      : $t('userResetPassword.hidePassword')
                   "
                   :aria-pressed="String(!isPwd)"
                   @click="isPwd = !isPwd"
