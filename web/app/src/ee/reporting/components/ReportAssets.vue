@@ -10,10 +10,13 @@
           }}</q-tooltip>
         </q-btn>
       </q-bar>
+      <!-- V2-G06 (lote AZ sobre 60f931d): la barra del diálogo mide 56 px
+           (app.sass, `.q-dialog .q-card > .q-bar`), no 32: la tarjeta medía 781 en
+           757 y los paneles quedaban 24 px bajo el borde. -->
       <FileBrowser
         ref="fileBrowser"
         :nodes="nodes"
-        :height="`${$q.screen.height - 32}px`"
+        :height="`${$q.screen.height - 56}px`"
         :loading="isLoading"
         @lazy-load="loadAssets"
       >

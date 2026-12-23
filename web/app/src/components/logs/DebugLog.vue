@@ -14,14 +14,19 @@
         <q-tooltip>{{ $t("debugLog.close") }}</q-tooltip>
       </q-btn>
     </q-bar>
-    <q-table
+    <!-- V2-G06 (lote AZ sobre 60f931d): como diálogo (modal) la barra mide 56 px
+           (app.sass, `.q-dialog .q-card > .q-bar`), no 33: con 27 filas la tarjeta
+           medía 780 en 757 y la paginación quedaba bajo el borde. -->
+      <q-table
       :table-class="{
         'table-bgcolor': !$q.dark.isActive,
         'table-bgcolor-dark': $q.dark.isActive,
       }"
       class="tabs-tbl-sticky"
       :style="{
-        'max-height': tabHeight ? tabHeight : `${$q.screen.height - 33}px`,
+        'max-height': tabHeight
+          ? tabHeight
+          : `${$q.screen.height - (modal ? 56 : 33)}px`,
       }"
       :rows="debugLog"
       :columns="columns"

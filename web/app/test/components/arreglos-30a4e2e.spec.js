@@ -46,6 +46,18 @@ describe("V2-G06: «Editando rol» y «Administración de usuarios» caben en la
   });
 });
 
+describe("V2-G06 (lote AZ): Auditoría, Depuración y Recursos descuentan la barra de 56 px", () => {
+  it.each(["components/logs/AuditManager.vue", "components/logs/DebugLog.vue"])("%s", (p) => {
+    const f = lee(p);
+    expect(f).toContain("${$q.screen.height - (modal ? 56 : 33)}px");
+    expect(f).not.toMatch(/tabHeight \? tabHeight : `\$\{\$q\.screen\.height - 33\}px`/);
+  });
+  it("ReportAssets", () => {
+    const f = lee("ee/reporting/components/ReportAssets.vue");
+    expect(f).toContain(':height="`${$q.screen.height - 56}px`"');
+  });
+});
+
 describe("V2-G08: el tooltip del gráfico declara el resumen guardado en ping y winsvc", () => {
   const f = lee("components/graphs/CheckGraph.vue");
   it("ping y la rama genérica con resumen anteponen el rótulo de primeros N caracteres", () => {
