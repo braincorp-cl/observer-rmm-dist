@@ -29,12 +29,15 @@
           v-bind:style="$q.screen.lt.sm ? { width: '80%' } : { width: '30%' }"
         >
           <q-card-section class="text-center q-pt-lg">
+            <!-- V2-G05 (tanda wf_e5c0f4b6-f20 sobre 30a4e2e; decisión del usuario,
+                 23-dic): la marca del producto no es un estado, va en gris con
+                 .obs-brand-mark como en Scripts y en el desplegable. -->
             <img
               :src="productMark"
               alt=""
               width="56"
               height="56"
-              class="obs-verify__mark"
+              class="obs-verify__mark obs-brand-mark"
             />
             <h1 class="obs-page__title ellipsis">Observer RMM</h1>
             <div class="obs-verify__lead">{{ $t("erase.verify.title") }}</div>

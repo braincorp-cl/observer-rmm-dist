@@ -14,6 +14,12 @@ describe("V2-G05: la marca de un script integrado va en gris también en el desp
   });
 });
 
+describe("V2-G05: la marca del producto en el portal de verificación va en gris", () => {
+  it("img.obs-verify__mark lleva .obs-brand-mark", () => {
+    expect(lee("views/VerifyCertificateView.vue")).toContain('class="obs-verify__mark obs-brand-mark"');
+  });
+});
+
 describe("V2-G06: el pie de «Nuevo fragmento» queda dentro de la ventana", () => {
   const f = lee("components/scripts/ScriptSnippetFormModal.vue");
   it("la tarjeta es una columna y el editor toma el alto que sobra", () => {
