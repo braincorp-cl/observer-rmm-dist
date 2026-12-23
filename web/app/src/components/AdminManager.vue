@@ -1,5 +1,15 @@
 <template>
-  <q-card style="width: 65vw; max-width: 70vw; min-height: 50vh">
+  <!-- V2-G06 (tanda wf_e5c0f4b6-f20 sobre 30a4e2e): con 65vw la tabla (929 px)
+       no cabía a 1024, 1280 ni 1440 y «Último acceso desde» quedaba fuera de
+       alcance. La tarjeta crece hasta 1000 px sin pasar el margen del diálogo. -->
+  <q-card
+    style="
+      width: 65vw;
+      min-width: min(1000px, calc(100vw - 48px));
+      max-width: calc(100vw - 48px);
+      min-height: 50vh;
+    "
+  >
     <q-bar>
       <q-btn
         ref="refresh"

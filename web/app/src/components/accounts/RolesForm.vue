@@ -1,6 +1,11 @@
 <template>
   <q-dialog ref="dialogRef" @hide="onDialogHide">
-    <q-card style="min-width: 75vw; max-heigth: 75vh" class="q-dialog-plugin">
+    <!-- V2-G06 (tanda wf_e5c0f4b6-f20 sobre 30a4e2e): el cuerpo tenía alto fijo de
+         70vh y la tarjeta no lo descontaba (el `max-heigth` nunca aplicó): medía
+         739 en 707 y el pie quedaba bajo el borde (703..764 con la tarjeta en 733),
+         sin rueda que lo trajera. Ahora tarjeta y formulario son columnas y el
+         cuerpo toma el alto que sobra, con 70vh como techo. -->
+    <q-card style="min-width: 75vw" class="q-dialog-plugin column no-wrap">
       <q-bar>
         {{
           localRole ? $t("rolesForm.titleEditing") : $t("rolesForm.titleAdding")
@@ -8,7 +13,12 @@
         <q-space />
         <q-btn dense flat icon="close" v-close-popup />
       </q-bar>
-      <q-form ref="form" @submit="onSubmit">
+      <q-form
+        ref="form"
+        class="column no-wrap col"
+        style="min-height: 0"
+        @submit="onSubmit"
+      >
         <q-card-section class="row">
           <q-input
             :label="$t('rolesForm.roleName')"
@@ -19,7 +29,10 @@
             :rules="[(val) => !!val || $t('rolesForm.required')]"
           />
         </q-card-section>
-        <q-card-section class="scroll" style="height: 70vh">
+        <q-card-section
+          class="scroll col"
+          style="min-height: 0; max-height: 70vh"
+        >
           <!-- Permissions -->
           <div class="text-subtitle2">{{ $t("rolesForm.secSuperUser") }}</div>
           <q-separator />

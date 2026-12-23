@@ -24,6 +24,22 @@ describe("V2-G06: el pie de «Nuevo fragmento» queda dentro de la ventana", () 
   });
 });
 
+describe("V2-G06: «Editando rol» y «Administración de usuarios» caben en la ventana", () => {
+  it("RolesForm: tarjeta y formulario en columna, cuerpo flexible con techo de 70vh", () => {
+    const f = lee("components/accounts/RolesForm.vue");
+    expect(f).toContain('class="q-dialog-plugin column no-wrap"');
+    expect(f).toMatch(/class="column no-wrap col"\s+style="min-height: 0"/);
+    expect(f).toMatch(/class="scroll col"\s+style="min-height: 0; max-height: 70vh"/);
+    expect(f).not.toContain('style="height: 70vh"');
+    expect(f).toContain('<q-card style="min-width: 75vw" class="q-dialog-plugin column no-wrap">');
+  });
+  it("AdminManager: la tarjeta crece hasta 1000 px sin pasar el margen del diálogo", () => {
+    const f = lee("components/AdminManager.vue");
+    expect(f).toContain("min-width: min(1000px, calc(100vw - 48px));");
+    expect(f).toContain("max-width: calc(100vw - 48px);");
+  });
+});
+
 describe("V2-G08: el tooltip del gráfico declara el resumen guardado en ping y winsvc", () => {
   const f = lee("components/graphs/CheckGraph.vue");
   it("ping y la rama genérica con resumen anteponen el rótulo de primeros N caracteres", () => {
