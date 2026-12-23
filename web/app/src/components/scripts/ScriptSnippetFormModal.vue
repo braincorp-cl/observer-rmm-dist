@@ -6,7 +6,12 @@
     @show="loadEditor"
     @before-hide="unloadEditor"
   >
-    <q-card class="q-dialog-plugin">
+    <!-- V2-G06 (tanda wf_e5c0f4b6-f20 sobre 30a4e2e): el alto del editor era
+         `screen.height - 132/184`, que no contaba la barra de 56 px: la tarjeta
+         medía 802 en 757 y el pie quedaba bajo el borde a 1024, 1280 y 1440, sin
+         rueda (la toma Monaco). Como en ScriptFormModal: tarjeta en columna y el
+         editor toma el alto que sobra (automaticLayout). -->
+    <q-card class="q-dialog-plugin column no-wrap">
       <q-bar>
         <span class="q-pr-sm">{{ title }}</span>
         <q-space />
@@ -56,10 +61,7 @@
         />
       </div>
 
-      <div
-        ref="snippetEditor"
-        :style="{ height: `${$q.screen.height - editorOffset}px` }"
-      ></div>
+      <div ref="snippetEditor" class="col" style="min-height: 0"></div>
 
       <q-card-actions align="right">
         <q-btn dense flat :label="$t('scriptsCommon.cancel')" v-close-popup />
@@ -153,12 +155,6 @@ const openAIEnabled = computed(() => store.state.openAIIntegrationEnabled);
 // homónimo en el template y siempre es truthy, así que `!snippet` dejaba el
 // botón invisible para siempre. El flag se deriva del prop aquí.
 const isNewSnippet = !props.snippet;
-
-// El botón de borrador con IA ocupa una fila propia sobre el editor: se le
-// descuenta su alto para que Monaco no desborde el diálogo.
-const editorOffset = computed(() =>
-  isNewSnippet && openAIEnabled.value ? 184 : 132,
-);
 
 // snippet form logic
 const snippet: ScriptSnippet = props.snippet

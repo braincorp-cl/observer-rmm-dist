@@ -529,13 +529,19 @@ export default {
               "</span><br/>";
           } else if (this.check.check_type === "ping") {
             // 050 (V2-G01): la salida del ping es salida cruda (clase 16).
+            // V2-G08 (tanda wf_e5c0f4b6-f20 sobre 30a4e2e): el servidor guarda 60
+            // caracteres; el tooltip lo declara como en los chequeos de script.
+            formatted += this.rotuloDeSalida(this.$t("checkGraph.colResult")) + ": ";
             formatted +=
               '<pre class="mono q-ma-none">' +
               escapeHtml(this.results[dataPointIndex].results) +
               "</pre>";
           } else {
             // Dato del agente dentro del HTML del tooltip: escapado como las
-            // otras ramas (lote AO sobre 6fd658b).
+            // otras ramas (lote AO sobre 6fd658b). Si es un resumen guardado
+            // (winsvc), se declara igual que en ping y script.
+            if (this.guardaResumen)
+              formatted += this.rotuloDeSalida(this.$t("checkGraph.colResult")) + ": ";
             formatted += escapeHtml(this.results[dataPointIndex].results);
           }
 

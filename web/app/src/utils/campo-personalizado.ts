@@ -47,27 +47,23 @@ export interface Trozo {
   mono: boolean;
 }
 
-// Trozos de un valor de TEXTO: si el valor entero es de la lista cerrada va todo en
-// Mono (una ruta de Windows puede llevar espacios); si es una frase, cada valor de la
-// lista que trae va en Mono y el resto en Archivo (puntuación pegada incluida).
+// Trozos de un valor de TEXTO. Si el valor entero es de la lista cerrada va todo en
+// Mono (una ruta de Windows puede llevar espacios). Si es una frase, va entera en
+// Archivo aunque traiga una IP o una ruta adentro: la vara de V2-G01 pone «las
+// frases con números» en Archivo, y así la celda, el aviso y el Resumen coinciden
+// con los inputs, que no pueden mezclar familias (tanda wf_e5c0f4b6-f20 sobre 30a4e2e).
+// Los trozos se conservan para que «entero» deje cada palabra en .obs-token-entero.
 export function trozosTexto(valor: unknown): Trozo[] {
   const v = String(valor ?? "");
   const entero = esDedicado(v);
-  const out: Trozo[] = [];
-  for (const p of v.split(/(\s+)/).filter((x) => x !== "")) {
-    if (/^\s+$/.test(p)) out.push({ s: p, esp: true, mono: false });
-    else if (entero) out.push({ s: p, esp: false, mono: true });
-    else {
-      const m = /^([(«"']*)(.*?)([)»"',;:.!?]*)$/.exec(p) as RegExpExecArray;
-      const [, a, n, z] = m;
-      if (n && esDedicado(n)) {
-        if (a) out.push({ s: a, esp: false, mono: false });
-        out.push({ s: n, esp: false, mono: true });
-        if (z) out.push({ s: z, esp: false, mono: false });
-      } else out.push({ s: p, esp: false, mono: false });
-    }
-  }
-  return out;
+  return v
+    .split(/(\s+)/)
+    .filter((x) => x !== "")
+    .map((p) =>
+      /^\s+$/.test(p)
+        ? { s: p, esp: true, mono: false }
+        : { s: p, esp: false, mono: entero },
+    );
 }
 
 export function valorEnMono(tipo: string, valor: unknown): boolean {

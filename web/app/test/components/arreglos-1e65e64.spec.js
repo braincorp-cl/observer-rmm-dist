@@ -47,14 +47,13 @@ describe("V2-G01: en un campo de texto decide el valor, igual en las cuatro ranu
   ])("%s no lo es entero", (v) => {
     expect(valorEnMono("text", v)).toBe(false);
   });
-  it("una frase lleva en Mono solo sus valores, sin la puntuación pegada", () => {
+  // Tanda wf_e5c0f4b6-f20 sobre 30a4e2e: una frase va entera en Archivo aunque
+  // traiga una IP o una ruta (vara de V2-G01: «frases con números» en Archivo).
+  it("una frase va entera en Archivo aunque traiga valores de la lista", () => {
     const t = trozosTexto(
       "Servidor 10.0.0.5, ruta C:\\planillas\\inventario.xlsx es la ficha.",
     );
-    expect(t.filter((x) => x.mono).map((x) => x.s)).toEqual([
-      "10.0.0.5",
-      "C:\\planillas\\inventario.xlsx",
-    ]);
+    expect(t.filter((x) => x.mono)).toEqual([]);
     expect(t.map((x) => x.s).join("")).toBe(
       "Servidor 10.0.0.5, ruta C:\\planillas\\inventario.xlsx es la ficha.",
     );
@@ -78,7 +77,7 @@ describe("V2-G01: en un campo de texto decide el valor, igual en las cuatro ranu
         valor: "C:\\planillas\\inventario.xlsx es la ficha",
       },
     });
-    expect(monos(f)).toEqual(["C:\\planillas\\inventario.xlsx"]);
+    expect(monos(f)).toEqual([]);
     expect(f.text()).toBe("C:\\planillas\\inventario.xlsx es la ficha");
     const a = mount(ValorCampo, {
       props: {
@@ -87,7 +86,7 @@ describe("V2-G01: en un campo de texto decide el valor, igual en las cuatro ranu
         entero: true,
       },
     });
-    expect(monos(a)).toEqual(["C:\\planillas\\inventario.xlsx"]);
+    expect(monos(a)).toEqual([]);
     expect(a.findAll(".obs-token-entero").length).toBe(4);
     expect(
       monos(mount(ValorCampo, { props: { tipo: "number", valor: "42" } })),

@@ -2590,9 +2590,9 @@
     "noValues": "No se encontraron valores",
     "regBinaryDenied": "Acceso denegado para modificar valores REG_BINARY.",
     "confirmKeyDeleteTitle": "Confirmar eliminación de clave",
-    "confirmKeyDeleteMessage": "¿Seguro que quieres eliminar permanentemente esta clave y todas sus subclaves?",
+    "confirmKeyDeleteMessage": "¿Estás seguro de que deseas eliminar permanentemente esta clave y todas sus subclaves?",
     "confirmValueDeleteTitle": "Confirmar eliminación de valor",
-    "confirmValueDeleteMessage": "Eliminar ciertos valores del registro puede causar inestabilidad del sistema. ¿Seguro que quieres eliminar permanentemente este valor?",
+    "confirmValueDeleteMessage": "Eliminar ciertos valores del registro puede causar inestabilidad del sistema. ¿Estás seguro de que deseas eliminar permanentemente este valor?",
     "selectionRequiredTitle": "Selección requerida",
     "selectionRequiredMessage": "Selecciona un subárbol o clave antes de crear una nueva clave.",
     "actionsAria": "Acciones de {name}"

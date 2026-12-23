@@ -1,8 +1,9 @@
 <template>
   <!-- V2-G01 (enmiendas 2026-12-19 c y 2026-12-20): el valor de un campo
        personalizado sale igual en el Resumen, en la tabla de Ajustes y en el aviso
-       «Valor por defecto». En un campo de texto, los valores de la lista cerrada
-       (IP, MAC, versión, URL, ruta) van en Mono y el resto en Archivo. Con
+       «Valor por defecto». En un campo de texto, un valor que entero es de la
+       lista cerrada (IP, MAC, versión, URL, ruta) va en Mono; una frase va entera
+       en Archivo aunque traiga uno adentro (tanda sobre 30a4e2e). Con
        «entero», cada palabra va en .obs-token-entero y no se parte (V2-G06). --><span
     v-if="tipo !== 'text'"
     :class="{ mono: valorEnMono(tipo, valor) }"

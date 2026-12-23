@@ -52,8 +52,12 @@
           side
         >
           {{ scope.opt.cat || "" }}
+          <!-- V2-G05 (tanda wf_e5c0f4b6-f20 sobre 30a4e2e): la marca de un script
+               integrado señala un dato (builtin), no una acción: va en gris con
+               .obs-brand-mark, igual que en la tabla de Scripts. -->
           <img
             v-if="scope.opt.img_right"
+            class="obs-brand-mark"
             :src="scope.opt.img_right"
             style="height: 20px; max-width: 20px"
           />
