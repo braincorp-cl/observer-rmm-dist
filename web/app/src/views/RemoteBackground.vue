@@ -78,7 +78,6 @@ import ProcessManager from "@/components/agents/remotebg/ProcessManager.vue";
 import ServicesManager from "@/components/agents/remotebg/ServicesManager.vue";
 import EventLogManager from "@/components/agents/remotebg/EventLogManager.vue";
 import RegistryManager from "@/components/agents/remotebg/RegistryManager.vue";
-import registryIcon from "../assets/windows-registry.png";
 
 // Clave de i18n por sección (las de las pestañas de la v1, sin renombrar).
 const LABELS = {
@@ -91,13 +90,15 @@ const LABELS = {
 };
 
 // Iconos heredados de las pestañas de la v1 para que cada sección se reconozca.
+// Todos de la misma familia de fuente: gris sin seleccionar y teal al seleccionarse
+// (V2-G05, tanda sobre 59f2e38: la imagen del Registro quedaba cian en reposo).
 const ICONS = {
   terminal: "fas fa-terminal",
   filebrowser: "far fa-folder-open",
   services: "fas fa-cogs",
   processes: "fas fa-chart-area",
   eventlog: "fas fa-clipboard-list",
-  registry: `img:${registryIcon}`,
+  registry: "fas fa-sitemap",
 };
 
 export default {
