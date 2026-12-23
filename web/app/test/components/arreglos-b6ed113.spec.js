@@ -34,3 +34,18 @@ describe("V2-G06: el título y la descripción de un parche recortados se leen a
     expect(f).toContain('@keydown.enter.prevent="showUpdateDetails(props.row)"');
   });
 });
+
+describe("V2-G05: los mosaicos del mapa van en grises (decisión del usuario 23-dic)", () => {
+  it("la capa de mosaicos de Leaflet lleva grayscale(1)", () => {
+    expect(lee("css/app.sass")).toMatch(/\n  \.leaflet-tile-pane\n    filter: grayscale\(1\)\n/);
+  });
+});
+
+describe("V2-G08: las plantillas curadas no cortan el mensaje ni el detalle con «...»", () => {
+  const f = readFileSync(resolve(SRC, "../../../api/observerrmm/ee/reporting/management/commands/load_curated_reports.py"), "utf8");
+  it("Panel de Alertas y Estado de Chequeos muestran el texto entero, con quiebre", () => {
+    expect(f).not.toMatch(/\|\s*truncate\(/);
+    expect(f).toContain("<td style=\"overflow-wrap:anywhere\">{{ a.message or '—' }}</td>");
+    expect(f).toContain("<td style=\"overflow-wrap:anywhere\">{{ c.more_info or '—' }}</td>");
+  });
+});

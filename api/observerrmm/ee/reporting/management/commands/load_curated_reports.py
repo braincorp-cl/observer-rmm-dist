@@ -684,7 +684,7 @@ ALERTAS = (
       <td>{{ a.alert_type }}</td>
       <td>{{ a.agent__site__client__name or '—' }}</td><td>{{ a.agent__site__name or '—' }}</td>
       <td><b>{{ a.agent__hostname or '—' }}</b></td>
-      <td>{{ (a.message or '—') | truncate(80) }}</td>
+      <td style="overflow-wrap:anywhere">{{ a.message or '—' }}</td>
       <td>{% if a.alert_time %}{{ a.alert_time.astimezone(ZoneInfo('America/Santiago')).strftime('%d-%m-%Y %H:%M') }}{% else %}—{% endif %}</td>
     </tr>
   {% endfor %}
@@ -748,7 +748,7 @@ CHEQUEOS = (
   {% for c in data_sources.fallando %}
     <tr><td>{{ c.agent__site__client__name or '—' }}</td><td>{{ c.agent__site__name or '—' }}</td>
       <td><b>{{ c.agent__hostname or '—' }}</b></td><td>{{ c.assigned_check__check_type or '—' }}</td>
-      <td>{{ (c.more_info or '—') | truncate(70) }}</td>
+      <td style="overflow-wrap:anywhere">{{ c.more_info or '—' }}</td>
       <td>{% if c.last_run %}{{ c.last_run.astimezone(ZoneInfo('America/Santiago')).strftime('%d-%m-%Y %H:%M') }}{% else %}—{% endif %}</td></tr>
   {% endfor %}
   </tbody>
