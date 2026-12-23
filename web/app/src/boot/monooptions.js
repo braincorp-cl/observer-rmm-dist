@@ -41,9 +41,17 @@ export default boot(() => {
     pendiente = false;
     document.querySelectorAll(SELECTOR).forEach(marcar);
   };
-  new MutationObserver(() => {
-    if (pendiente) return;
+  // V2-G01 (tanda wf_cac6ae22-99a sobre b6ed113): al cambiar el tema con un menú
+  // abierto, Vue reescribe el `class` del q-menu entero (le suma o le quita
+  // q-menu--dark) y borra la marca puesta a mano. Como ese cambio es de
+  // atributo y no de hijos, nadie volvía a barrer y el menú quedaba en Archivo
+  // hasta cerrarlo. También se vigila el `class` de un q-menu que perdió la marca.
+  const necesita = (r) =>
+    r.type === "childList" ||
+    (r.target.classList && r.target.classList.contains("q-menu") && !r.target.classList.contains(CLASE));
+  new MutationObserver((registros) => {
+    if (pendiente || !registros.some(necesita)) return;
     pendiente = true;
     window.requestAnimationFrame(barrer);
-  }).observe(document.documentElement, { childList: true, subtree: true });
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 });

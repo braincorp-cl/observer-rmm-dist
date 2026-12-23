@@ -252,6 +252,11 @@
             }}</q-td>
             <!-- 046 (UI-I03): el texto recortado se lee completo en el tooltip,
                como en Tareas y Chequeos. -->
+            <!-- 050 (V2-G06, tanda wf_cac6ae22-99a sobre b6ed113): el título y la
+                 descripción se cortan EN CÓDIGO a 50 con «...» y el KB y la versión
+                 solo quedaban en el tooltip del ratón. Con v-dato-tip:padre el foco
+                 (TAB al host, flechas al enlace) abre ese mismo tooltip y el nombre
+                 accesible lleva el texto entero; Enter abre el detalle completo. -->
             <!-- Host enfocable de la fila: la ÚNICA parada de tabulador de la
                tabla. -->
             <q-td
@@ -262,6 +267,7 @@
                 @focus="filaFoco = props.rowIndex"
                 @keydown.enter.prevent="showUpdateDetails(props.row)"
                 @keydown.space.prevent="showUpdateDetails(props.row)"
+                v-dato-tip:padre.opcional="largo(props.row.title)"
                 >{{ truncateText(props.row.title, 50) }}</span
               >
               <q-tooltip v-if="(props.row.title || '').length > 50">{{
@@ -274,6 +280,7 @@
                 class="obs-mgr__link"
                 tabindex="-1"
                 @click.prevent="showUpdateDetails(props.row)"
+                v-dato-tip:padre.opcional="largo(props.row.description)"
                 >{{ truncateText(props.row.description, 50) }}</a
               >
               <q-tooltip v-if="(props.row.description || '').length > 50">{{
@@ -432,6 +439,9 @@ export default {
       loading.value = false;
     }
 
+    // El texto entero solo cuando la celda lo corta (truncateText a 50).
+    const largo = (txt) => ((txt || "").length > 50 ? txt : "");
+
     function showUpdateDetails(update) {
       $q.dialog({
         component: WinUpdateDialog,
@@ -487,6 +497,7 @@ export default {
       showUpdateDetails,
       notifySuccess,
       truncateText,
+      largo,
       formatDate,
     };
   },
