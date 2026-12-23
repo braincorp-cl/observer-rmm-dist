@@ -368,7 +368,11 @@
                  V2-G06 (lote AY sobre 59f2e38): con «entero», una URL o ruta que no
                  cabe en la columna queda entera con scroll propio y no se sale. -->
             <q-item-section>
-              <i18n-t keypath="agentTabs.summary.customField" tag="span">
+              <i18n-t
+                keypath="agentTabs.summary.customField"
+                tag="span"
+                class="obs-cf-valor"
+              >
                 <template #name>{{ field.name }}</template>
                 <template #value>
                   <ValorCampo :tipo="field.tipo" :valor="field.value" entero />

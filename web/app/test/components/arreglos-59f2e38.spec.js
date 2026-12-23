@@ -28,5 +28,8 @@ describe("V2-G06 (lote AY): un token largo no se sale de su columna", () => {
   });
   it("el valor de un campo personalizado del Resumen va con «entero»", () => {
     expect(lee("components/agents/SummaryTab.vue")).toMatch(/<ValorCampo :tipo="field.tipo" :valor="field.value" entero \/>/);
+    // El contenedor del i18n-t lleva el tope: sin él, `.column` (flex-wrap) lo ensancha al token.
+    expect(lee("components/agents/SummaryTab.vue")).toMatch(/keypath="agentTabs.summary.customField"\s+tag="span"\s+class="obs-cf-valor"/);
+    expect(lee("css/app.sass")).toMatch(/\.obs-cf-valor\n  max-width: 100%/);
   });
 });
