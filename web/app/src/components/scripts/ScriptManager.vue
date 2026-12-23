@@ -216,7 +216,7 @@
                     :alt="$t('scriptManager.templateMarkTip')"
                   />{{ props.row.name }}
                 </div>
-                <div class="obs-mgr__desc"><template v-for="(t, i) in trozosTexto(props.row.description)" :key="i"><span v-if="t.nw" class="obs-nowrap">{{ t.s }}</span><template v-else>{{ t.s }}</template></template></div>
+                <div class="obs-mgr__desc"><template v-for="(t, i) in trozosTexto(props.row.description)" :key="i"><span v-if="t.nw" class="obs-nowrap obs-token-entero">{{ t.s }}</span><template v-else>{{ t.s }}</template></template></div>
               </q-td>
               <q-td key="shell" :props="props">{{ props.row.shell }}</q-td>
               <q-td key="supported_platforms" :props="props">{{
@@ -229,7 +229,7 @@
                 ><wbr v-if="i" />{{ parte }}</template></span>
               </q-td>
               <q-td key="desc" :props="props">
-                <span class="obs-mgr__cat"><template v-for="(t, i) in trozosTexto(props.row.description)" :key="i"><span v-if="t.nw" class="obs-nowrap">{{ t.s }}</span><template v-else>{{ t.s }}</template></template></span>
+                <span class="obs-mgr__cat"><template v-for="(t, i) in trozosTexto(props.row.description)" :key="i"><span v-if="t.nw" class="obs-nowrap obs-token-entero">{{ t.s }}</span><template v-else>{{ t.s }}</template></template></span>
               </q-td>
               <q-td key="args" :props="props" class="mono">
                 <span
@@ -1465,6 +1465,9 @@ export default {
     // V2-G07 (tanda 2026-11-22): el navegador ofrece un salto entre «=» y «<»
     // y partía «SERIAL=<valor>» en la descripción; un token con =, < o > es
     // código y se pinta entero.
+    // V2-G06 (lote AY sobre 59f2e38): un token con «=», «<» o «>» no se parte, pero
+    // tampoco se monta sobre las columnas vecinas: va en .obs-token-entero, entero y
+    // con scroll propio cuando no cabe en los 260 px de la descripción.
     function trozosTexto(txt) {
       return String(txt ?? "")
         .split(/(\s+)/)

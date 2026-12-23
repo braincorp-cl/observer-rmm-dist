@@ -57,7 +57,8 @@ describe("V2-G01: otros pares «rótulo: valor»", () => {
     expect(valorEnMono("multiple", ["A", "B"])).toBe(false);
     const s = lee("components/agents/SummaryTab.vue");
     expect(s).toContain(
-      '<ValorCampo :tipo="field.tipo" :valor="field.value" />',
+      // Desde el lote AY sobre 59f2e38 lleva además «entero» (V2-G06).
+      '<ValorCampo :tipo="field.tipo" :valor="field.value" entero />',
     );
   });
   it("retención heredada del servidor: el plazo con su unidad en Mono", () => {

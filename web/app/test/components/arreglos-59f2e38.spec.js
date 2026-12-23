@@ -19,3 +19,14 @@ describe("V2-G05: los íconos de las secciones del fondo remoto llevan color sol
     expect(iconos).toEqual(["terminal", "filebrowser", "services", "processes", "eventlog", "registry"]);
   });
 });
+
+describe("V2-G06 (lote AY): un token largo no se sale de su columna", () => {
+  it("la descripción de un script pone los tokens con =, < o > en .obs-token-entero", () => {
+    const f = lee("components/scripts/ScriptManager.vue");
+    expect(f.match(/class="obs-nowrap obs-token-entero"/g)).toHaveLength(2);
+    expect(f).not.toMatch(/class="obs-nowrap">/);
+  });
+  it("el valor de un campo personalizado del Resumen va con «entero»", () => {
+    expect(lee("components/agents/SummaryTab.vue")).toMatch(/<ValorCampo :tipo="field.tipo" :valor="field.value" entero \/>/);
+  });
+});

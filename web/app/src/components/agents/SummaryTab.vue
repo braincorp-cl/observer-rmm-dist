@@ -364,12 +364,14 @@
             <q-item-section thumbnail>
               <q-icon name="fas fa-user" size="xs" />
             </q-item-section>
-            <!-- V2-G01 (enmienda 2026-12-19 c): rótulo en Archivo, valor en Mono. -->
+            <!-- V2-G01 (enmienda 2026-12-19 c): rótulo en Archivo, valor en Mono.
+                 V2-G06 (lote AY sobre 59f2e38): con «entero», una URL o ruta que no
+                 cabe en la columna queda entera con scroll propio y no se sale. -->
             <q-item-section>
               <i18n-t keypath="agentTabs.summary.customField" tag="span">
                 <template #name>{{ field.name }}</template>
                 <template #value>
-                  <ValorCampo :tipo="field.tipo" :valor="field.value" />
+                  <ValorCampo :tipo="field.tipo" :valor="field.value" entero />
                 </template>
               </i18n-t>
             </q-item-section>
