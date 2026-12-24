@@ -119,6 +119,7 @@
           @contextmenu="agentRowSelected(props.row.agent_id, props.row.plat)"
           :props="props"
           :class="rowSelectedClass(props.row.agent_id)"
+          :aria-current="props.row.agent_id === selectedRow ? 'true' : undefined"
           @click="openAgentWorkspace(props.row.agent_id, props.row.plat)"
           @dblclick="rowDoubleClicked(props.row.agent_id, props.row.plat)"
         >
@@ -771,6 +772,10 @@ export default {
         return "agent-normal";
       }
     },
+    // 050 (V2-G05, tanda wf_f8e61594-a7f): el tinte de la fila resaltada marca el
+    // agente ACTIVO (el último cuyo espacio de trabajo se abrió con el clic, o con
+    // el menú contextual): es navegación, no un estado. La fila lo declara con
+    // aria-current, como un ítem actual de una lista de navegación.
     rowSelectedClass(agent_id) {
       if (agent_id === this.selectedRow) {
         return this.$q.dark.isActive ? "highlight-dark" : "highlight";
