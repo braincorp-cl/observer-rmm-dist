@@ -38,6 +38,7 @@ describe("V2-G15 (tanda d2): el anillo vuelve al iframe del reporte tras un TAB 
     const cuerpo = f.slice(i, f.indexOf("function entroConPuntero"));
     expect(cuerpo).toContain('"keydown"');
     expect(cuerpo).toContain("ultimoTab = performance.now();");
-    expect(cuerpo).toContain("vigilarMarco();");
+    expect(cuerpo).toContain("mirarCuadroACuadro();");
+    expect(f).toMatch(/if \(ev\.key === "Tab"\) \{\s*ultimoTab = performance\.now\(\);\s*mirarCuadroACuadro\(\);/);
   });
 });

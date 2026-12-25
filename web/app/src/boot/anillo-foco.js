@@ -137,15 +137,7 @@ function escucharMarco(marco) {
         teclado = true;
         if (ev.key !== "Tab") return;
         ultimoTab = performance.now();
-        // El vigía mira cada `VIGIA_MS`: durante los cuadros que siguen a este
-        // TAB se mira en CADA cuadro, para que la salida al `body` y la vuelta
-        // al iframe se juzguen en el cuadro en que pasan y no 150 ms después.
-        let n = 0;
-        const mirar = () => {
-          vigilarMarco();
-          if (++n < 30) requestAnimationFrame(mirar);
-        };
-        requestAnimationFrame(mirar);
+        mirarCuadroACuadro();
       },
       true,
     );
@@ -165,6 +157,22 @@ function entroConPuntero(marco, seEscuchaba) {
   } catch (e) {
     return marco.matches(":hover");
   }
+}
+// El vigía mira cada `VIGIA_MS`. Durante los cuadros que siguen a un TAB (de
+// esta página o del documento de un reporte) se mira en CADA cuadro, para que
+// la entrada al iframe, la salida al `body` y la vuelta se juzguen en el cuadro
+// en que pasan y no hasta 150 ms después. Medido en 11c7bae: la entrada por TAB
+// desde la página dejaba de 3 a 6 cuadros sin capa.
+let cuadrosPorMirar = 0;
+function mirarCuadroACuadro() {
+  const enCurso = cuadrosPorMirar > 0;
+  cuadrosPorMirar = 30;
+  if (enCurso) return;
+  const mirar = () => {
+    vigilarMarco();
+    if (--cuadrosPorMirar > 0) requestAnimationFrame(mirar);
+  };
+  requestAnimationFrame(mirar);
 }
 function vigilarMarco() {
   const act = document.activeElement;
@@ -756,7 +764,10 @@ export default () => {
   document.addEventListener(
     "keydown",
     (ev) => {
-      if (ev.key === "Tab") ultimoTab = performance.now();
+      if (ev.key === "Tab") {
+        ultimoTab = performance.now();
+        mirarCuadroACuadro();
+      }
       const antes = teclado;
       teclado = true;
       if (!antes) reevaluarPorTeclado();
