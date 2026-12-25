@@ -128,6 +128,27 @@ function escucharMarco(marco) {
       },
       true,
     );
+    // 🔴 V2-G15 (tanda d2 sobre 3bb95de): un TAB pulsado DENTRO del documento
+    // del reporte no llega al `keydown` de este documento, así que `ultimoTab`
+    // quedaba viejo y la vuelta del foco al iframe no contaba como teclado.
+    doc.addEventListener(
+      "keydown",
+      (ev) => {
+        teclado = true;
+        if (ev.key !== "Tab") return;
+        ultimoTab = performance.now();
+        // El vigía mira cada `VIGIA_MS`: durante los cuadros que siguen a este
+        // TAB se mira en CADA cuadro, para que la salida al `body` y la vuelta
+        // al iframe se juzguen en el cuadro en que pasan y no 150 ms después.
+        let n = 0;
+        const mirar = () => {
+          vigilarMarco();
+          if (++n < 30) requestAnimationFrame(mirar);
+        };
+        requestAnimationFrame(mirar);
+      },
+      true,
+    );
   }
   return true;
 }
@@ -543,7 +564,16 @@ function pintar() {
   // se ve afectado, porque tabular ES una tecla.
   if (!teclado) return ocultar();
   const act = document.activeElement;
-  if (!act || act === document.body) return ocultar();
+  if (!act || act === document.body) {
+    // 🔴 V2-G15 (tanda d2 sobre 3bb95de): el marco juzgado se OLVIDA cuando el
+    // foco sale de él. Medido en /reports/history/146, en los dos temas: un TAB
+    // pulsado DENTRO del reporte saca el foco al `body` menos de un cuadro y lo
+    // devuelve al iframe. El vigía mira cada `VIGIA_MS`, no vio la salida, y como
+    // `marcoPrevio` seguía siendo ese iframe no lo volvió a juzgar: 181 cuadros
+    // con el iframe enfocado y la capa en `display:none`.
+    marcoPrevio = null;
+    return ocultar();
+  }
   if (act !== objetivo) {
     objetivo = act;
     vistoVisible = false;

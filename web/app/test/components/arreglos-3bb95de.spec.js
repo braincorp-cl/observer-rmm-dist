@@ -27,3 +27,17 @@ describe("V2-G09: la celda usa la misma etiqueta traducida que el filtro", () =>
     expect(es.debugLog.typeAgentUpdate).not.toBe("Agent Update");
   });
 });
+
+describe("V2-G15 (tanda d2): el anillo vuelve al iframe del reporte tras un TAB pulsado dentro", () => {
+  const f = lee("boot/anillo-foco.js");
+  it("el foco en el body olvida el marco juzgado", () => {
+    expect(f).toMatch(/if \(!act \|\| act === document\.body\) \{\s*(\/\/[^\n]*\n\s*)*marcoPrevio = null;\s*return ocultar\(\);/);
+  });
+  it("el documento del reporte también avisa el TAB y se vigila cuadro a cuadro", () => {
+    const i = f.indexOf("function escucharMarco");
+    const cuerpo = f.slice(i, f.indexOf("function entroConPuntero"));
+    expect(cuerpo).toContain('"keydown"');
+    expect(cuerpo).toContain("ultimoTab = performance.now();");
+    expect(cuerpo).toContain("vigilarMarco();");
+  });
+});
