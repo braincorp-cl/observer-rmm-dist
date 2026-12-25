@@ -279,6 +279,8 @@ export default {
   setup() {
     const store = useStore();
     const { t } = useI18n();
+    // Largo del título de sitio que guarda el agente (ver la columna «sitios»).
+    const LARGO_TITULO_SITIO = 60;
     const $q = useQuasar();
     const estado = ref(null);
     const selectedAgent = computed(() => store.state.selectedRow);
@@ -326,7 +328,14 @@ export default {
       },
       { name: "capturas", classes: "mono obs-nowrap", label: t("agentActivity.captures"), field: "capturas", align: "right" },
       { name: "procs", classes: "obs-wrap-words", label: t("agentActivity.topProcesses"), field: "procsStr", align: "left" },
-      { name: "sitios", classes: "obs-wrap-words", label: t("agentActivity.topSites"), field: "sitiosStr", align: "left" },
+      // 🔴 050 (V2-G08, tanda 18 sobre 43be9fc; decisión del usuario 2026-12-25):
+      // el AGENTE guarda solo los primeros 60 caracteres del título de cada sitio
+      // (observer-agent, actividad_extras.go: maxLargoNombreSito). El resto no
+      // llega al servidor y la UI no lo puede recuperar, así que la lista es un
+      // RESUMEN por diseño y el encabezado lo declara, igual que el historial de
+      // chequeos (enmienda 2026-12-20). La celda muestra entero lo guardado, sin
+      // «…»: un título de justo 60 que no se cortó no debe parecer cortado.
+      { name: "sitios", classes: "obs-wrap-words", label: t("agentActivity.topSitesCut", { n: LARGO_TITULO_SITIO }), field: "sitiosStr", align: "left" },
       { name: "urls", label: t("agentActivity.topUrls"), field: "urlsStr", align: "left",
   // V2-G07: token sin espacios que fijaría el ancho de la columna.
   classes: "obs-break-anywhere",

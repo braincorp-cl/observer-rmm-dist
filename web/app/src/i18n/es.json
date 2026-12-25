@@ -3854,6 +3854,7 @@
     "source_client": "Heredado del cliente.",
     "source_default": "Sin decidir en equipo, sitio ni cliente.",
     "topSites": "Sitios web",
+    "topSitesCut": "Sitios web (títulos: primeros {n} caracteres)",
     "network": "Red por aplicación",
     "networkItem": "{app} ({tiempo}, {destinos} destinos)",
     "screenshots": "Capturas del día ({n})",

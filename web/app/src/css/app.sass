@@ -1640,6 +1640,20 @@ svg.q-spinner
 body:has(#obs-anillo-foco) :focus-visible
   outline: none !important
 
+// 🔴 050 (G15, tanda 18 sobre 43be9fc): el botón del calendario de un
+// `<input type="date">` es una pieza INTERNA del input (shadow DOM de Chrome) y
+// recibe foco propio con TAB, después del año. La regla de arriba no lo alcanza:
+// `:focus-visible` matchea el input, no su botón, y Chrome le dibuja igual su
+// cuadrado nativo de 2px #101010. En /erase-reconciliation se veían DOS
+// indicadores a la vez («Desde» y «Hasta»): el anillo de la capa alrededor del
+// campo y el cuadrado nativo alrededor del ícono. Con el foco en esa pieza el
+// activeElement sigue siendo el input, así que la capa ya marca el campo y basta
+// con apagar el nativo. Va con el mismo `:has()` por la misma razón: si el boot
+// no carga, vuelve el anillo del navegador. Medido por inyección sobre lo
+// servido: con la regla, 0 píxeles del cuadrado y el anillo del campo intacto.
+body:has(#obs-anillo-foco) input::-webkit-calendar-picker-indicator
+  outline: none !important
+
 // 🪤 Y sigue valiendo el criterio de la tanda: toda excepción de foco se escribe
 // con `:focus-visible`, NUNCA con `:focus` a secas. `:focus-visible` no matchea
 // foco PROGRAMÁTICO y `:focus` sí; Quasar enfoca el contenedor de un diálogo

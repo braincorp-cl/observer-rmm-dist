@@ -3854,6 +3854,7 @@
     "source_client": "Inherited from the client.",
     "source_default": "Not decided on device, site or client.",
     "topSites": "Websites",
+    "topSitesCut": "Websites (titles: first {n} characters)",
     "network": "Network per application",
     "networkItem": "{app} ({tiempo}, {destinos} destinations)",
     "screenshots": "Screenshots of the day ({n})",
