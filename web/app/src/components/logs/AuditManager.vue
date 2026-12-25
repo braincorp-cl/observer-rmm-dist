@@ -304,7 +304,7 @@ export default {
         classes: "obs-nowrap",
         align: "left",
         sortable: true,
-        format: (val) => formatTableColumnText(val),
+        format: (val) => etiquetaDe(todasLasAcciones.value, val),
       },
       {
         name: "object_type",
@@ -313,7 +313,7 @@ export default {
         classes: "obs-nowrap",
         align: "left",
         sortable: true,
-        format: (val) => formatTableColumnText(val),
+        format: (val) => etiquetaDe(objectOptions.value, val),
       },
       {
         name: "message",
@@ -409,6 +409,20 @@ export default {
       { value: "schedule", label: t("auditManager.objSchedule") },
       { value: "reportschedule", label: t("auditManager.objReportSchedule") },
     ]);
+
+    // 050 (V2-G09, d2 25-dic): la tabla pasaba el valor crudo de la API por
+    // formatTableColumnText y en español mostraba «Remote Session» o «Agent»,
+    // mientras el filtro del mismo componente ya decía «Sesión remota». La
+    // celda usa ahora la MISMA etiqueta que el filtro; un valor que el filtro
+    // no conoce sigue saliendo como antes.
+    const todasLasAcciones = computed(() => [
+      ...agentActionOptions.value,
+      ...extraActionOptions.value,
+    ]);
+    const etiquetaDe = (opciones, val) => {
+      const o = opciones.find((x) => x.value === val);
+      return o ? o.label : formatTableColumnText(val);
+    };
 
     const timeOptions = computed(() => [
       { value: 1, label: t("auditManager.time1Day") },

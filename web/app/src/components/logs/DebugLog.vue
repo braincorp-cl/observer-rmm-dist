@@ -215,7 +215,12 @@ export default {
         field: "log_type",
         align: "left",
         sortable: true,
-        format: (val) => formatTableColumnText(val),
+        // 050 (V2-G09, d2 25-dic): misma etiqueta que el filtro de tipo; antes
+        // salía el valor crudo («Agent Update») también en español.
+        format: (val) => {
+          const o = logTypeOptions.value.find((x) => x.value === val);
+          return o ? o.label : formatTableColumnText(val);
+        },
       },
       {
         name: "message",
