@@ -26,6 +26,9 @@ describe("V2-G01: en un campo de texto decide el valor, igual en las cuatro ranu
     "2.9.1",
     "10.0.19045",
     "v1.4.44-g6032801",
+    // 🔴 tanda dirigida sobre 7803e8b: la versión del agente no es una fecha d.m.aa.
+    "1.4.44",
+    "2.10.0",
     "C:\\ProgramData\\Observer\\agent.log",
     "/etc/observer/agent.conf",
     "C:\\Program Files\\App\\a.exe",
@@ -39,6 +42,8 @@ describe("V2-G01: en un campo de texto decide el valor, igual en las cuatro ranu
     "12:00",
     "12:00:00",
     "20.12.2026",
+    "1.4.2026",
+    "24.12.26",
     "2026-11-30",
     "y/o",
     "Bodega 1/2",

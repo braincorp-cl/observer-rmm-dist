@@ -17,30 +17,37 @@
           }}</q-tooltip>
         </q-btn>
       </q-bar>
-      <q-splitter v-model="splitterModel" style="height: 600px">
+      <q-splitter v-model="splitterModel" style="height: 600px" class="obs-polov">
         <template v-slot:before>
-          <div class="q-pa-md">
-            <q-tree
-              ref="tree"
-              :nodes="clientSiteTree"
-              node-key="key"
-              selected-color="primary"
-              v-model:selected="selectedPolicyId"
-            ></q-tree>
+          <!-- 050 (T028): navegación lateral en vez de pestañas. 🔴 V2-S05 (tanda
+               dirigida sobre 7803e8b): va en la columna del árbol y no junto a las
+               tablas. Al lado de las tablas les quitaba sus 196 px y, a 1280 y 1440,
+               Chequeos y Tareas quedaban cortadas («Tareas a», «Más inforr», sin
+               «Chequeo asignado»), mientras v1 las muestra enteras a los mismos
+               anchos. Así el panel de la derecha tiene el ancho de v1. -->
+          <div class="column no-wrap full-height">
+            <ObsSectionNav
+              class="obs-polov__nav"
+              :groups="navGroups"
+              :section="selectedTab"
+              :aria-label="$t('policyOverview.title')"
+              @select="selectedTab = $event"
+            />
+            <div class="q-pa-md col scroll">
+              <q-tree
+                ref="tree"
+                :nodes="clientSiteTree"
+                node-key="key"
+                selected-color="primary"
+                v-model:selected="selectedPolicyId"
+              ></q-tree>
+            </div>
           </div>
         </template>
 
         <template v-slot:after>
-          <!-- 050 (T028): navegación lateral en vez de pestañas. -->
-          <div class="row no-wrap full-height">
-          <ObsSectionNav
-            :groups="navGroups"
-            :section="selectedTab"
-            :aria-label="$t('policyOverview.title')"
-            @select="selectedTab = $event"
-          />
           <q-tab-panels
-            class="col"
+            class="full-height"
             v-model="selectedTab"
             animated
             transition-prev="jump-up"
@@ -59,7 +66,6 @@
               />
             </q-tab-panel>
           </q-tab-panels>
-          </div>
         </template>
       </q-splitter>
     </q-card>
@@ -96,7 +102,9 @@ export default {
   },
   data() {
     return {
-      splitterModel: 25,
+      // 22 y no 25 como v1: la columna del árbol lleva ahora también la navegación y
+      // el panel de la derecha conserva el ancho que necesitan las tablas a 1280.
+      splitterModel: 22,
       selectedPolicyId: null,
       selectedTab: "checks",
       clientSiteTree: [],
@@ -272,3 +280,14 @@ export default {
   },
 };
 </script>
+
+<style lang="sass" scoped>
+// La navegación de secciones, encima del árbol: ocupa el ancho de la columna y la
+// separa del árbol con una línea abajo, no a la derecha.
+.obs-polov .obs-polov__nav
+  width: auto
+  flex: none
+  overflow-y: visible
+  border-right: none
+  border-bottom: 1px solid var(--obs-border)
+</style>

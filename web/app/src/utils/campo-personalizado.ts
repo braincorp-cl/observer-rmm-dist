@@ -25,7 +25,21 @@ const IPV6 = /^(?=(?:[^:]*:){3}|.*::)[0-9A-Fa-f:]{2,39}(?:\/\d{1,3})?$/;
 const MAC = /^(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$/;
 const URL = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/\S+$/;
 const VERSION = /^v?\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.-]+)?$/;
-const FECHA_PUNTOS = /^\d{1,2}\.\d{1,2}\.\d{2,4}$/;
+// Una fecha con puntos se distingue de una versión solo por la forma: año de 4 cifras
+// (20.12.2026, 1.4.2026) o día y mes con dos cifras cada uno (24.12.26), con día y mes
+// posibles. 🔴 V2-G01 (tanda dirigida sobre 7803e8b): la regla anterior, d.m.aa con una o
+// dos cifras, tomaba por fecha la versión del propio agente («1.4.44») y la dejaba en
+// Archivo en la tabla de Ajustes y en el aviso «Valor por defecto: …», mientras la
+// cabecera y el almacén la muestran en Mono.
+const FECHA_PUNTOS = /^(?:(\d{1,2})\.(\d{1,2})\.\d{4}|(\d{2})\.(\d{2})\.\d{2})$/;
+
+function esFechaPuntos(v: string): boolean {
+  const m = FECHA_PUNTOS.exec(v);
+  if (!m) return false;
+  const dia = Number(m[1] ?? m[3]);
+  const mes = Number(m[2] ?? m[4]);
+  return dia >= 1 && dia <= 31 && mes >= 1 && mes <= 12;
+}
 
 export function esDedicado(valor: unknown): boolean {
   const v = String(valor ?? "").trim();
@@ -37,7 +51,7 @@ export function esDedicado(valor: unknown): boolean {
     IPV6.test(v) ||
     MAC.test(v) ||
     URL.test(v) ||
-    (VERSION.test(v) && !FECHA_PUNTOS.test(v))
+    (VERSION.test(v) && !esFechaPuntos(v))
   );
 }
 
