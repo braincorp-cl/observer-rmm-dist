@@ -57,7 +57,10 @@
 </template>
 
 <script>
+import { useQuasar } from "quasar";
 import AccessLayout from "@/components/access/AccessLayout.vue";
+import { aplicarTemaDelUsuario } from "@/composables/useTemaDelUsuario";
+import { useAuthStore } from "@/stores/auth";
 
 export default {
   name: "NotFound",
@@ -67,6 +70,19 @@ export default {
     // El catchAll del router la monta sin prop ⇒ el 404 de la consola sigue
     // ofreciendo la salida al Dashboard, y con la maqueta de acceso.
     publicContext: { type: Boolean, default: false },
+  },
+  setup(props) {
+    // 🔴 050 (G15, sondas de la tanda dirigida sobre 4c54bf0): el 404 es una
+    // ruta de nivel superior, FUERA de MainLayout, así que con una carga directa
+    // nadie aplicaba el tema guardado del usuario y se veía en claro aunque
+    // tuviera oscuro (por la SPA se veía oscuro sólo porque MainLayout ya lo
+    // había aplicado). Es el mismo defecto que `useTemaDelUsuario` cerró en las
+    // remotas y en la reportería. Sólo con sesión: sin ella no hay tema que
+    // traer y la llamada daría 401, que el interceptor convierte en «sesión
+    // expirada». En el portal público tampoco: ahí manda el anfitrión.
+    const $q = useQuasar();
+    if (!props.publicContext && useAuthStore().loggedIn) aplicarTemaDelUsuario($q);
+    return {};
   },
 };
 </script>
