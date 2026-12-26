@@ -223,9 +223,19 @@ function veloDeCargaVisible() {
 // lo cubre: el puntero que pasa lo ve el escudo y no apaga nada; el primer clic
 // cae en el escudo, en ESTE documento, y lo apaga como cualquier `pointerdown`.
 // Decisión del usuario (26-dic): ese primer clic no llega al marco —es el que
-// cambia de teclado a ratón—, y el foco se queda en el marco (`mousedown` sin
-// acción por defecto) para que se pueda seguir escribiendo en la remota. Con el
-// ratón solo nunca hay anillo, así que nunca hay escudo.
+// cambia de teclado a ratón—. Con el ratón solo nunca hay anillo, así que
+// nunca hay escudo.
+// 🔴 V2-G15 (tanda d5 sobre f2efc4d): el escudo retenía el foco en el marco
+// (`mousedown` sin acción por defecto) y el TAB siguiente se iba DENTRO del
+// documento de otro origen, donde esta página no lo ve: 0 de 97 cuadros con
+// anillo y ningún foco visible en ningún lado. Ahora el clic en el escudo hace
+// lo que hace un clic en cualquier zona no enfocable: el foco sale del marco y
+// el punto de partida de la navegación queda EN el escudo, que vive justo
+// ANTES del iframe en el árbol. El TAB siguiente cae en el iframe —con anillo,
+// porque esa tecla sí la ve esta página— y Shift+TAB en el control anterior.
+// Por eso el escudo no se quita hasta después del `mousedown`: el navegador
+// fija el punto de partida en el nodo que recibió el clic. La rueda ya no
+// apaga nada (enmienda h: solo un `pointerdown` apaga la bandera).
 const ID_ESCUDO = "obs-anillo-escudo";
 let escudo = null;
 function marcoInobservable(m) {
@@ -257,24 +267,16 @@ function crearEscudo() {
     zIndex: Z_NORMAL,
   });
   // El `pointerdown` lo atienden los oyentes del documento (apagan la bandera
-  // y la capa, y con ella el escudo); acá solo se evita que el clic saque el
-  // foco del marco ni abra el menú del navegador.
-  escudo.addEventListener("mousedown", (ev) => ev.preventDefault());
+  // y la capa, y con ella el escudo); acá solo se evita el menú del navegador.
   escudo.addEventListener("contextmenu", (ev) => ev.preventDefault());
-  // La rueda también es usar el ratón.
-  escudo.addEventListener(
-    "wheel",
-    () => {
-      teclado = false;
-      ocultar();
-    },
-    { passive: true },
-  );
   document.body.appendChild(escudo);
   return escudo;
 }
+// Mientras dura la pulsación sobre el escudo, no se quita (ver arriba).
+let escudoPulsado = false;
 function quitarEscudo() {
-  if (escudo) escudo.style.display = "none";
+  if (!escudo || escudoPulsado) return;
+  escudo.style.display = "none";
 }
 function apagarCapa() {
   if (capa) capa.style.display = "none";
@@ -289,6 +291,11 @@ function ponerEscudo(marco) {
   const y2 = Math.min(window.innerHeight, rf.bottom);
   if (x2 - x1 < 1 || y2 - y1 < 1) return quitarEscudo();
   const e = crearEscudo();
+  // Justo antes del iframe en el árbol: es el punto de partida del TAB que
+  // sigue a un clic sobre el escudo.
+  if (e.nextSibling !== marco && marco.parentNode) {
+    marco.parentNode.insertBefore(e, marco);
+  }
   e.style.display = "block";
   e.style.transform = `translate(${Math.round(x1)}px, ${Math.round(y1)}px)`;
   e.style.width = `${Math.round(x2 - x1)}px`;
@@ -849,6 +856,20 @@ function reevaluarPorTeclado() {
 
 export default () => {
   if (typeof document === "undefined") return;
+  // Primero que todos: si la pulsación cae en el escudo, se queda puesto hasta
+  // que el navegador termine el `mousedown` (fija ahí el punto de partida).
+  document.addEventListener(
+    "pointerdown",
+    (ev) => {
+      if (!escudo || ev.target !== escudo) return;
+      escudoPulsado = true;
+      setTimeout(() => {
+        escudoPulsado = false;
+        quitarEscudo();
+      }, 0);
+    },
+    true,
+  );
   document.addEventListener(
     "keydown",
     (ev) => {

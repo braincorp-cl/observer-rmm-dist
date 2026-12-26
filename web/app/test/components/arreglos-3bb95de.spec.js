@@ -53,10 +53,15 @@ describe("V2-G15 (tanda d4): escudo sobre los marcos que la página no puede obs
     expect(f).toContain('doc.querySelector("embed, object")');
     expect(f).toMatch(/contentType && !\/html\|xml\/i\.test/);
   });
-  it("el escudo conserva el foco del marco y la rueda también apaga", () => {
-    expect(f).toContain('escudo.addEventListener("mousedown", (ev) => ev.preventDefault());');
+  it("(d5) el clic en el escudo saca el foco del marco y el escudo vive justo antes del iframe", () => {
+    expect(f).not.toContain('escudo.addEventListener("mousedown"');
+    expect(f).not.toContain('"wheel"');
+    expect(f).toContain("marco.parentNode.insertBefore(e, marco);");
     expect(f).toContain('escudo.addEventListener("contextmenu", (ev) => ev.preventDefault());');
-    expect(f).toMatch(/"wheel",\s*\(\) => \{\s*teclado = false;\s*ocultar\(\);/);
+  });
+  it("(d5) el escudo no se quita durante la pulsación: se quita tras el mousedown", () => {
+    expect(f).toMatch(/if \(!escudo \|\| ev\.target !== escudo\) return;\s*escudoPulsado = true;\s*setTimeout\(/);
+    expect(f).toContain("if (!escudo || escudoPulsado) return;");
   });
   it("todo apagado de la capa quita también el escudo, y pintar lo pone solo sobre un marco", () => {
     expect(f).not.toContain('if (capa) capa.style.display = "none";\n  }');
