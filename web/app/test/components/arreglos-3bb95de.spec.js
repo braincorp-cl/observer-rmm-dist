@@ -43,15 +43,24 @@ describe("V2-G15 (tanda d2): el anillo vuelve al iframe del reporte tras un TAB 
   });
 });
 
-describe("V2-G15 (tanda d3): el puntero que entra a un marco de otro origen apaga el anillo puesto por TAB", () => {
+describe("V2-G15 (tanda d4): escudo sobre los marcos que la página no puede observar", () => {
   const f = lee("boot/anillo-foco.js");
-  it("oyente de pointerover sobre el iframe objetivo, solo si no se puede escuchar su documento", () => {
-    const i = f.indexOf('"pointerover"');
-    expect(i).toBeGreaterThan(0);
-    const cuerpo = f.slice(i, i + 400);
-    expect(cuerpo).toContain("if (!esMarco(el) || el !== objetivo) return;");
-    expect(cuerpo).toContain("if (escucharMarco(el)) return;");
-    expect(cuerpo).toContain("teclado = false;");
-    expect(cuerpo).toContain("ocultar();");
+  it("ya no apaga el anillo cuando el puntero solo entra al marco", () => {
+    expect(f).not.toContain('"pointerover"');
+  });
+  it("marco inobservable: otro origen, documento no HTML (PDF) o con embed/object", () => {
+    expect(f).toContain("function marcoInobservable(m)");
+    expect(f).toContain('doc.querySelector("embed, object")');
+    expect(f).toMatch(/contentType && !\/html\|xml\/i\.test/);
+  });
+  it("el escudo conserva el foco del marco y la rueda también apaga", () => {
+    expect(f).toContain('escudo.addEventListener("mousedown", (ev) => ev.preventDefault());');
+    expect(f).toContain('escudo.addEventListener("contextmenu", (ev) => ev.preventDefault());');
+    expect(f).toMatch(/"wheel",\s*\(\) => \{\s*teclado = false;\s*ocultar\(\);/);
+  });
+  it("todo apagado de la capa quita también el escudo, y pintar lo pone solo sobre un marco", () => {
+    expect(f).not.toContain('if (capa) capa.style.display = "none";\n  }');
+    expect(f.match(/apagarCapa\(\);/g).length).toBeGreaterThanOrEqual(4);
+    expect(f).toContain("if (esMarco(objetivo)) ponerEscudo(objetivo);\n  else quitarEscudo();");
   });
 });

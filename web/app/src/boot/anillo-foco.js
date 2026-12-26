@@ -209,6 +209,92 @@ function veloDeCargaVisible() {
   return false;
 }
 
+// 🔴 V2-G15 (tanda d4 sobre 8067ac0): el ESCUDO de los marcos que esta página
+// no puede observar. En una remota (otro origen) y en el visor de PDF (el
+// complemento se come los eventos aunque el blob sea del mismo origen), un clic
+// dentro del marco NO llega a este documento: ni `pointerdown`, ni cambio de
+// foco si el marco ya lo tenía. Pasar el puntero por encima y hacer clic se
+// ven IGUAL desde acá, y el criterio pide cosas distintas para cada uno: con el
+// puntero encima el anillo se queda (enmienda h: sin `pointerdown` no se apaga
+// la bandera) y tras el clic se va (enmienda j). Medido en la d4, con la regla
+// anterior (apagar al entrar el puntero): L5 sin anillo con el foco puesto, y
+// L3 (puntero ya adentro, clic sin moverlo) con anillo 140 de 140 cuadros.
+// Mientras el marco tiene el anillo puesto por teclado, una capa transparente
+// lo cubre: el puntero que pasa lo ve el escudo y no apaga nada; el primer clic
+// cae en el escudo, en ESTE documento, y lo apaga como cualquier `pointerdown`.
+// Decisión del usuario (26-dic): ese primer clic no llega al marco —es el que
+// cambia de teclado a ratón—, y el foco se queda en el marco (`mousedown` sin
+// acción por defecto) para que se pueda seguir escribiendo en la remota. Con el
+// ratón solo nunca hay anillo, así que nunca hay escudo.
+const ID_ESCUDO = "obs-anillo-escudo";
+let escudo = null;
+function marcoInobservable(m) {
+  let doc = null;
+  try {
+    doc = m.contentDocument;
+  } catch (e) {
+    return true;
+  }
+  if (!doc) return true;
+  try {
+    if (doc.contentType && !/html|xml/i.test(doc.contentType)) return true;
+    return !!doc.querySelector("embed, object");
+  } catch (e) {
+    return true;
+  }
+}
+function crearEscudo() {
+  if (escudo) return escudo;
+  escudo = document.createElement("div");
+  escudo.id = ID_ESCUDO;
+  escudo.setAttribute("aria-hidden", "true");
+  Object.assign(escudo.style, {
+    position: "fixed",
+    top: "0",
+    left: "0",
+    display: "none",
+    background: "transparent",
+    zIndex: Z_NORMAL,
+  });
+  // El `pointerdown` lo atienden los oyentes del documento (apagan la bandera
+  // y la capa, y con ella el escudo); acá solo se evita que el clic saque el
+  // foco del marco ni abra el menú del navegador.
+  escudo.addEventListener("mousedown", (ev) => ev.preventDefault());
+  escudo.addEventListener("contextmenu", (ev) => ev.preventDefault());
+  // La rueda también es usar el ratón.
+  escudo.addEventListener(
+    "wheel",
+    () => {
+      teclado = false;
+      ocultar();
+    },
+    { passive: true },
+  );
+  document.body.appendChild(escudo);
+  return escudo;
+}
+function quitarEscudo() {
+  if (escudo) escudo.style.display = "none";
+}
+function apagarCapa() {
+  if (capa) capa.style.display = "none";
+  quitarEscudo();
+}
+function ponerEscudo(marco) {
+  if (!marcoInobservable(marco)) return quitarEscudo();
+  const rf = marco.getBoundingClientRect();
+  const x1 = Math.max(0, rf.left);
+  const y1 = Math.max(0, rf.top);
+  const x2 = Math.min(window.innerWidth, rf.right);
+  const y2 = Math.min(window.innerHeight, rf.bottom);
+  if (x2 - x1 < 1 || y2 - y1 < 1) return quitarEscudo();
+  const e = crearEscudo();
+  e.style.display = "block";
+  e.style.transform = `translate(${Math.round(x1)}px, ${Math.round(y1)}px)`;
+  e.style.width = `${Math.round(x2 - x1)}px`;
+  e.style.height = `${Math.round(y2 - y1)}px`;
+}
+
 function crear() {
   if (capa) return capa;
   capa = document.createElement("div");
@@ -546,7 +632,7 @@ function ocultar() {
     cancelAnimationFrame(raf);
     raf = 0;
   }
-  if (capa) capa.style.display = "none";
+  apagarCapa();
 }
 
 function pintar() {
@@ -661,20 +747,20 @@ function pintar() {
   // en toda la vista. Medido en `/webterm`, cuyo único enfocable es el ayudante
   // de xterm: `capas_en_dom=0` y `capas_tras_8_TAB=0`, en los dos temas.
   if (rectInservible(r)) {
-    if (capa) capa.style.display = "none";
+    apagarCapa();
     return seguir();
   }
   if (!sustituido) {
     const rc = recortePorAncestros(caja, r);
     if (!rc) {
-      if (capa) capa.style.display = "none";
+      apagarCapa();
       return seguir();
     }
     r = rc;
   }
   const rv = dentroDeLaVentana(r);
   if (rv.width < 1 || rv.height < 1) {
-    if (capa) capa.style.display = "none";
+    apagarCapa();
     return seguir();
   }
   const cs = getComputedStyle(caja);
@@ -697,6 +783,8 @@ function pintar() {
   // El anillo sigue la forma del control. Las bandas van por fuera, así que el
   // radio se agranda con ellas para que el arco no se achate.
   c.style.borderRadius = cs.borderRadius === "0px" ? "0px" : cs.borderRadius;
+  if (esMarco(objetivo)) ponerEscudo(objetivo);
+  else quitarEscudo();
   seguir();
 }
 
@@ -849,31 +937,10 @@ export default () => {
   // dice quién lo tiene de verdad. Si el foco se fue al `body`, `pintar` la
   // apaga allí mismo.
   document.addEventListener("focusout", seguir, true);
-  // 🔴 V2-G15 (tanda d3 sobre e72d46c): el CLIC dentro de un marco de OTRO
-  // origen (las remotas: /takecontrol, /webvnc, el fondo remoto) no llega a
-  // este documento —ni `pointerdown`, ni `blur`, ni cambio de `activeElement` si
-  // el marco ya tenía el foco—, así que el anillo puesto por un TAB seguía ahí
-  // después del clic: 137 de 137 cuadros, en los dos temas y los dos anchos.
-  // Lo único que este documento SÍ ve es el puntero ENTRANDO al marco: el
-  // `pointerover` se despacha al elemento iframe antes de pasar al documento de
-  // adentro. Para hacer clic adentro hay que llevar el puntero adentro, así que
-  // esa entrada se toma como el cambio a ratón y apaga la bandera, igual que un
-  // `pointerdown`. Un marco del mismo origen no lo necesita: su `pointerdown`
-  // se escucha (ver `escucharMarco`) y pasar el puntero por encima no lo apaga.
-  // Límite declarado: si el puntero YA estaba dentro del marco cuando entró el
-  // foco por teclado y se hace clic sin moverlo hacia afuera y de vuelta, no
-  // hay ninguna señal que mirar.
-  document.addEventListener(
-    "pointerover",
-    (ev) => {
-      const el = ev.target;
-      if (!esMarco(el) || el !== objetivo) return;
-      if (escucharMarco(el)) return;
-      teclado = false;
-      ocultar();
-    },
-    true,
-  );
+  // 🔴 V2-G15 (tandas d3 y d4): el clic dentro de un marco que esta página no
+  // puede observar lo resuelve el ESCUDO (ver `ponerEscudo`), no la entrada del
+  // puntero: apagar al entrar dejaba sin anillo un marco enfocado por teclado
+  // con solo pasar el puntero (L5), y no veía el clic sin mover el puntero (L3).
   // Un clic de ratón quita :focus-visible en el cuadro siguiente; el bucle de
   // `pintar` lo detecta, pero esto lo hace inmediato y sin un cuadro de anillo
   // espurio.
