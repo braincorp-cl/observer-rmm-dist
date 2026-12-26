@@ -849,6 +849,31 @@ export default () => {
   // dice quién lo tiene de verdad. Si el foco se fue al `body`, `pintar` la
   // apaga allí mismo.
   document.addEventListener("focusout", seguir, true);
+  // 🔴 V2-G15 (tanda d3 sobre e72d46c): el CLIC dentro de un marco de OTRO
+  // origen (las remotas: /takecontrol, /webvnc, el fondo remoto) no llega a
+  // este documento —ni `pointerdown`, ni `blur`, ni cambio de `activeElement` si
+  // el marco ya tenía el foco—, así que el anillo puesto por un TAB seguía ahí
+  // después del clic: 137 de 137 cuadros, en los dos temas y los dos anchos.
+  // Lo único que este documento SÍ ve es el puntero ENTRANDO al marco: el
+  // `pointerover` se despacha al elemento iframe antes de pasar al documento de
+  // adentro. Para hacer clic adentro hay que llevar el puntero adentro, así que
+  // esa entrada se toma como el cambio a ratón y apaga la bandera, igual que un
+  // `pointerdown`. Un marco del mismo origen no lo necesita: su `pointerdown`
+  // se escucha (ver `escucharMarco`) y pasar el puntero por encima no lo apaga.
+  // Límite declarado: si el puntero YA estaba dentro del marco cuando entró el
+  // foco por teclado y se hace clic sin moverlo hacia afuera y de vuelta, no
+  // hay ninguna señal que mirar.
+  document.addEventListener(
+    "pointerover",
+    (ev) => {
+      const el = ev.target;
+      if (!esMarco(el) || el !== objetivo) return;
+      if (escucharMarco(el)) return;
+      teclado = false;
+      ocultar();
+    },
+    true,
+  );
   // Un clic de ratón quita :focus-visible en el cuadro siguiente; el bucle de
   // `pintar` lo detecta, pero esto lo hace inmediato y sin un cuadro de anillo
   // espurio.

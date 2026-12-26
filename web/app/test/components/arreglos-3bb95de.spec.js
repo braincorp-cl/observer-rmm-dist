@@ -42,3 +42,16 @@ describe("V2-G15 (tanda d2): el anillo vuelve al iframe del reporte tras un TAB 
     expect(f).toMatch(/if \(ev\.key === "Tab"\) \{\s*ultimoTab = performance\.now\(\);\s*mirarCuadroACuadro\(\);/);
   });
 });
+
+describe("V2-G15 (tanda d3): el puntero que entra a un marco de otro origen apaga el anillo puesto por TAB", () => {
+  const f = lee("boot/anillo-foco.js");
+  it("oyente de pointerover sobre el iframe objetivo, solo si no se puede escuchar su documento", () => {
+    const i = f.indexOf('"pointerover"');
+    expect(i).toBeGreaterThan(0);
+    const cuerpo = f.slice(i, i + 400);
+    expect(cuerpo).toContain("if (!esMarco(el) || el !== objetivo) return;");
+    expect(cuerpo).toContain("if (escucharMarco(el)) return;");
+    expect(cuerpo).toContain("teclado = false;");
+    expect(cuerpo).toContain("ocultar();");
+  });
+});
