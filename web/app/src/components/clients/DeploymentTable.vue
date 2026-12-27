@@ -111,7 +111,10 @@
               >
             </q-td>
             <q-td key="site" :props="props">{{ props.row.site_name }}</q-td>
-            <q-td key="mon_type" :props="props">{{ props.row.mon_type }}</q-td>
+            <!-- 050 (V2-G09, lote BA): AgentMonType, conjunto cerrado. -->
+            <q-td key="mon_type" :props="props">{{
+              etiquetaTipo(props.row.mon_type)
+            }}</q-td>
             <!-- V2-G01 (wf-grupos 609e44b, c032): arquitectura = valor enumerado, en Archivo. -->
             <q-td key="goarch" :props="props">{{ props.row.goarch }}</q-td>
             <q-td key="expiry" :props="props" class="mono">{{
@@ -156,6 +159,7 @@ import { useI18n } from "vue-i18n";
 import { useQuasar, useDialogPluginComponent, copyToClipboard } from "quasar";
 import { fetchDeployments, removeDeployment } from "@/api/clients";
 import { notifySuccess } from "@/utils/notify";
+import { etiquetaDe, CLAVES_TIPO_MONITOREO } from "@/utils/etiquetas";
 import { getBaseUrl } from "@/boot/axios";
 
 // ui imports
@@ -180,6 +184,7 @@ export default {
     const { dialogRef, onDialogHide } = useDialogPluginComponent();
     const $q = useQuasar();
     const { t } = useI18n();
+    const etiquetaTipo = (val) => etiquetaDe(t, CLAVES_TIPO_MONITOREO, val);
 
     // setup vuex
     const store = useStore();
@@ -207,6 +212,7 @@ export default {
         field: "mon_type",
         align: "left",
         sortable: true,
+        format: (val) => etiquetaTipo(val),
       },
       {
         name: "goarch",
@@ -296,6 +302,7 @@ export default {
       columns,
 
       // mehtods
+      etiquetaTipo,
       getDeployments,
       deleteDeployment,
       showAddDeployment,

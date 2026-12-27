@@ -145,6 +145,7 @@ import { useI18n } from "vue-i18n";
 import { useAgentDropdown } from "@/composables/agents";
 import { fetchDebugLog } from "@/api/logs";
 import { formatTableColumnText } from "@/utils/format";
+import { etiquetaDe, CLAVES_NIVEL_DEPURACION } from "@/utils/etiquetas";
 
 // ui components
 import ObserverDropdown from "@/components/ui/ObserverDropdown.vue";
@@ -182,7 +183,11 @@ export default {
     const logTypeOptions = computed(() => [
       { label: t("debugLog.typeAgentUpdate"), value: "agent_update" },
       { label: t("debugLog.typeAgentIssues"), value: "agent_issues" },
-      { label: t("debugLog.typeWindowsUpdates"), value: "windows_updates" },
+      // 🔴 050 (sondas d3 de G08 sobre e72d46c): el backend guarda y filtra por
+      // igualdad `win_updates` (DebugLogType, constants.py). Con
+      // `windows_updates` el filtro «Actualizaciones de Windows» no devolvía
+      // ninguna fila y la celda caía al respaldo en inglés («Win Updates»).
+      { label: t("debugLog.typeWindowsUpdates"), value: "win_updates" },
       { label: t("debugLog.typeSystemIssues"), value: "system_issues" },
       { label: t("debugLog.typeScripting"), value: "scripting" },
     ]);
@@ -201,6 +206,9 @@ export default {
         field: "log_level",
         align: "left",
         sortable: true,
+        // 050 (V2-G09, lote BA sobre 11c7bae): el nivel se pintaba crudo
+        // («warning») aunque los radios del filtro ya lo traducían.
+        format: (val) => etiquetaDe(t, CLAVES_NIVEL_DEPURACION, val),
       },
       {
         name: "agent",

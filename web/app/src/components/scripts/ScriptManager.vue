@@ -218,7 +218,7 @@
                 </div>
                 <div class="obs-mgr__desc"><template v-for="(t, i) in trozosTexto(props.row.description)" :key="i"><span v-if="t.nw" class="obs-nowrap obs-token-entero">{{ t.s }}</span><template v-else>{{ t.s }}</template></template></div>
               </q-td>
-              <q-td key="shell" :props="props">{{ props.row.shell }}</q-td>
+              <q-td key="shell" :props="props">{{ etiquetaShell(props.row.shell) }}</q-td>
               <q-td key="supported_platforms" :props="props">{{
                 platformsLabel(props.row)
               }}</q-td>
@@ -912,7 +912,7 @@
                   :key="plat"
                   color="grey"
                   class="obs-chip-neutral q-pr-xs"
-                  >{{ capitalize(plat) }}</q-badge
+                  >{{ etiquetaPlataforma(plat) }}</q-badge
                 >
               </q-td>
               <!-- name -->
@@ -1044,7 +1044,11 @@ import {
   downloadScript,
   removeScript,
 } from "@/api/scripts";
-import { capitalize } from "@/utils/format";
+import {
+  etiquetaDe,
+  CLAVES_SHELL,
+  CLAVES_PLATAFORMA,
+} from "@/utils/etiquetas";
 import { notifySuccess } from "@/utils/notify";
 import { usarRejillaTabla } from "@/composables/rejillaTabla";
 
@@ -1475,9 +1479,19 @@ export default {
         .map((x) => ({ s: x, nw: /[=<>]/.test(x) && !/\s/.test(x) }));
     }
 
+    // 050 (V2-G09, lote BA sobre 11c7bae): shell y plataformas son conjuntos
+    // cerrados (ScriptShell, AgentPlat). La página /scripts pintaba el shell en
+    // crudo («cmd») y las plataformas solo capitalizadas («Darwin»). Shell con
+    // los mismos rótulos que sus íconos; plataforma con su nombre (macOS).
+    function etiquetaShell(val) {
+      return etiquetaDe(t, CLAVES_SHELL, val);
+    }
+    function etiquetaPlataforma(val) {
+      return etiquetaDe(t, CLAVES_PLATAFORMA, val);
+    }
     function platformsLabel(row) {
       const p = row.supported_platforms || [];
-      return p.length ? p.map(capitalize).join(", ") : t("scriptManager.platformAll");
+      return p.length ? p.map(etiquetaPlataforma).join(", ") : t("scriptManager.platformAll");
     }
     // Las 7 acciones de fila de la v1 (menú contextual), también en el botón ⋯.
     function rowActions(row) {
@@ -1622,7 +1636,8 @@ export default {
         store.dispatch("setShowScriptTemplates", show),
 
       // helper methods
-      capitalize,
+      etiquetaShell,
+      etiquetaPlataforma,
 
       // 050 (T027): página
       QDialog,

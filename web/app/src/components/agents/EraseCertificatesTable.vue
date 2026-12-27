@@ -108,6 +108,7 @@ import {
 } from "@/api/erase";
 import { formatDate } from "@/utils/format";
 import { notifyError } from "@/utils/notify";
+import { labelVerificationResult } from "@/utils/erase";
 
 export default {
   name: "EraseCertificatesTable",
@@ -155,6 +156,10 @@ export default {
       {
         name: "method_applied",
         // V2-G01 (2026-11-20): método = valor enumerado ⇒ interfaz (Archivo).
+        // Lote BA (dudoso): NO es un conjunto cerrado. Es texto libre sin
+        // choices: la técnica que reporta el agente
+        // («overwrite-rename-delete/1pass») o lo que escribe el operador en la
+        // destrucción física. Va tal cual, como lo declara el certificado firmado.
         label: t("erase.certificates.colMethod"),
         field: "method_applied",
         align: "left",
@@ -211,8 +216,11 @@ export default {
       return result === "PASS" ? "positive" : "grey";
     }
 
+    // 050 (V2-G09, lote BA sobre 11c7bae): el chip mostraba el código crudo
+    // («PASS», «NOT_VERIFIED»). Pasa por el mismo catálogo que el detalle del
+    // certificado; un código que no está (un v1) queda crudo, nunca vacío.
     function resultLabel(result) {
-      return result || "—";
+      return labelVerificationResult(result) || "—";
     }
 
     async function download(row, fmt) {

@@ -58,7 +58,8 @@ const APP = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ERROR_EN_CAMPO = {
   "src/components/agents/remotebg/RegistryValueModal.vue": "q-input",
   "src/views/EraseCertificatesView.vue": "q-input",
-  "src/ee/reporting/components/ReportTemplateForm.vue": "q-input",
+  // ReportTemplateForm.vue salió del censo el 2026-12-27: era código muerto (la
+  // autoría de reportes se deshabilitó en el gestor) y se borró.
 };
 
 let vue;

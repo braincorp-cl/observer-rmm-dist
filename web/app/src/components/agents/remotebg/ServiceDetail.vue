@@ -59,7 +59,8 @@
       <q-card-section>
         <div class="row">
           <div class="col-3">{{ $t("serviceDetail.serviceStatus") }}</div>
-          <div class="col-9">{{ service.status }}</div>
+          <!-- 050 (lote BA): mismo estado traducido que la tabla de servicios. -->
+          <div class="col-9">{{ etiquetaEstado(service.status) }}</div>
         </div>
         <br />
         <div class="row">
@@ -106,6 +107,7 @@ import {
   sendAgentServiceAction,
 } from "@/api/services";
 import { notifySuccess } from "@/utils/notify";
+import { etiquetaDe, CLAVES_ESTADO_SERVICIO } from "@/utils/etiquetas";
 
 export default {
   name: "ServiceDetail",
@@ -198,6 +200,8 @@ export default {
       else startupType.value = props.service.start_type.toLowerCase();
     });
 
+    const etiquetaEstado = (val) => etiquetaDe(t, CLAVES_ESTADO_SERVICIO, val);
+
     return {
       // reactive data
       startupType,
@@ -210,6 +214,7 @@ export default {
       // methods
       sendServiceAction,
       editServiceStartup,
+      etiquetaEstado,
 
       // quasar dialog
       dialogRef,

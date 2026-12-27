@@ -337,7 +337,11 @@
     "dayFri": "Vie",
     "daySat": "Sáb",
     "daySun": "Dom",
-    "agentEdited": "¡El agente fue editado!"
+    "agentEdited": "¡El agente fue editado!",
+    "policyAgent": "Política del agente",
+    "policySite": "Política del sitio",
+    "policyClient": "Política del cliente",
+    "policyDefault": "Política predeterminada"
   },
   "editCoreSettings": {
     "tabGeneral": "General",
@@ -727,7 +731,13 @@
       "colName": "Nombre",
       "colMoreInfo": "Más información",
       "colInstalledOn": "Instalada el",
-      "changePolicy": "Cambiar política"
+      "changePolicy": "Cambiar política",
+      "sevCritical": "Crítica",
+      "sevImportant": "Importante",
+      "sevModerate": "Moderada",
+      "sevLow": "Baja",
+      "colPolicy": "Política",
+      "colStatus": "Estado"
     },
     "software": {
       "installSoftware": "Instalar software",
@@ -1144,7 +1154,9 @@
     "typeError": "Error",
     "typeAuditSuccess": "Auditoría exitosa",
     "typeAuditFailure": "Auditoría fallida",
-    "numberOfEventsB4Alert": "Número de eventos encontrados antes de alertar"
+    "numberOfEventsB4Alert": "Número de eventos encontrados antes de alertar",
+    "typeSuccess": "Correcto",
+    "typeUnknown": "Desconocido"
   },
   "scriptCheck": {
     "titleEdit": "Editar chequeo de script",
@@ -1459,7 +1471,7 @@
     "actEnabled": "habilitadas",
     "actDisabled": "deshabilitadas",
     "alertToggled": "Alertas de {type} {action}",
-    "deleteCheckTitle": "¿Eliminar chequeo {type}?",
+    "deleteCheckTitle": "¿Eliminar «{type}»?",
     "checkDeleted": "¡Chequeo eliminado!"
   },
   "policyTasksTab": {
@@ -1530,8 +1542,14 @@
     "resolved": "La alerta fue resuelta",
     "bulkResolved": "Las alertas fueron resueltas",
     "bulkSnoozedForDays": "Las alertas se pospusieron por {days} días",
-    "failureActionResults": "Resultados de la acción de fallo de {type}",
-    "resolvedActionResults": "Resultados de la acción de resolución de {type}"
+    "failureActionResults": "Resultados de la acción de fallo ({type})",
+    "resolvedActionResults": "Resultados de la acción de resolución ({type})",
+    "typeAvailability": "Disponibilidad",
+    "typeCheck": "Chequeo",
+    "typeTask": "Tarea",
+    "typeCustom": "Personalizada",
+    "typeGeofence": "Geocerca",
+    "typeAgentUninstall": "Desinstalación de agente"
   },
   "alertsManager": {
     "title": "Gestor de alertas",
@@ -1959,7 +1977,17 @@
     "noDataSearched": "No se encontraron datos. Intenta refinar tu búsqueda",
     "noDataInitial": "Haz clic en Buscar para encontrar registros de auditoría",
     "actEndpointResponse": "Respuesta de endpoint",
-    "detail": "Ver detalle del registro"
+    "detail": "Ver detalle del registro",
+    "actView": "Ver objeto",
+    "actCheckRun": "Ejecución de chequeo",
+    "actLostMode": "Equipo perdido",
+    "actAgentUninstall": "Desinstalación de agente",
+    "actDelegationDenied": "Delegación denegada",
+    "objApiKey": "Clave de API",
+    "objReportTemplate": "Plantilla de reporte",
+    "objReportHtmlTemplate": "Plantilla HTML de reporte",
+    "objReportDataQuery": "Consulta de datos de reporte",
+    "objReportHistory": "Historial de reportes"
   },
   "debugLog": {
     "title": "Registro de depuración",
@@ -2002,7 +2030,10 @@
     "colClient": "Cliente",
     "colSite": "Sitio",
     "deleteTitle": "¿Eliminar esta acción pendiente?",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "dueAsap": "Lo antes posible",
+    "dueNextCheckin": "En el próximo reporte del agente",
+    "dueNextUpdateCycle": "En el próximo ciclo de actualización"
   },
   "clientsManager": {
     "title": "Gestor de clientes",
@@ -2119,7 +2150,18 @@
     "startupAutodelay": "Automático (inicio retrasado)",
     "startupAutomatic": "Automático",
     "startupManual": "Manual",
-    "startupDisabled": "Deshabilitado"
+    "startupDisabled": "Deshabilitado",
+    "startupBoot": "Arranque",
+    "startupSystem": "Sistema",
+    "startupUnknown": "Desconocido",
+    "statusRunning": "En ejecución",
+    "statusStopped": "Detenido",
+    "statusStartPending": "Iniciándose",
+    "statusStopPending": "Deteniéndose",
+    "statusContinuePending": "Reanudándose",
+    "statusPausePending": "Pausándose",
+    "statusPaused": "En pausa",
+    "statusUnknown": "Desconocido"
   },
   "servicesManager": {
     "onlyWindows": "Solo compatible con agentes Windows por ahora",
@@ -2271,7 +2313,9 @@
     "hideInUi": "Ocultar en la interfaz",
     "idTooltip": "ID: {id}",
     "deleteTitle": "¿Eliminar el campo personalizado {name}?",
-    "notifyDeleted": "¡El campo personalizado {name} fue eliminado!"
+    "notifyDeleted": "¡El campo personalizado {name} fue eliminado!",
+    "boolYes": "Sí",
+    "boolNo": "No"
   },
   "urlActionsCommon": {
     "name": "Nombre",
@@ -2403,7 +2447,13 @@
     "selectLabel": "Plantilla de alerta de {type}",
     "noTemplates": "No se ha configurado ninguna plantilla de alerta. Ve a Configuración > Administrador de alertas",
     "notifyAssigned": "¡Plantilla de alerta asignada correctamente!",
-    "notifyRemoved": "¡Plantilla de alerta removida correctamente!"
+    "notifyRemoved": "¡Plantilla de alerta removida correctamente!",
+    "titleSite": "Editar plantilla de alerta asignada al sitio",
+    "titleClient": "Editar plantilla de alerta asignada al cliente",
+    "titlePolicy": "Editar plantilla de alerta asignada a la política",
+    "selectLabelSite": "Plantilla de alerta del sitio",
+    "selectLabelClient": "Plantilla de alerta del cliente",
+    "selectLabelPolicy": "Plantilla de alerta de la política"
   },
   "alertTemplateRelated": {
     "title": "Asignada a {name}",
@@ -2595,7 +2645,8 @@
     "confirmValueDeleteMessage": "Eliminar ciertos valores del registro puede causar inestabilidad del sistema. ¿Estás seguro de que deseas eliminar permanentemente este valor?",
     "selectionRequiredTitle": "Selección requerida",
     "selectionRequiredMessage": "Selecciona un subárbol o clave antes de crear una nueva clave.",
-    "actionsAria": "Acciones de {name}"
+    "actionsAria": "Acciones de {name}",
+    "typeBinary": "Valor binario"
   },
   "registryValueModal": {
     "edit": "Editar",
@@ -2734,7 +2785,9 @@
     "folderEmpty": "La carpeta está vacía",
     "colName": "Nombre",
     "colType": "Tipo",
-    "colSize": "Tamaño"
+    "colSize": "Tamaño",
+    "typeFolder": "Carpeta",
+    "typeFile": "Archivo"
   },
   "updateAgents": {
     "title": "Actualizar agentes",
@@ -2813,7 +2866,11 @@
       "confirm": "Confirmar",
       "yes": "Sí",
       "no": "No",
-      "reportContent": "Contenido del reporte"
+      "reportContent": "Contenido del reporte",
+      "formatMarkdown": "Markdown",
+      "formatHtml": "HTML",
+      "formatPlaintext": "Texto",
+      "formatPdf": "PDF"
     },
     "notify": {
       "tplRemoved": "La plantilla de reporte se eliminó correctamente",
@@ -2835,7 +2892,7 @@
       "confirmFileName": "Confirmar nombre de archivo"
     },
     "assets": {
-      "title": "Activos de reporte",
+      "title": "Recursos de reportes",
       "upload": "Subir",
       "newFolder": "Nueva carpeta",
       "bulkActions": "Acciones masivas",
@@ -2856,7 +2913,7 @@
       "text": "Texto",
       "url": "URL",
       "output": "Salida",
-      "noAssets": "No se encontraron activos de reporte. Ve al Gestor de Reportes y usa el botón Activos de Reporte para subir archivos",
+      "noAssets": "No se encontraron recursos de reportes. Ve al Gestor de reportes y usa el botón Recursos de reportes para subir archivos",
       "selected": "Seleccionado",
       "select": "Seleccionar"
     },
@@ -3002,13 +3059,8 @@
       "overwriteLabel": "Sobrescribir si el nombre ya existe",
       "fileRequired": "El archivo es requerido"
     },
-    "preview": {
-      "text": "Texto",
-      "html": "HTML",
-      "variables": "Variables"
-    },
     "manager": {
-      "title": "Administrador de reportes",
+      "title": "Gestor de reportes",
       "templateDropdown": "Plantilla",
       "markdownTemplate": "Plantilla Markdown",
       "htmlTemplate": "Plantilla HTML",
@@ -3048,7 +3100,17 @@
       "submit": "Enviar",
       "errorAllFields": "Todos los campos deben tener un valor.",
       "workHoursOnly": "Solo horario laboral",
-      "optional": "Opcional"
+      "optional": "Opcional",
+      "fields": {
+        "client": "Cliente",
+        "site": "Sitio",
+        "agent": "Agente",
+        "device": "Equipo",
+        "user": "Usuario",
+        "date": "Fecha",
+        "from": "Desde",
+        "to": "Hasta"
+      }
     },
     "scheduleForm": {
       "editTitle": "Editar programación de reporte",
@@ -3092,38 +3154,6 @@
       "copySuffix": "Copia",
       "deleteTitle": "¿Eliminar la programación {name}?",
       "deleteMessage": "Esta acción no se puede deshacer."
-    },
-    "templateForm": {
-      "title": "Nueva plantilla de reporte",
-      "reportNameLabel": "Nombre del reporte",
-      "baseTemplatesLabel": "Plantillas base",
-      "templateDependenciesLabel": "Dependencias de plantilla",
-      "selectedCount": "{n} seleccionadas",
-      "debugLabel": "Depuración",
-      "tabMarkdown": "Markdown",
-      "tabHtml": "HTML",
-      "tabPlainText": "Texto plano",
-      "tabCss": "CSS",
-      "tabPreview": "Vista previa",
-      "varsBtn": "vars",
-      "baseBtn": "base",
-      "hideVariables": "Ocultar variables",
-      "showVariables": "Mostrar variables",
-      "addBaseTemplate": "Agregar plantilla base",
-      "variables": "Variables",
-      "generatingReport": "Generando reporte...",
-      "autoSave": "Autoguardado",
-      "templateSaved": "¡Plantilla guardada!",
-      "apply": "Aplicar",
-      "copyOf": "Copia de {name}",
-      "unsavedChangesTitle": "Tienes cambios sin guardar",
-      "unsavedChangesMessage": "¿Deseas cerrar?",
-      "formatHtml": "HTML",
-      "formatText": "Texto",
-      "formatPdf": "PDF",
-      "templateTextRequired": "El texto de la plantilla es requerido",
-      "templateNameRequired": "El nombre de la plantilla es requerido",
-      "variablesError": "Error en las variables: {message}"
     },
     "helpMenu": {
       "reportTemplateTitle": "Plantilla de Reporte",
@@ -3361,6 +3391,19 @@
       "0": "Volumen de sistema",
       "1": "Datos fijos",
       "2": "Datos extraíbles"
+    },
+    "protectorType": {
+      "0": "Desconocido u otro",
+      "1": "TPM",
+      "2": "Clave externa",
+      "3": "Contraseña numérica",
+      "4": "TPM y PIN",
+      "5": "TPM y clave de inicio",
+      "6": "TPM, PIN y clave de inicio",
+      "7": "Clave pública",
+      "8": "Frase de contraseña",
+      "9": "Certificado de TPM",
+      "10": "Protector CNG"
     }
   },
   "erase": {
@@ -3448,7 +3491,10 @@
       "resultEmpty": "Sin resultado por ruta todavía.",
       "viewCertificate": "Ver certificado",
       "certPathsTitle": "Verificación por ruta: {count}",
-      "certLevel": "Nivel de verificación: {level}"
+      "certLevel": "Nivel de verificación: {level}",
+      "osAny": "Cualquier SO",
+      "pathErasedVerified": "Borrado y verificado",
+      "pathFailed": "Falló: {detail}"
     },
     "status": {
       "draft": "Borrador",
@@ -4041,5 +4087,15 @@
   "access": {
     "headline": "Toda la flota, una sola consola.",
     "subhead": "Monitoreo, parches, scripts y acceso remoto para los equipos de tus clientes."
+  },
+  "taskScheduleCommon": {
+    "onboarding": "Incorporación: se ejecuta una vez al crear la tarea",
+    "runOnce": "Una vez: {datetime}",
+    "daily": "Diaria a las {time}",
+    "everyNDays": "Cada {n} días a las {time}",
+    "weekly": "{days} a las {time}",
+    "weeklyEveryN": "{days} a las {time}, cada {n} semanas",
+    "monthly": "{months}; días {days}; a las {time}",
+    "monthlyDow": "{months}; {weeks}; {days}; a las {time}"
   }
 }

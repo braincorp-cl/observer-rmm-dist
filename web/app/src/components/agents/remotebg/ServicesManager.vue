@@ -150,18 +150,23 @@
           </q-btn>
         </q-td>
         <q-td key="name" :props="props" class="mono">{{ props.row.name }}</q-td>
+        <!-- 050 (V2-G09, lote BA sobre 11c7bae): inicio y estado son
+             conjuntos cerrados del agente (serviceStartType y
+             serviceStatusText); se pintaban crudos («Automatic», «running»). -->
         <q-td key="start_type" :props="props">{{
           props.row.start_type.toLowerCase() === "automatic" &&
           props.row.autodelay
             ? $t("servicesManager.startTypeDelayed", {
-                type: props.row.start_type,
+                type: etiquetaInicio(props.row.start_type),
               })
-            : props.row.start_type
+            : etiquetaInicio(props.row.start_type)
         }}</q-td>
         <q-td key="pid" :props="props" class="mono">{{
           props.row.pid === 0 ? "" : props.row.pid
         }}</q-td>
-        <q-td key="status" :props="props">{{ props.row.status }}</q-td>
+        <q-td key="status" :props="props">{{
+          etiquetaEstado(props.row.status)
+        }}</q-td>
         <q-td key="username" :props="props">{{
           props.row.username
             ? props.row.username
@@ -179,6 +184,11 @@ import { useI18n } from "vue-i18n";
 import { useQuasar } from "quasar";
 import { getAgentServices, sendAgentServiceAction } from "@/api/services";
 import { notifySuccess } from "@/utils/notify";
+import {
+  etiquetaDe,
+  CLAVES_INICIO_SERVICIO,
+  CLAVES_ESTADO_SERVICIO,
+} from "@/utils/etiquetas";
 
 // ui imports
 import ServiceDetail from "@/components/agents/remotebg/ServiceDetail.vue";
@@ -220,6 +230,8 @@ export default {
         field: "start_type",
         align: "left",
         sortable: true,
+        // También para la búsqueda y la exportación: el texto de la celda.
+        format: (val) => etiquetaInicio(val),
       },
       {
         name: "pid",
@@ -234,6 +246,7 @@ export default {
         field: "status",
         align: "left",
         sortable: true,
+        format: (val) => etiquetaEstado(val),
       },
       {
         name: "username",
@@ -262,6 +275,9 @@ export default {
         value: "disabled",
       },
     ]);
+
+    const etiquetaInicio = (val) => etiquetaDe(t, CLAVES_INICIO_SERVICIO, val);
+    const etiquetaEstado = (val) => etiquetaDe(t, CLAVES_ESTADO_SERVICIO, val);
 
     // services manager setup
     const services = ref([]);
@@ -321,6 +337,8 @@ export default {
       // methods
       getServices,
       sendServiceAction,
+      etiquetaInicio,
+      etiquetaEstado,
     };
   },
 };

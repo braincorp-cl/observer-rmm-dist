@@ -121,7 +121,7 @@ import { ref, reactive, onBeforeMount } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDialogPluginComponent } from "quasar";
 import { notifyError } from "@/utils/notify";
-import { capitalize } from "@/utils/format";
+import { etiquetaDependencia } from "@/utils/etiquetas";
 import { useAgentDropdown } from "@/composables/agents";
 import { useClientDropdown, useSiteDropdown } from "@/composables/clients";
 
@@ -170,9 +170,12 @@ function isDate(label: string) {
   return DATE_FIELDS.includes(field(label));
 }
 
+// 050 (V2-G09, lote BA sobre 11c7bae): las dependencias que este diálogo
+// reconoce (client, site, agent, equipo, fechas) son claves de un conjunto
+// cerrado y se rotulan en el idioma de la consola; antes solo se capitalizaban
+// («Client», «From»). Un nombre inventado por el autor queda capitalizado.
 function controlLabel(label: string) {
-  const base = capitalize(field(label));
-  return isOptional(label) ? `${base} (${t("reporting.dependencyPrompt.optional")})` : base;
+  return etiquetaDependencia(t, label);
 }
 
 // logic

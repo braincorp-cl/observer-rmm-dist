@@ -39,7 +39,12 @@ describe("V2-G09 · censo de las dos listas del gate de i18n", () => {
     // `--relative` es obligatorio: sin el, git devuelve las rutas relativas a la
     // RAIZ del repo (web/app/src/...) y las dos listas guardan src/..., asi que
     // ningun archivo casaria y el test fallaria entero por un prefijo.
-    vue = git("diff", "--name-only", "--relative", base, "HEAD", "--", "src")
+    // `--diff-filter=d` deja fuera los .vue BORRADOS en release/v2: un archivo
+    // que ya no existe no se lintea, y el script lint:i18n fallaria si lo
+    // nombrara (eslint: «No files matching the pattern»). Por lo mismo se
+    // compara contra el ARBOL DE TRABAJO y no contra HEAD: un borrado aun sin
+    // commit ya saco el archivo de las dos listas. En CI el arbol es HEAD.
+    vue = git("diff", "--name-only", "--relative", "--diff-filter=d", base, "--", "src")
       .split("\n")
       .map((l) => l.trim())
       .filter((l) => l.endsWith(".vue"));

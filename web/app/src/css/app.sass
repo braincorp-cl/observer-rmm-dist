@@ -1294,6 +1294,47 @@ svg.q-spinner
   max-width: 1240px
 .obs-mgr__section-head
   gap: 8px
+// 🪤 050 (V2-G15, sonda d4 B): la tabla de chequeos o tareas de una política
+// llevaba `virtual-scroll` y aun así dibujaba sus 200 filas, porque nada le
+// acotaba el alto: la sección crecía con sus filas y el que desplazaba era
+// `.obs-mgr__main`, así que el desplazador virtual (`.q-table__middle`) medía
+// 5827 px y creía que todo estaba a la vista. Ahora la sección llena el alto que
+// queda en la columna y desplaza la tabla, como las pestañas del agente; la
+// cabecera de la tabla ya es pegajosa (`tabs-tbl-sticky`). La cadena de flex
+// llega hasta el `q-table` sin tocar los componentes de la sección: raíz `.row`
+// > `.col-12` > envoltorio de la rejilla > `.q-table__container`.
+// A ≤700 px la página se desplaza entera (T030, G13) y esto no aplica.
+@media (min-width: 701px)
+  .obs-mgr__main > .obs-mgr__seccion
+    flex: 1 1 0
+    // Con poca ventana la columna vuelve a desplazarse entera en vez de dejar
+    // la tabla en una franja ilegible.
+    min-height: 240px
+    > .col-12
+      height: 100%
+      display: flex
+      flex-direction: column
+      > div
+        display: flex
+        flex-direction: column
+        min-height: 0
+        > .q-table__container
+          min-height: 0
+// 050 (V2-G15, sonda d4 B): lo mismo para una tabla virtual dentro de una caja de
+// alto acotado (la tarjeta de un diálogo, o un bloque con max-height). La caja es
+// una columna flex; el envoltorio de la rejilla y la tabla se encogen hasta caber
+// y desplaza `.q-table__middle`, no la caja. La caja conserva su alto: sólo cambia
+// QUIÉN desplaza.
+.obs-caja-tabla
+  display: flex
+  flex-direction: column
+  min-height: 0
+.obs-caja-tabla__rejilla
+  display: flex
+  flex-direction: column
+  min-height: 0
+  > .q-table__container
+    min-height: 0
 
 // 050 (T032): Ajustes globales como página. Cada sección es una tarjeta con sus
 // filas separadas (maqueta de ajustes) y la barra de guardado queda fija abajo.

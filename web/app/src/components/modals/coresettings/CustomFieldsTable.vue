@@ -92,8 +92,10 @@
             >
           </q-td>
           <!-- type -->
+          <!-- 050 (V2-G09, lote BA sobre 11c7bae): CustomFieldType es un
+               conjunto cerrado; misma etiqueta que el formulario. -->
           <q-td>
-            {{ capitalize(props.row.type) }}
+            {{ etiquetaTipo(props.row.type) }}
           </q-td>
           <!-- hide in ui -->
           <q-td>
@@ -104,8 +106,13 @@
             <q-icon v-if="props.row.hide_in_summary" name="check" />
           </q-td>
           <!-- default value -->
+          <!-- Lote BA (dudoso): el booleano salía como «true»/«false» en inglés. -->
           <q-td v-if="props.row.type === 'checkbox'" class="mono">
-            {{ props.row.default_value_bool }}
+            {{
+              props.row.default_value_bool
+                ? $t("customFieldsTable.boolYes")
+                : $t("customFieldsTable.boolNo")
+            }}
           </q-td>
           <q-td v-else-if="props.row.type === 'multiple'">
             <span v-if="props.row.default_values_multiple.length > 0">{{
@@ -143,6 +150,7 @@ import CustomFieldsForm from "@/components/modals/coresettings/CustomFieldsForm.
 import mixins from "@/mixins/mixins";
 import { mixinRejillaTabla } from "@/composables/rejillaTabla";
 import ValorCampo from "@/components/ui/ValorCampo.vue";
+import { etiquetaDe, CLAVES_TIPO_CAMPO } from "@/utils/etiquetas";
 
 export default {
   name: "CustomFieldsTable",
@@ -177,6 +185,7 @@ export default {
           field: "type",
           align: "left",
           sortable: true,
+          format: (val) => this.etiquetaTipo(val),
         },
         {
           name: "hide_in_ui",
@@ -210,6 +219,9 @@ export default {
     },
   },
   methods: {
+    etiquetaTipo(val) {
+      return etiquetaDe(this.$t, CLAVES_TIPO_CAMPO, val);
+    },
     editCustomField(field) {
       this.$q
         .dialog({

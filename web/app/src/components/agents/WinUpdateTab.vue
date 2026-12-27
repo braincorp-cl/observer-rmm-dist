@@ -81,7 +81,12 @@
               <q-icon name="search" />
             </template>
           </q-input>
-          <export-table-btn :data="updates" :columns="columns" />
+          <!-- 050 (lote BA, dudoso de WinUpdateTab:84): ExportTableBtn sí aplica
+               el `format` de cada columna (utils/csv.js), pero las columnas de
+               la tabla no lo tenían y se exportaban «approve», «true» y
+               «Critical». La exportación lleva sus propias columnas con el
+               mismo texto que la tabla; la tabla no cambia. -->
+          <export-table-btn :data="updates" :columns="columnasExportacion" />
         </template>
 
         <template v-slot:loading>
@@ -245,11 +250,8 @@
                 <q-tooltip>{{ $t("agentTabs.patches.missing") }}</q-tooltip>
               </q-icon>
             </q-td>
-            <q-td>{{
-              !props.row.severity
-                ? $t("agentTabs.patches.other")
-                : props.row.severity
-            }}</q-td>
+            <!-- 050 (V2-G09, lote BA): severidad MSRC, conjunto cerrado. -->
+            <q-td>{{ etiquetaSeveridad(props.row.severity) }}</q-td>
             <!-- 046 (UI-I03): el texto recortado se lee completo en el tooltip,
                como en Tareas y Chequeos. -->
             <!-- 050 (V2-G06, tanda wf_cac6ae22-99a sobre b6ed113): el título y la
@@ -309,6 +311,11 @@ import {
 } from "@/api/winupdates";
 import { notifySuccess } from "@/utils/notify";
 import { truncateText } from "@/utils/format";
+import {
+  etiquetaDe,
+  CLAVES_ACCION_PARCHE,
+  CLAVES_SEVERIDAD_PARCHE,
+} from "@/utils/etiquetas";
 import { usarRejillaTabla } from "@/composables/rejillaTabla";
 
 // ui imports
@@ -362,6 +369,42 @@ export default {
         sortable: true,
       },
     ]);
+
+    // Severidad MSRC («Critical», «Important»…); sin severidad, «Otra».
+    function etiquetaSeveridad(val) {
+      return val
+        ? etiquetaDe(t, CLAVES_SEVERIDAD_PARCHE, val)
+        : t("agentTabs.patches.other");
+    }
+
+    // El estado que pintan los íconos de la segunda columna, en texto.
+    function estadoDe(row) {
+      if (row.installed) return t("agentTabs.patches.installed");
+      if (row.action === "approve") return t("agentTabs.patches.pending");
+      if (row.action === "ignore") return t("agentTabs.patches.ignored");
+      return t("agentTabs.patches.missing");
+    }
+
+    // Las columnas de política y estado de la tabla son íconos sin rótulo: la
+    // exportación lleva su texto (el del tooltip) y una cabecera.
+    const columnasExportacion = computed(() =>
+      columns.value.map((c) => {
+        if (c.name === "action")
+          return {
+            ...c,
+            label: t("agentTabs.patches.colPolicy"),
+            format: (v) => etiquetaDe(t, CLAVES_ACCION_PARCHE, v),
+          };
+        if (c.name === "installed")
+          return {
+            ...c,
+            label: t("agentTabs.patches.colStatus"),
+            field: (row) => estadoDe(row),
+          };
+        if (c.name === "severity") return { ...c, format: etiquetaSeveridad };
+        return c;
+      }),
+    );
 
     // setup vuex
     const store = useStore();
@@ -488,6 +531,8 @@ export default {
 
       // non-reactive data
       columns,
+      columnasExportacion,
+      etiquetaSeveridad,
 
       // methods
       getUpdates,

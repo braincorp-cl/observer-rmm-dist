@@ -26,7 +26,9 @@
              conteo de la fila clave-valor va en Mono (clase 3); el tipo de log
              es texto de interfaz. -->
         <i18n-t v-if="events" keypath="eventLogManager.totalRecords" tag="span">
-          <template #type>{{ logType }}</template>
+          <!-- 050 (V2-G09, lote BA): el nombre del registro con la misma
+               etiqueta que su radio, no la clave cruda («Application»). -->
+          <template #type>{{ etiquetaRegistro(logType) }}</template>
           <template #count>
             <span class="mono">{{ events.length }}</span>
           </template>
@@ -100,7 +102,7 @@
       </template>
       <template v-slot:body="props">
         <q-tr :props="props">
-          <q-td>{{ props.row.eventType }}</q-td>
+          <q-td>{{ etiquetaTipoEvento(props.row.eventType) }}</q-td>
           <q-td>{{ props.row.source }}</q-td>
           <!-- 050 (V2-G01): Id. de evento = código crudo (clase 12) y la marca
                de tiempo con fecha y hora en su celda (clase 8): Mono. -->
@@ -142,6 +144,11 @@ import { useQuasar } from "quasar";
 import { fetchAgentEventLog } from "@/api/agents";
 import { truncateText } from "@/utils/format";
 import { usarRejillaTabla } from "@/composables/rejillaTabla";
+import {
+  etiquetaDe,
+  CLAVES_REGISTRO_EVENTOS,
+  CLAVES_TIPO_EVENTO,
+} from "@/utils/etiquetas";
 
 // ui imports
 import ExportTableBtn from "@/components/ui/ExportTableBtn.vue";
@@ -174,6 +181,10 @@ export default {
         field: "eventType",
         align: "left",
         sortable: true,
+        // 050 (V2-G09, lote BA sobre 11c7bae): tipo de evento de Windows
+        // (getEventType del agente), conjunto cerrado; salía «WARNING».
+        // El format sirve a la búsqueda y a la exportación.
+        format: (val) => etiquetaTipoEvento(val),
       },
       {
         name: "source",
@@ -204,6 +215,9 @@ export default {
         sortable: true,
       },
     ]);
+
+    const etiquetaTipoEvento = (val) => etiquetaDe(t, CLAVES_TIPO_EVENTO, val);
+    const etiquetaRegistro = (val) => etiquetaDe(t, CLAVES_REGISTRO_EVENTOS, val);
 
     // eventlog manager
     const events = ref([]);
@@ -267,6 +281,8 @@ export default {
       // methods
       getEventLog,
       showEventMessage,
+      etiquetaTipoEvento,
+      etiquetaRegistro,
       truncateText,
       alEntrarFoco,
       alTeclaRejilla,

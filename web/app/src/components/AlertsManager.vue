@@ -165,7 +165,9 @@
             }}</q-tooltip>
           </q-btn>
         </q-bar>
-        <div class="q-pa-sm" style="min-height: 65vh; max-height: 65vh">
+        <!-- 050 (V2-G15): la caja conserva sus 65vh y desplaza la tabla virtual,
+             no el diálogo (app.sass, obs-caja-tabla). -->
+        <div class="q-pa-sm obs-caja-tabla" style="min-height: 65vh; max-height: 65vh">
           <div class="q-gutter-sm">
             <q-btn
               ref="new"
@@ -189,7 +191,7 @@
                el seguro: cuando el reciclaje destruye el nodo enfocado, Chrome SUBE el
                foco al scroller (`tabindex=-1`) y desde ahi la rejilla quedaria
                muerta. -->
-          <div @focusin="alEntrarFoco" @keydown="alTeclaRejilla">
+          <div class="obs-caja-tabla__rejilla" @focusin="alEntrarFoco" @keydown="alTeclaRejilla">
           <q-table
         ref="tablaRejilla"
         @virtual-scroll="alDesplazarVirtual"

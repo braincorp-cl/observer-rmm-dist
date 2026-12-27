@@ -337,7 +337,11 @@
     "dayFri": "Fri",
     "daySat": "Sat",
     "daySun": "Sun",
-    "agentEdited": "Agent was edited!"
+    "agentEdited": "Agent was edited!",
+    "policyAgent": "Agent policy",
+    "policySite": "Site policy",
+    "policyClient": "Client policy",
+    "policyDefault": "Default policy"
   },
   "editCoreSettings": {
     "tabGeneral": "General",
@@ -727,7 +731,13 @@
       "colName": "Name",
       "colMoreInfo": "More Info",
       "colInstalledOn": "Installed On",
-      "changePolicy": "Change policy"
+      "changePolicy": "Change policy",
+      "sevCritical": "Critical",
+      "sevImportant": "Important",
+      "sevModerate": "Moderate",
+      "sevLow": "Low",
+      "colPolicy": "Policy",
+      "colStatus": "Status"
     },
     "software": {
       "installSoftware": "Install Software",
@@ -1144,7 +1154,9 @@
     "typeError": "Error",
     "typeAuditSuccess": "Success Audit",
     "typeAuditFailure": "Failure Audit",
-    "numberOfEventsB4Alert": "Number of events found before alert"
+    "numberOfEventsB4Alert": "Number of events found before alert",
+    "typeSuccess": "Success",
+    "typeUnknown": "Unknown"
   },
   "scriptCheck": {
     "titleEdit": "Edit Script Check",
@@ -1459,7 +1471,7 @@
     "actEnabled": "enabled",
     "actDisabled": "disabled",
     "alertToggled": "{type} alerts {action}",
-    "deleteCheckTitle": "Delete {type} check?",
+    "deleteCheckTitle": "Delete {type}?",
     "checkDeleted": "Check Deleted!"
   },
   "policyTasksTab": {
@@ -1531,7 +1543,13 @@
     "bulkResolved": "Alerts were resolved",
     "bulkSnoozedForDays": "Alerts were snoozed for {days} days",
     "failureActionResults": "{type} failure action results",
-    "resolvedActionResults": "{type} resolved action results"
+    "resolvedActionResults": "{type} resolved action results",
+    "typeAvailability": "Availability",
+    "typeCheck": "Check",
+    "typeTask": "Task",
+    "typeCustom": "Custom",
+    "typeGeofence": "Geofence",
+    "typeAgentUninstall": "Agent Uninstall"
   },
   "alertsManager": {
     "title": "Alerts Manager",
@@ -1959,7 +1977,17 @@
     "noDataSearched": "No data found. Try to refine your search",
     "noDataInitial": "Click search to find audit logs",
     "actEndpointResponse": "Endpoint response",
-    "detail": "View log details"
+    "detail": "View log details",
+    "actView": "View Object",
+    "actCheckRun": "Check Run",
+    "actLostMode": "Lost Mode",
+    "actAgentUninstall": "Agent Uninstall",
+    "actDelegationDenied": "Delegation Denied",
+    "objApiKey": "API Key",
+    "objReportTemplate": "Report Template",
+    "objReportHtmlTemplate": "Report HTML Template",
+    "objReportDataQuery": "Report Data Query",
+    "objReportHistory": "Report History"
   },
   "debugLog": {
     "title": "Debug Log",
@@ -2002,7 +2030,10 @@
     "colClient": "Client",
     "colSite": "Site",
     "deleteTitle": "Delete this pending action?",
-    "delete": "Delete"
+    "delete": "Delete",
+    "dueAsap": "As soon as possible",
+    "dueNextCheckin": "On next check-in",
+    "dueNextUpdateCycle": "Next update cycle"
   },
   "clientsManager": {
     "title": "Clients Manager",
@@ -2119,7 +2150,18 @@
     "startupAutodelay": "Automatic (Delayed Start)",
     "startupAutomatic": "Automatic",
     "startupManual": "Manual",
-    "startupDisabled": "Disabled"
+    "startupDisabled": "Disabled",
+    "startupBoot": "Boot",
+    "startupSystem": "System",
+    "startupUnknown": "Unknown",
+    "statusRunning": "Running",
+    "statusStopped": "Stopped",
+    "statusStartPending": "Start pending",
+    "statusStopPending": "Stop pending",
+    "statusContinuePending": "Continue pending",
+    "statusPausePending": "Pause pending",
+    "statusPaused": "Paused",
+    "statusUnknown": "Unknown"
   },
   "servicesManager": {
     "onlyWindows": "Only supported for Windows agents at this time",
@@ -2271,7 +2313,9 @@
     "hideInUi": "Hide in UI",
     "idTooltip": "ID: {id}",
     "deleteTitle": "Delete custom field {name}?",
-    "notifyDeleted": "Custom Field {name} was deleted!"
+    "notifyDeleted": "Custom Field {name} was deleted!",
+    "boolYes": "Yes",
+    "boolNo": "No"
   },
   "urlActionsCommon": {
     "name": "Name",
@@ -2403,7 +2447,13 @@
     "selectLabel": "{type} Alert Template",
     "noTemplates": "No Alert Templates have been set up. Go to Settings > Alerts Manager",
     "notifyAssigned": "Alert Template assigned successfully!",
-    "notifyRemoved": "Alert Template removed successfully!"
+    "notifyRemoved": "Alert Template removed successfully!",
+    "titleSite": "Edit Alert Template assigned to site",
+    "titleClient": "Edit Alert Template assigned to client",
+    "titlePolicy": "Edit Alert Template assigned to policy",
+    "selectLabelSite": "Site Alert Template",
+    "selectLabelClient": "Client Alert Template",
+    "selectLabelPolicy": "Policy Alert Template"
   },
   "alertTemplateRelated": {
     "title": "Assigned to {name}",
@@ -2595,7 +2645,8 @@
     "confirmValueDeleteMessage": "Deleting certain registry values could cause system instability. Are you sure you want to permanently delete this value?",
     "selectionRequiredTitle": "Selection Required",
     "selectionRequiredMessage": "Please select a hive or key before creating a new key.",
-    "actionsAria": "Actions for {name}"
+    "actionsAria": "Actions for {name}",
+    "typeBinary": "Binary Value"
   },
   "registryValueModal": {
     "edit": "Edit",
@@ -2734,7 +2785,9 @@
     "folderEmpty": "Folder is Empty",
     "colName": "Name",
     "colType": "Type",
-    "colSize": "Size"
+    "colSize": "Size",
+    "typeFolder": "Folder",
+    "typeFile": "File"
   },
   "updateAgents": {
     "title": "Update Agents",
@@ -2813,7 +2866,11 @@
       "confirm": "Confirm",
       "yes": "Yes",
       "no": "No",
-      "reportContent": "Report content"
+      "reportContent": "Report content",
+      "formatMarkdown": "Markdown",
+      "formatHtml": "HTML",
+      "formatPlaintext": "Text",
+      "formatPdf": "PDF"
     },
     "notify": {
       "tplRemoved": "The report template was successfully removed",
@@ -3002,13 +3059,8 @@
       "overwriteLabel": "Overwrite if name exists",
       "fileRequired": "File is required"
     },
-    "preview": {
-      "text": "Text",
-      "html": "HTML",
-      "variables": "Variables"
-    },
     "manager": {
-      "title": "Reports Manager",
+      "title": "Reporting Manager",
       "templateDropdown": "Template",
       "markdownTemplate": "Markdown Template",
       "htmlTemplate": "HTML Template",
@@ -3048,7 +3100,17 @@
       "submit": "Submit",
       "errorAllFields": "All fields must have a value.",
       "workHoursOnly": "Work hours only",
-      "optional": "Optional"
+      "optional": "Optional",
+      "fields": {
+        "client": "Client",
+        "site": "Site",
+        "agent": "Agent",
+        "device": "Device",
+        "user": "User",
+        "date": "Date",
+        "from": "From",
+        "to": "To"
+      }
     },
     "scheduleForm": {
       "editTitle": "Edit Report Schedule",
@@ -3092,38 +3154,6 @@
       "copySuffix": "Copy",
       "deleteTitle": "Delete Schedule {name}?",
       "deleteMessage": "This action cannot be undone."
-    },
-    "templateForm": {
-      "title": "New Report Template",
-      "reportNameLabel": "Report Name",
-      "baseTemplatesLabel": "Base Templates",
-      "templateDependenciesLabel": "Template Dependencies",
-      "selectedCount": "{n} Selected",
-      "debugLabel": "Debug",
-      "tabMarkdown": "Markdown",
-      "tabHtml": "HTML",
-      "tabPlainText": "Plain Text",
-      "tabCss": "CSS",
-      "tabPreview": "Preview",
-      "varsBtn": "vars",
-      "baseBtn": "base",
-      "hideVariables": "Hide variables",
-      "showVariables": "Show variables",
-      "addBaseTemplate": "Add Base Template",
-      "variables": "Variables",
-      "generatingReport": "Generating Report...",
-      "autoSave": "Auto-save",
-      "templateSaved": "Template Saved!",
-      "apply": "Apply",
-      "copyOf": "Copy of {name}",
-      "unsavedChangesTitle": "You have unsaved changes",
-      "unsavedChangesMessage": "Would you like to close?",
-      "formatHtml": "HTML",
-      "formatText": "Text",
-      "formatPdf": "PDF",
-      "templateTextRequired": "Template Text is required",
-      "templateNameRequired": "Template Name is required",
-      "variablesError": "Error in variables: {message}"
     },
     "helpMenu": {
       "reportTemplateTitle": "Report Template",
@@ -3361,6 +3391,19 @@
       "0": "System volume",
       "1": "Fixed data",
       "2": "Removable data"
+    },
+    "protectorType": {
+      "0": "Unknown or other",
+      "1": "TPM",
+      "2": "External key",
+      "3": "Numerical password",
+      "4": "TPM and PIN",
+      "5": "TPM and startup key",
+      "6": "TPM, PIN and startup key",
+      "7": "Public key",
+      "8": "Passphrase",
+      "9": "TPM certificate",
+      "10": "CNG protector"
     }
   },
   "erase": {
@@ -3448,7 +3491,10 @@
       "resultEmpty": "No per-path result yet.",
       "viewCertificate": "View certificate",
       "certPathsTitle": "Per-path verification: {count}",
-      "certLevel": "Verification level: {level}"
+      "certLevel": "Verification level: {level}",
+      "osAny": "Any OS",
+      "pathErasedVerified": "Erased and verified",
+      "pathFailed": "Failed: {detail}"
     },
     "status": {
       "draft": "Draft",
@@ -4041,5 +4087,15 @@
   "access": {
     "headline": "Your whole fleet, one console.",
     "subhead": "Monitoring, patching, scripts and remote access for your clients' devices."
+  },
+  "taskScheduleCommon": {
+    "onboarding": "Onboarding: runs once when the task is created",
+    "runOnce": "Run once: {datetime}",
+    "daily": "Daily at {time}",
+    "everyNDays": "Every {n} days at {time}",
+    "weekly": "{days} at {time}",
+    "weeklyEveryN": "{days} at {time}, every {n} weeks",
+    "monthly": "{months}; days {days}; at {time}",
+    "monthlyDow": "{months}; {weeks}; {days}; at {time}"
   }
 }

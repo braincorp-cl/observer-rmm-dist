@@ -42,3 +42,12 @@ export function encryptionMethodLabel(t, code) {
 export function volumeTypeLabel(t, code) {
   return traducir(t, "volumeType", code);
 }
+
+// KeyProtectorType (GetKeyProtectorType): 0 desconocido u otro, 1 TPM, 2 clave
+// externa, 3 contraseña numérica, 4 TPM+PIN, 5 TPM+clave de inicio, 6 TPM+PIN+
+// clave de inicio, 7 clave pública, 8 frase de contraseña, 9 certificado de
+// TPM, 10 protector CNG. 050 (V2-G09, lote BA sobre 11c7bae): la celda los
+// unía crudos con coma («1, 3»).
+export function protectorTypeLabel(t, code) {
+  return traducir(t, "protectorType", code);
+}

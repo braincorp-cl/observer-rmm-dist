@@ -2,7 +2,10 @@
   <!-- V2-G06 (tanda wf_e5c0f4b6-f20 sobre 30a4e2e): con 65vw la tabla (929 px)
        no cabía a 1024, 1280 ni 1440 y «Último acceso desde» quedaba fuera de
        alcance. La tarjeta crece hasta 1000 px sin pasar el margen del diálogo. -->
+  <!-- 050 (V2-G15): `obs-caja-tabla` deja que la tabla virtual se encoja al alto
+       de la tarjeta y desplace ella, en vez de la tarjeta (app.sass). -->
   <q-card
+    class="obs-caja-tabla"
     style="
       width: 65vw;
       min-width: min(1000px, calc(100vw - 48px));
@@ -25,7 +28,7 @@
         <q-tooltip>{{ $t("adminManager.close") }}</q-tooltip>
       </q-btn>
     </q-bar>
-    <div class="q-pa-md">
+    <div class="q-pa-md obs-caja-tabla">
       <div class="q-gutter-sm">
         <q-btn
           color="primary"
@@ -50,7 +53,7 @@
            el seguro: cuando el reciclaje destruye el nodo enfocado, Chrome SUBE el
            foco al scroller (`tabindex=-1`) y desde ahi la rejilla quedaria
            muerta. -->
-      <div @focusin="alEntrarFoco" @keydown="alTeclaRejilla">
+      <div class="obs-caja-tabla__rejilla" @focusin="alEntrarFoco" @keydown="alTeclaRejilla">
       <q-table
         ref="tablaRejilla"
         @virtual-scroll="alDesplazarVirtual"

@@ -81,6 +81,7 @@
 import { ref, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDialogPluginComponent } from "quasar";
+import { etiquetaDe, CLAVES_TIPO_EVENTO } from "@/utils/etiquetas";
 
 //ui imports
 import ExportTableBtn from "@/components/ui/ExportTableBtn.vue";
@@ -103,6 +104,10 @@ export default {
         field: "eventType",
         align: "left",
         sortable: true,
+        // 050 (V2-G09, lote BA sobre 11c7bae): tipo de evento de Windows,
+        // conjunto cerrado (EvtLogTypes); la celda y la exportación lo pintaban
+        // crudo («AUDIT_FAILURE»).
+        format: (val) => etiquetaDe(t, CLAVES_TIPO_EVENTO, val),
       },
       {
         name: "source",

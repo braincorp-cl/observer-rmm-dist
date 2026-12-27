@@ -252,11 +252,17 @@
                 >{{ props.row.name }}</span
               >
             </td>
-            <td>{{ capitalize(props.row.type) }}</td>
+            <!-- 050 (V2-G09, lote BA sobre 11c7bae): tipo de plantilla
+                 (ReportFormatType) y dependencias reconocidas con su etiqueta;
+                 antes «Plaintext» y «client, site». Una dependencia inventada
+                 por el autor de la plantilla es un nombre libre. -->
+            <td>{{ etiquetaDe(t, CLAVES_FORMATO_REPORTE, props.row.type) }}</td>
             <td>
               {{
                 props.row.depends_on.length > 0
-                  ? props.row.depends_on.join(", ")
+                  ? props.row.depends_on
+                      .map((d) => etiquetaDependencia(t, d))
+                      .join(", ")
                   : ""
               }}
             </td>
@@ -275,7 +281,11 @@ import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useQuasar, useDialogPluginComponent, type QTableColumn } from "quasar";
 import { useSharedReportTemplates } from "../api/reporting";
-import { capitalize } from "@/utils/format";
+import {
+  etiquetaDe,
+  etiquetaDependencia,
+  CLAVES_FORMATO_REPORTE,
+} from "@/utils/etiquetas";
 
 // ui imports
 import ReportAssets from "./ReportAssets.vue";

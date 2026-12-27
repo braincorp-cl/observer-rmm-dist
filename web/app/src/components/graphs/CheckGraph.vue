@@ -292,7 +292,26 @@ export default {
       }
       return [
         fecha,
-        { name: "valor", label: this.$t("checkGraph.colValue"), field: "y", align: "right", classes: "mono" },
+        // 050 (lote BA, dudoso de CheckGraph:295): en ping, winsvc y eventlog `y`
+        // es el código 0/1 (add_check_history: 1 si falla). El gráfico ya lo
+        // rotula «Correcto»/«Fallido» y la tabla mostraba el número crudo; usa
+        // los mismos rótulos. En cpuload, memory y diskspace es un porcentaje.
+        this.isPercentCheck
+          ? { name: "valor", label: this.$t("checkGraph.colValue"), field: "y", align: "right", classes: "mono" }
+          : {
+              name: "valor",
+              label: this.$t("checkGraph.colValue"),
+              field: "y",
+              align: "left",
+              format: (v) =>
+                v === 0
+                  ? this.$t("checkGraph.passing")
+                  : v === 1
+                    ? this.$t("checkGraph.failing")
+                    : v === null || v === undefined
+                      ? "—"
+                      : String(v),
+            },
         {
           name: "resultado",
           label: this.guardaResumen

@@ -248,6 +248,9 @@
             @click="openCertificate(detail.certificate)"
           />
         </div>
+        <!-- Lote BA (dudoso): `method_applied` es texto libre del agente (la
+             técnica, p. ej. «overwrite-rename-delete/1pass»), sin choices:
+             va tal cual, como en el certificado. -->
         <div v-if="detail.method_applied" class="text-caption q-mb-sm">
           {{ $t("erase.wipe.method", { method: detail.method_applied }) }}
         </div>
@@ -294,6 +297,7 @@ import { fetchStorageMediaDetail } from "@/api/storagemedia";
 import { overwriteIsDefensible } from "@/utils/storageMedia";
 import { notifySuccess, notifyError } from "@/utils/notify";
 import { formatDate } from "@/utils/format";
+import { etiquetaDe, respaldoCrudo, CLAVES_PLATAFORMA } from "@/utils/etiquetas";
 
 // Estados en los que una orden aún se puede cancelar desde la consola (antes de
 // despacharse). Después es terminal.
@@ -345,10 +349,15 @@ export default {
     // Sin evidencia en contra se asume que NO se recuperó, y se muestra el aviso.
     const fileretrievalDone = ref(false);
 
+    // 050 (V2-G09, lote BA sobre 11c7bae): el ámbito de la plantilla
+    // (WipePathTemplate.OS_CHOICES) iba crudo entre paréntesis («(any)»).
+    const CLAVES_AMBITO_SO = { ...CLAVES_PLATAFORMA, any: "erase.wipe.osAny" };
     const templateOptions = computed(() =>
       templates.value.map((tpl) => ({
         value: tpl.id,
-        label: `${tpl.name} (${tpl.os_scope})`,
+        label: tpl.os_scope
+          ? `${tpl.name} (${etiquetaDe(t, CLAVES_AMBITO_SO, tpl.os_scope)})`
+          : tpl.name,
       })),
     );
 
@@ -414,6 +423,16 @@ export default {
       return out;
     });
 
+    // 050 (V2-G09, lote BA sobre 11c7bae): el agente reporta por ruta un token
+    // fijo («borrado+verificado») o «error: <motivo>» (ejecutarBorradoSeguro).
+    // El token se traduce; el motivo es texto del agente y va tal cual.
+    const ESTADOS_RUTA = { "borrado+verificado": "erase.wipe.pathErasedVerified" };
+    function estadoDeRuta(estado) {
+      const m = /^error:\s*(.*)$/s.exec(estado);
+      if (m) return t("erase.wipe.pathFailed", { detail: m[1] });
+      return etiquetaDe(t, ESTADOS_RUTA, estado, respaldoCrudo);
+    }
+
     // Filas del resultado por-ruta del reporte del agente. `order.result` es un
     // dict {ruta: {status, bytes}} con una clave meta "_" que se descarta.
     const resultRows = computed(() => {
@@ -423,7 +442,9 @@ export default {
         .filter(([k]) => k !== "_")
         .map(([path, v]) => ({
           path,
-          status: v && typeof v === "object" ? (v.status ?? "—") : String(v),
+          status: estadoDeRuta(
+            v && typeof v === "object" ? (v.status ?? "—") : String(v),
+          ),
           bytes: v && typeof v === "object" && v.bytes != null ? v.bytes : "—",
         }));
     });

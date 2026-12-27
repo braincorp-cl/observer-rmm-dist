@@ -227,9 +227,12 @@
               @click="$refs.section.showAddTask()"
             />
           </div>
+          <!-- 050 (V2-G15): `obs-mgr__seccion` le da a la tabla el alto que queda
+               en la columna, para que virtualice (app.sass). -->
           <PolicyChecksTab
             v-if="subtab === 'checks'"
             ref="section"
+            class="obs-mgr__seccion"
             embedded
             :key="`c${selectedPolicy.id}`"
             :selectedPolicy="selectedPolicy.id"
@@ -237,6 +240,7 @@
           <PolicyAutomatedTasksTab
             v-else
             ref="section"
+            class="obs-mgr__seccion"
             embedded
             :key="`t${selectedPolicy.id}`"
             :selectedPolicy="selectedPolicy.id"
@@ -289,7 +293,9 @@
               @click="showPolicyOverview"
             />
           </div>
-          <div class="scroll" style="min-height: 35vh; max-height: 35vh">
+          <!-- 050 (V2-G15): la caja conserva sus 35vh y desplaza la tabla virtual,
+               no la caja (app.sass, obs-caja-tabla). -->
+          <div class="obs-caja-tabla" style="min-height: 35vh; max-height: 35vh">
             <!-- 🪤 050 (V2-G15): PATRON DE REJILLA. Con una parada de tabulador por fila,
                  el tabulador aterriza en las filas SOBRE-RENDERIZADAS que el
                  desplazamiento virtual deja fuera del contenedor, donde el anillo no se
@@ -300,7 +306,7 @@
                  el seguro: cuando el reciclaje destruye el nodo enfocado, Chrome SUBE el
                  foco al scroller (`tabindex=-1`) y desde ahi la rejilla quedaria
                  muerta. -->
-            <div @focusin="alEntrarFoco" @keydown="alTeclaRejilla">
+            <div class="obs-caja-tabla__rejilla" @focusin="alEntrarFoco" @keydown="alTeclaRejilla">
             <q-table
         ref="tablaRejilla"
         @virtual-scroll="alDesplazarVirtual"
@@ -653,6 +659,10 @@ import PolicyAutomatedTasksTab from "@/components/automation/PolicyAutomatedTask
 
 import { mixinRejillaTabla } from "@/composables/rejillaTabla";
 
+// Lecturas de conteo de la columna de políticas que pueden ir a la vez (ver
+// loadPolicyCounts). Deja libres conexiones del navegador para la tabla.
+const CONTEOS_EN_PARALELO = 4;
+
 export default {
   name: "AutomationManager",
   emits: ["hide", "ok", "cancel"],
@@ -833,24 +843,41 @@ export default {
       this.loadPolicyCounts();
     },
     // «N chequeos · N tareas · N equipos» bajo cada política, como la maqueta.
+    //
+    // 🪤 050 (V2-G15, sonda d4 B): son 2 lecturas por política y salían TODAS a
+    // la vez. Con 200 políticas, las 400 lecturas quedaban en cola DELANTE de la
+    // de la tabla de la sección (medido: en la sonda d4 B sobre staging la GET
+    // de la tabla del diálogo fue la n.º 782 de 823 y tardó ~12 s; con la API
+    // simulada, la de la sección era la 403 de 404). Ahora van de a
+    // CONTEOS_EN_PARALELO y la de la sección sale séptima.
     loadPolicyCounts() {
+      const conteos = this.policyCounts;
+      const pendientes = [];
       this.policies.forEach((pol) => {
-        if (this.policyCounts[pol.id]) return;
-        this.policyCounts[pol.id] = { checks: null, tasks: null };
-        ["checks", "tasks"].forEach((k) =>
-          this.$axios
-            .get(`/automation/policies/${pol.id}/${k}/`)
-            .then((r) => {
-              this.policyCounts[pol.id][k] = r.data.length;
-            })
-            // 🪤 Esto era `.catch(() => {})`: con la peticion fallada el conteo
-            // quedaba en `null` PARA SIEMPRE y el hueco se veia igual que
-            // mientras carga. Ahora el fallo tiene su propio valor y se lee.
-            .catch(() => {
-              this.policyCounts[pol.id][k] = "error";
-            }),
-        );
+        if (conteos[pol.id]) return;
+        conteos[pol.id] = { checks: null, tasks: null };
+        pendientes.push([pol.id, "checks"], [pol.id, "tasks"]);
       });
+      const leer = ([id, k]) =>
+        this.$axios
+          .get(`/automation/policies/${id}/${k}/`)
+          .then((r) => {
+            conteos[id][k] = r.data.length;
+          })
+          // 🪤 Esto era `.catch(() => {})`: con la peticion fallada el conteo
+          // quedaba en `null` PARA SIEMPRE y el hueco se veia igual que
+          // mientras carga. Ahora el fallo tiene su propio valor y se lee.
+          .catch(() => {
+            conteos[id][k] = "error";
+          });
+      // Un «refresh» reemplaza `policyCounts`: los trabajadores de la tanda
+      // anterior lo notan y se detienen en vez de seguir pidiendo.
+      const trabajador = async () => {
+        while (pendientes.length && conteos === this.policyCounts) {
+          await leer(pendientes.shift());
+        }
+      };
+      for (let i = 0; i < CONTEOS_EN_PARALELO; i++) trabajador();
     },
     policyMeta(pol) {
       const c = this.policyCounts[pol.id] || {};

@@ -188,6 +188,7 @@ import {
   conversionStatusLabel,
   encryptionMethodLabel,
   volumeTypeLabel,
+  protectorTypeLabel,
 } from "@/utils/diskEncryption";
 import { notifySuccess, notifyWarning } from "@/utils/notify";
 
@@ -335,11 +336,12 @@ export default {
     }
 
     // Sólo la CANTIDAD y el TIPO de protectores salen del agente, nunca material
-    // de clave (RN-A06). Los tipos llegan como lista de códigos crudos.
+    // de clave (RN-A06). Los tipos llegan como lista de códigos crudos y cada
+    // uno pasa por su etiqueta, como los demás códigos de WMI de esta tabla.
     function protectorTypesText(row) {
       const types = row.key_protector_types;
       if (!types || !types.length) return "—";
-      return types.join(", ");
+      return types.map((c) => protectorTypeLabel(t, c)).join(", ");
     }
 
     async function load() {

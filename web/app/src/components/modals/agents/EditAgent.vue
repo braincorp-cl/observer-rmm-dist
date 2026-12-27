@@ -55,6 +55,8 @@
                       outlined
                       v-model="agent.monitoring_type"
                       :options="monTypes"
+                      emit-value
+                      map-options
                       class="col-8"
                     />
                   </q-card-section>
@@ -228,7 +230,7 @@
                     >
                       <q-item-section>
                         <q-item-label overline>
-                          {{ capitalize(key).split("_").join(" ") }}
+                          {{ etiqueta(CLAVES_AMBITO_POLITICA, key) }}
                         </q-item-label>
                         <!-- 🟡 050 V2-G06 (lote AB sobre 9c50c59, F9): dato libre que no plegaba. -->
                         <q-item-label class="obs-pliega">{{
@@ -279,7 +281,10 @@
                         }}</q-item-label>
                         <q-item-label>{{
                           agent.effective_patch_policy.critical !== "inherit"
-                            ? capitalize(agent.effective_patch_policy.critical)
+                            ? etiqueta(
+                                CLAVES_APROBACION_PARCHE,
+                                agent.effective_patch_policy.critical,
+                              )
                             : $t("editAgent.doNothing")
                         }}</q-item-label>
                       </q-item-section>
@@ -291,7 +296,10 @@
                         }}</q-item-label>
                         <q-item-label>{{
                           agent.effective_patch_policy.important !== "inherit"
-                            ? capitalize(agent.effective_patch_policy.important)
+                            ? etiqueta(
+                                CLAVES_APROBACION_PARCHE,
+                                agent.effective_patch_policy.important,
+                              )
                             : $t("editAgent.doNothing")
                         }}</q-item-label>
                       </q-item-section>
@@ -303,7 +311,10 @@
                         }}</q-item-label>
                         <q-item-label>{{
                           agent.effective_patch_policy.moderate !== "inherit"
-                            ? capitalize(agent.effective_patch_policy.moderate)
+                            ? etiqueta(
+                                CLAVES_APROBACION_PARCHE,
+                                agent.effective_patch_policy.moderate,
+                              )
                             : $t("editAgent.doNothing")
                         }}</q-item-label>
                       </q-item-section>
@@ -315,7 +326,10 @@
                         }}</q-item-label>
                         <q-item-label>{{
                           agent.effective_patch_policy.low !== "inherit"
-                            ? capitalize(agent.effective_patch_policy.low)
+                            ? etiqueta(
+                                CLAVES_APROBACION_PARCHE,
+                                agent.effective_patch_policy.low,
+                              )
                             : $t("editAgent.doNothing")
                         }}</q-item-label>
                       </q-item-section>
@@ -327,7 +341,10 @@
                         }}</q-item-label>
                         <q-item-label>{{
                           agent.effective_patch_policy.other !== "inherit"
-                            ? capitalize(agent.effective_patch_policy.other)
+                            ? etiqueta(
+                                CLAVES_APROBACION_PARCHE,
+                                agent.effective_patch_policy.other,
+                              )
                             : $t("editAgent.doNothing")
                         }}</q-item-label>
                       </q-item-section>
@@ -338,7 +355,8 @@
                           $t("editAgent.runTimeFrequency")
                         }}</q-item-label>
                         <q-item-label>{{
-                          capitalize(
+                          etiqueta(
+                            CLAVES_FRECUENCIA_PARCHE,
                             agent.effective_patch_policy.run_time_frequency,
                           )
                         }}</q-item-label>
@@ -391,7 +409,8 @@
                         <q-item-label>{{
                           agent.effective_patch_policy.reboot_after_install !==
                           "inherit"
-                            ? capitalize(
+                            ? etiqueta(
+                                CLAVES_REINICIO_PARCHE,
                                 agent.effective_patch_policy
                                   .reboot_after_install,
                               )
@@ -451,11 +470,19 @@
 
 <script>
 import { useDialogPluginComponent } from "quasar";
+import { useI18n } from "vue-i18n";
 import mixins from "@/mixins/mixins";
 import PatchPolicyForm from "@/components/modals/agents/PatchPolicyForm.vue";
 import CustomField from "@/components/ui/CustomField.vue";
 import ObserverDropdown from "@/components/ui/ObserverDropdown.vue";
-import { capitalize } from "@/utils/format";
+import {
+  etiquetaDe,
+  CLAVES_TIPO_MONITOREO,
+  CLAVES_AMBITO_POLITICA,
+  CLAVES_APROBACION_PARCHE,
+  CLAVES_FRECUENCIA_PARCHE,
+  CLAVES_REINICIO_PARCHE,
+} from "@/utils/etiquetas";
 
 export default {
   name: "EditAgent",
@@ -469,9 +496,17 @@ export default {
     // quasar dialog setup
     const { dialogRef, onDialogHide } = useDialogPluginComponent();
 
+    const { t } = useI18n();
+
     return {
-      // methods
-      capitalize,
+      // 050 (V2-G09, lote BA sobre 11c7bae): el ámbito de cada política y la
+      // política de parches efectiva son conjuntos cerrados de la API; antes
+      // se capitalizaban («Site policy», «Approve», «Daily», «Never»).
+      etiqueta: (claves, val) => etiquetaDe(t, claves, val),
+      CLAVES_AMBITO_POLITICA,
+      CLAVES_APROBACION_PARCHE,
+      CLAVES_FRECUENCIA_PARCHE,
+      CLAVES_REINICIO_PARCHE,
 
       // dialog
       dialogRef,
@@ -483,7 +518,6 @@ export default {
       customFields: [],
       custom_fields: {},
       agent: {},
-      monTypes: ["server", "workstation"],
       client_options: [],
       splitterModel: 25,
       tab: "general",
@@ -493,6 +527,16 @@ export default {
       allTimezones: [],
       siteOptions: [],
     };
+  },
+  computed: {
+    // 050 (V2-G09, lote BA sobre 11c7bae): eran cadenas sueltas y el
+    // desplegable decía «server»/«workstation» con la consola en español.
+    monTypes() {
+      return Object.entries(CLAVES_TIPO_MONITOREO).map(([value, clave]) => ({
+        value,
+        label: this.$t(clave),
+      }));
+    },
   },
   methods: {
     getAgentInfo() {

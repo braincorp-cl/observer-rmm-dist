@@ -448,7 +448,7 @@
             <!-- V2-G06 (sondas f5df9ee, c208): pliegan entre palabras; un token
                  que no cabe queda entero con scroll propio en la celda. -->
             <q-td class="obs-mgr__desc"
-              ><div class="obs-prosa-tokens">{{ props.row.schedule }}</div></q-td
+              ><div class="obs-prosa-tokens">{{ programacion(props.row) }}</div></q-td
             >
             <q-td class="obs-mgr__desc">
               <div v-if="props.row.check_name" class="obs-prosa-tokens">{{ props.row.check_name }}</div>
@@ -469,6 +469,7 @@ import { useI18n } from "vue-i18n";
 import { updateTask, removeTask, runTask } from "@/api/tasks";
 import { fetchAgentTasks } from "@/api/agents";
 import { notifySuccess, notifyError } from "@/utils/notify";
+import { describirProgramacion } from "@/utils/programacionTarea";
 
 // ui imports
 import AutomatedTaskForm from "@/components/tasks/AutomatedTaskForm.vue";
@@ -488,7 +489,7 @@ export default {
     },
   },
   setup() {
-    const { t } = useI18n();
+    const { t, locale } = useI18n();
 
     // table columns (computed so labels follow the active locale)
     const columns = computed(() => [
@@ -543,6 +544,8 @@ export default {
         field: "schedule",
         align: "left",
         sortable: true,
+        // Búsqueda sobre el mismo texto de la celda (sin fila, el del servidor).
+        format: (val, row) => (row ? programacion(row) : val),
       },
       {
         name: "assignedcheck",
@@ -700,7 +703,13 @@ export default {
       if (selectedAgent.value) getTasks();
     });
 
+    // 050 (lote BA, dudoso de AutomatedTasksTab:451): `schedule` llega como
+    // frase en inglés armada por el servidor a partir de TaskType (conjunto
+    // cerrado) y campos estructurados; se arma acá en el idioma de la consola.
+    const programacion = (row) => describirProgramacion(t, row, locale.value);
+
     return {
+      programacion,
       // reactive data
       tasks,
       loading,

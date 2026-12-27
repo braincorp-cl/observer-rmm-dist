@@ -2,7 +2,7 @@
   <q-dialog ref="dialog" @hide="onHide">
     <q-card class="q-dialog-plugin" style="width: 60vw">
       <q-bar>
-        {{ $t("alertTemplateAdd.title", { type: type }) }}
+        {{ titulo }}
         <q-space />
         <q-btn dense flat icon="close" v-close-popup>
           <q-tooltip>{{ $t("alertsModalsCommon.close") }}</q-tooltip>
@@ -18,9 +18,7 @@
             clearable
             emit-value
             map-options
-            :label="
-              $t('alertTemplateAdd.selectLabel', { type: capitalize(type) })
-            "
+            :label="rotuloSelector"
           >
           </q-select>
         </q-card-section>
@@ -49,6 +47,7 @@
 
 <script>
 import mixins from "@/mixins/mixins";
+import { etiquetaDe, respaldoLegible } from "@/utils/etiquetas";
 
 export default {
   name: "AlertTemplateAdd",
@@ -70,6 +69,32 @@ export default {
       selectedTemplate: null,
       options: [],
     };
+  },
+  computed: {
+    // 050 (V2-G09, lote BA sobre 11c7bae): `type` (site/client/policy) se
+    // pegaba crudo en la frase («asignada a policy»). Va una frase entera por
+    // tipo, porque en español el artículo cambia («al sitio», «a la
+    // política»); la frase genérica con el valor legible es solo el respaldo.
+    titulo() {
+      const claves = {
+        site: "alertTemplateAdd.titleSite",
+        client: "alertTemplateAdd.titleClient",
+        policy: "alertTemplateAdd.titlePolicy",
+      };
+      return etiquetaDe(this.$t, claves, this.type, (v) =>
+        this.$t("alertTemplateAdd.title", { type: respaldoLegible(v) }),
+      );
+    },
+    rotuloSelector() {
+      const claves = {
+        site: "alertTemplateAdd.selectLabelSite",
+        client: "alertTemplateAdd.selectLabelClient",
+        policy: "alertTemplateAdd.selectLabelPolicy",
+      };
+      return etiquetaDe(this.$t, claves, this.type, (v) =>
+        this.$t("alertTemplateAdd.selectLabel", { type: respaldoLegible(v) }),
+      );
+    },
   },
   methods: {
     submit() {

@@ -32,6 +32,24 @@ function translateEndpointResponse(text) {
     : translated;
 }
 
+// 050 (aviso en inglés con la consola en español): varios endpoints responden
+// un 400 con un `detail` literal en inglés (notify_error en el backend, que no
+// traduce: USE_I18N = False). Los mensajes CONOCIDOS se mapean a una clave; el
+// texto crudo queda como respaldo para cualquier otro. «Unable to contact the
+// agent» es el mismo caso que el código `agent_unreachable` de la familia
+// endpoint_response, y usa su misma traducción.
+const MENSAJES_CONOCIDOS = {
+  "Unable to contact the agent": "endpointResponse.codes.agent_unreachable",
+};
+
+export function translateKnownMessage(text) {
+  if (typeof text !== "string") return text;
+  const k = text.trim();
+  return Object.prototype.hasOwnProperty.call(MENSAJES_CONOCIDOS, k)
+    ? i18n.global.t(MENSAJES_CONOCIDOS[k])
+    : text;
+}
+
 export const getBaseUrl = () => {
   if (process.env.NODE_ENV === "production") {
     return window._env_.PROD_URL;
@@ -140,7 +158,7 @@ export default function ({ app, router }) {
         }
       }
 
-      text = translateEndpointResponse(text);
+      text = translateKnownMessage(translateEndpointResponse(text));
 
       if ((text || error.response) && error.response?.status !== 423) {
         Notify.create({

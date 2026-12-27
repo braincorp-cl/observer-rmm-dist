@@ -314,6 +314,7 @@
 <script>
 import { mapState } from "vuex";
 import mixins from "@/mixins/mixins";
+import { etiquetaDe, CLAVES_TIPO_CHEQUEO } from "@/utils/etiquetas";
 import PolicyStatus from "@/components/automation/modals/PolicyStatus.vue";
 import DiskSpaceCheck from "@/components/checks/DiskSpaceCheck.vue";
 import PingCheck from "@/components/checks/PingCheck.vue";
@@ -446,8 +447,10 @@ export default {
         .dialog({
           // 050 (V2-S05, tanda wf_09998b8f-910): confirmación destructiva ⇒ «!» neutro.
           class: "obs-dialog-danger",
+          // 050 (lote BA, PolicyChecksTab:450): el tipo va con la misma
+          // etiqueta del menú «Nuevo»; un tipo desconocido queda legible.
           title: this.$t("policyChecksTab.deleteCheckTitle", {
-            type: check.check_type,
+            type: etiquetaDe(this.$t, CLAVES_TIPO_CHEQUEO, check.check_type),
           }),
           ok: { label: this.$t("policyTabsCommon.delete"), color: "primary" },
           cancel: true,

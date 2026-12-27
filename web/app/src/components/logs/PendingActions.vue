@@ -134,7 +134,7 @@
                 >{{
                 props.row.action_type === "schedreboot"
                   ? formatDate(props.row.due)
-                  : props.row.due
+                  : etiquetaVencimiento(props.row.due)
               }}</span>
             </q-td>
             <q-td v-else>{{ $t("pendingActions.completed") }}</q-td>
@@ -191,6 +191,11 @@ import {
 } from "@/api/logs";
 import { getNextAgentUpdateTime } from "@/utils/format";
 import { notifySuccess } from "@/utils/notify";
+import {
+  etiquetaDe,
+  respaldoCrudo,
+  CLAVES_VENCIMIENTO_PENDIENTE,
+} from "@/utils/etiquetas";
 import PreDialog from "@/components/ui/PreDialog.vue";
 
 import { mixinRejillaTabla } from "@/composables/rejillaTabla";
@@ -219,6 +224,12 @@ export default {
     // vuex store
     const store = useStore();
     const formatDate = computed(() => store.getters.formatDate);
+
+    // 050 (V2-G09, lote BA sobre 11c7bae): fuera de schedreboot, `due` es una
+    // de las frases fijas de PendingAction.due («ASAP», «On next checkin»)
+    // y salía en inglés. Una frase que no esté en el mapa queda tal cual.
+    const etiquetaVencimiento = (val) =>
+      etiquetaDe(t, CLAVES_VENCIMIENTO_PENDIENTE, val, respaldoCrudo);
 
     // i18n-aware columns (computed for language reactivity)
     const columns = computed(() => [
@@ -353,6 +364,7 @@ export default {
       getPendingActions,
       cancelPendingAction,
       getNextAgentUpdateTime,
+      etiquetaVencimiento,
       formatDate,
 
       // i18n-aware columns

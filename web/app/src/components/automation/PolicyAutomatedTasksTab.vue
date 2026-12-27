@@ -223,7 +223,7 @@
                 >{{ props.row.name }}</span
               >
             </q-td>
-            <q-td>{{ props.row.schedule }}</q-td>
+            <q-td>{{ programacion(props.row) }}</q-td>
             <q-td>
               <span
                 style="cursor: pointer; text-decoration: underline"
@@ -247,6 +247,8 @@
 
 <script>
 import mixins from "@/mixins/mixins";
+import { i18n } from "@/boot/i18n";
+import { describirProgramacion } from "@/utils/programacionTarea";
 import AutomatedTaskForm from "@/components/tasks/AutomatedTaskForm.vue";
 import PolicyStatus from "@/components/automation/modals/PolicyStatus.vue";
 
@@ -328,6 +330,12 @@ export default {
     },
   },
   methods: {
+    // 050 (lote BA, dudoso de PolicyAutomatedTasksTab:226): `schedule` llega
+    // como frase en inglés armada por el servidor; se arma en el idioma de la
+    // consola, con la frase del servidor como respaldo.
+    programacion(row) {
+      return describirProgramacion(this.$t, row, i18n.global.locale.value);
+    },
     getTasks() {
       this.$q.loading.show();
       this.$axios

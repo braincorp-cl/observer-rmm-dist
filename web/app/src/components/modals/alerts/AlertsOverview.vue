@@ -291,7 +291,7 @@
             <template v-slot:body-cell-severity="props">
               <q-td :props="props">
                 <q-badge :color="alertColor(props.row.severity)">{{
-                  capitalize(props.row.severity)
+                  etiquetaSeveridad(props.row.severity)
                 }}</q-badge>
               </q-td>
             </template>
@@ -308,6 +308,11 @@ import ScriptOutput from "@/components/checks/ScriptOutput.vue";
 import { computed } from "vue";
 import { useStore } from "vuex";
 import { mixinRejillaTabla } from "@/composables/rejillaTabla";
+import {
+  etiquetaDe,
+  CLAVES_SEVERIDAD_ALERTA,
+  CLAVES_TIPO_ALERTA,
+} from "@/utils/etiquetas";
 
 export default {
   name: "AlertsOverview",
@@ -407,7 +412,9 @@ export default {
           field: "alert_type",
           align: "left",
           sortable: true,
-          format: (a) => this.capitalize(a, true),
+          // 050 (V2-G09, lote BA sobre 11c7bae): antes solo se capitalizaba
+          // y en español se leía «Availability» o «Check».
+          format: (a) => this.etiquetaTipo(a),
         },
         {
           name: "severity",
@@ -490,6 +497,15 @@ export default {
     },
   },
   methods: {
+    // 050 (V2-G09, lote BA sobre 11c7bae): severidad y tipo son conjuntos
+    // cerrados (AlertSeverity, AlertType): la celda usa la misma etiqueta que
+    // el filtro de severidad, no el valor crudo capitalizado.
+    etiquetaSeveridad(val) {
+      return etiquetaDe(this.$t, CLAVES_SEVERIDAD_ALERTA, val);
+    },
+    etiquetaTipo(val) {
+      return etiquetaDe(this.$t, CLAVES_TIPO_ALERTA, val);
+    },
     // 050 (V2-G15, lote T sobre 6077156): Espacio sobre el host de la fila la
     // selecciona o la deselecciona, igual que la casilla.
     alternarSeleccion(row) {
@@ -663,7 +679,7 @@ export default {
       let results = {};
       if (failure) {
         results.readable_desc = this.$t("alertsOverview.failureActionResults", {
-          type: alert.alert_type,
+          type: this.etiquetaTipo(alert.alert_type),
         });
         results.execution_time = alert.action_execution_time;
         results.retcode = alert.action_retcode;
@@ -673,7 +689,7 @@ export default {
       } else {
         results.readable_desc = this.$t(
           "alertsOverview.resolvedActionResults",
-          { type: alert.alert_type },
+          { type: this.etiquetaTipo(alert.alert_type) },
         );
         results.execution_time = alert.resolved_action_execution_time;
         results.retcode = alert.resolved_action_retcode;

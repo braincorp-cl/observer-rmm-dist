@@ -172,9 +172,12 @@ describe("AutomationManager: el hueco de un conteo se lee, y dice cuál es", () 
     // afirma sobre ese catch, no sobre cualquier catch vacío del archivo: el
     // de `loadSectionCounts` alimenta una insignia que con `null` simplemente
     // no se dibuja, que es otra cosa y no se toca acá.
+    // (Desde el 2026-12-27 las lecturas van por una cola con tope y escriben en
+    // `conteos`, la misma referencia que `this.policyCounts`.)
     expect(fuente).toMatch(
-      /\.catch\(\(\) => \{\s*this\.policyCounts\[pol\.id\]\[k\] = "error";\s*\}\)/,
+      /\.catch\(\(\) => \{\s*conteos\[id\]\[k\] = "error";\s*\}\)/,
     );
+    expect(fuente).toMatch(/const conteos = this\.policyCounts;/);
   });
 
   it("las dos frases existen en los dos idiomas", async () => {
@@ -232,7 +235,9 @@ const MARCA_LEGITIMA_I18N = {
   "takeControl.connecting": "chrome-remoto-title",
   "webVNC.connecting": "chrome-remoto-title",
   "reporting.common.pleaseWait": "inner-loading-label",
-  "reporting.templateForm.generatingReport": "inner-loading-label",
+  // `reporting.templateForm.generatingReport` salió el 2026-12-27 con
+  // ReportTemplateForm.vue (código muerto, borrado). La clave sigue en es.json y
+  // en.json hasta que se limpien: mientras tanto el censo de arriba lo delata.
   "lostEquipment.loading": "tabla-loading-label",
   "diskEncryption.loading": "tabla-loading-label",
   "erase.certificates.loading": "tabla-loading-label",
@@ -345,6 +350,7 @@ describe("censo: las claves de i18n que terminan en marca de corte", () => {
 
   it("el censo mira de verdad: hay fuentes y hay claves", () => {
     expect(fuentes.length).toBeGreaterThan(200);
-    expect(Object.keys(MARCA_LEGITIMA_I18N).length).toBe(11);
+    // 10 desde el 2026-12-27 (salió reporting.templateForm.generatingReport).
+    expect(Object.keys(MARCA_LEGITIMA_I18N).length).toBe(10);
   });
 });

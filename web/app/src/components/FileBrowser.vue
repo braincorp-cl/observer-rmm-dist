@@ -132,7 +132,8 @@
                   >{{ slotProps.row.name }}</span
                 >
               </q-td>
-              <q-td>{{ slotProps.row.type }}</q-td>
+              <!-- 050 (V2-G09, lote BA): «folder»/«file» es un conjunto cerrado. -->
+              <q-td>{{ etiquetaTipo(slotProps.row.type) }}</q-td>
               <!-- 050 (T046, G01): un tamaño en su celda es un valor dedicado
                    ⇒ Mono. 🪤 el `classes` de la columna NO sirve acá: este
                    `#body` pinta `q-td` sin `:props`, así que Quasar no aplica
@@ -152,6 +153,7 @@ import { usarRejillaTabla } from "@/composables/rejillaTabla";
 // composition imports
 import { ref, toRef, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
+import { etiquetaDe, CLAVES_TIPO_ARCHIVO } from "@/utils/etiquetas";
 import { isDefined } from "@vueuse/core";
 
 // type imports
@@ -191,6 +193,7 @@ defineExpose({
 });
 
 const { t } = useI18n();
+const etiquetaTipo = (val: string) => etiquetaDe(t, CLAVES_TIPO_ARCHIVO, val);
 
 const fileSeparator = props.separator === "unix" ? "/" : "\\";
 const folderTree = ref<InstanceType<typeof QTree> | null>(null);
@@ -223,6 +226,7 @@ const tableColumns = computed<QTableColumn[]>(() => [
     field: "type",
     align: "left",
     sortable: true,
+    format: (val: string) => etiquetaTipo(val),
   },
   {
     name: "size",

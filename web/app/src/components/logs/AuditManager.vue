@@ -371,6 +371,14 @@ export default {
         label: t("auditManager.actEndpointResponse"),
       },
       { value: "url_action", label: t("auditManager.actUrlAction") },
+      // 050 (sondas d3 de G08 sobre e72d46c): acciones de AuditActionType
+      // (constants.py) que el filtro no tenía; su fila salía en inglés por el
+      // respaldo («View»). Se registran contra un equipo; `check_run` lo
+      // declara el backend aunque hoy no lo escriba ninguna vista.
+      { value: "view", label: t("auditManager.actView") },
+      { value: "check_run", label: t("auditManager.actCheckRun") },
+      { value: "lost_mode", label: t("auditManager.actLostMode") },
+      { value: "agent_uninstall", label: t("auditManager.actAgentUninstall") },
     ]);
 
     const extraActionOptions = computed(() => [
@@ -381,6 +389,10 @@ export default {
       { value: "login", label: t("auditManager.actLogin") },
       { value: "modify", label: t("auditManager.actModify") },
       { value: "task_run", label: t("auditManager.actTaskRun") },
+      {
+        value: "delegation_denied",
+        label: t("auditManager.actDelegationDenied"),
+      },
     ]);
 
     const actionOptions = computed(() =>
@@ -404,24 +416,46 @@ export default {
       { value: "alerttemplate", label: t("auditManager.objAlertTemplate") },
       { value: "role", label: t("auditManager.objRole") },
       { value: "urlaction", label: t("auditManager.objUrlAction") },
-      { value: "keystore", label: t("auditManager.objKeyStore") },
+      // 🔴 050 (lote BA, dudoso de AuditManager:424): el almacén de claves se
+      // audita como `globalkvstore` (BaseAuditModel usa el nombre del modelo,
+      // GlobalKVStore) y no como `keystore`, que nadie escribe: el filtro con
+      // `keystore` no devolvía filas. `keystore` queda solo como etiqueta.
+      { value: "globalkvstore", label: t("auditManager.objKeyStore") },
       { value: "customfield", label: t("auditManager.objCustomField") },
       { value: "schedule", label: t("auditManager.objSchedule") },
       { value: "reportschedule", label: t("auditManager.objReportSchedule") },
+      // Los demás modelos con BaseAuditModel (lote BA): su nombre en minúsculas.
+      { value: "apikey", label: t("auditManager.objApiKey") },
+      { value: "reporttemplate", label: t("auditManager.objReportTemplate") },
+      {
+        value: "reporthtmltemplate",
+        label: t("auditManager.objReportHtmlTemplate"),
+      },
+      { value: "reportdataquery", label: t("auditManager.objReportDataQuery") },
+      { value: "reporthistory", label: t("auditManager.objReportHistory") },
+    ]);
+    // Etiquetas de la celda que no son opción del filtro: valores que el
+    // backend declara (AuditObjType.KEYSTORE) pero hoy no escribe.
+    const soloEtiqueta = computed(() => [
+      { value: "keystore", label: t("auditManager.objKeyStore") },
     ]);
 
     // 050 (V2-G09, d2 25-dic): la tabla pasaba el valor crudo de la API por
     // formatTableColumnText y en español mostraba «Remote Session» o «Agent»,
     // mientras el filtro del mismo componente ya decía «Sesión remota». La
-    // celda usa ahora la MISMA etiqueta que el filtro; un valor que el filtro
-    // no conoce sigue saliendo como antes.
+    // celda usa ahora la MISMA etiqueta que el filtro. Desde el lote BA las
+    // opciones cubren todo AuditActionType y todos los modelos auditados; el
+    // respaldo legible queda solo para un valor nuevo del backend.
     const todasLasAcciones = computed(() => [
       ...agentActionOptions.value,
       ...extraActionOptions.value,
     ]);
     const etiquetaDe = (opciones, val) => {
-      const o = opciones.find((x) => x.value === val);
-      return o ? o.label : formatTableColumnText(val);
+      const o =
+        opciones.find((x) => x.value === val) ??
+        soloEtiqueta.value.find((x) => x.value === val);
+      if (o) return o.label;
+      return val ? formatTableColumnText(val) : "";
     };
 
     const timeOptions = computed(() => [

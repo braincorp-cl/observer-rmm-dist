@@ -268,7 +268,8 @@ import { usarRejillaTabla } from "@/composables/rejillaTabla";
 import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useQuasar, useDialogPluginComponent, type QTableColumn } from "quasar";
-import { formatDate, capitalize } from "@/utils/format";
+import { formatDate } from "@/utils/format";
+import { etiquetaDe, CLAVES_FORMATO_REPORTE } from "@/utils/etiquetas";
 import { useSharedReportHistory } from "../api/reporting";
 import type { ReportHistory } from "../types/reporting";
 
@@ -296,7 +297,9 @@ const columns = computed<QTableColumn[]>(() => [
     field: "report_template_type",
     align: "left",
     sortable: true,
-    format: (val: string) => capitalize(val),
+    // 050 (V2-G09, lote BA sobre 11c7bae): tipo de plantilla (ReportFormatType), conjunto
+    // cerrado; antes se capitalizaba y se leía «Plaintext» o «Pdf».
+    format: (val: string) => etiquetaDe(t, CLAVES_FORMATO_REPORTE, val),
   },
   {
     name: "date_created",

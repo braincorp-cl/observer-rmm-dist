@@ -142,8 +142,11 @@
         <!-- temp dark mode toggle -->
         <!-- 046 (decisión del usuario 2026-10-06, UI-N03/D05): el interruptor
              conserva el teal de v1; un control encendido cuenta como acción. -->
+        <!-- 050: cada clic alterna desde el estado local y los PATCH van de a
+             uno; el valor que emite el q-toggle se ignora (useConmutadorTema). -->
         <q-toggle
-          v-model="darkMode"
+          :model-value="darkMode"
+          @update:model-value="alternarTema"
           color="primary"
           class="q-mr-sm"
           checked-icon="nights_stay"
@@ -334,6 +337,7 @@ import { notifyError, notifySuccess } from "@/utils/notify";
 import axios from "axios";
 import { i18n, applyLocale } from "@/boot/i18n";
 import { useI18n } from "vue-i18n";
+import { useConmutadorTema } from "@/composables/useConmutadorTema";
 
 // webtermn
 import { checkWebTermPerms, openWebTerminal } from "@/api/core";
@@ -358,15 +362,8 @@ const {
 
 const { displayName } = storeToRefs(useAuthStore());
 
-const darkMode = computed({
-  get: () => {
-    return $q.dark.isActive;
-  },
-  set: (value) => {
-    axios.patch("/accounts/users/ui/", { dark_mode: value });
-    $q.dark.set(value);
-  },
-});
+// Conmutador claro/oscuro: ver useConmutadorTema (doble clic = dos PATCH iguales).
+const { modoOscuro: darkMode, alternarTema } = useConmutadorTema();
 
 // i18n (feature 010): selector de idioma. Espeja el patrón de darkMode — aplica en vivo
 // (vue-i18n + Quasar lang pack) y persiste la preferencia en el backend (User.language).

@@ -153,7 +153,8 @@ import { usarRejillaTabla } from "@/composables/rejillaTabla";
 import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useQuasar, useDialogPluginComponent, type QTableColumn } from "quasar";
-import { formatDate, capitalize } from "@/utils/format";
+import { formatDate } from "@/utils/format";
+import { etiquetaDe, CLAVES_FORMATO_REPORTE } from "@/utils/etiquetas";
 import { useSharedReportSchedules } from "../api/reporting";
 import ReportScheduleForm from "./ReportScheduleForm.vue";
 import type { ReportSchedule } from "../types/reporting";
@@ -190,7 +191,9 @@ const columns = computed<QTableColumn[]>(() => [
     field: "format",
     align: "left",
     sortable: true,
-    format: (val: string) => capitalize(val),
+    // 050 (V2-G09, lote BA sobre 11c7bae): formato del programa (ReportRunFormat), conjunto
+    // cerrado; antes se capitalizaba y se leía «Plaintext» o «Pdf».
+    format: (val: string) => etiquetaDe(t, CLAVES_FORMATO_REPORTE, val),
   },
   {
     name: "schedule_name",

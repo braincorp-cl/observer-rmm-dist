@@ -398,8 +398,11 @@
                   </q-menu>
                 </q-td>
               </template>
+              <!-- 050 (V2-G09, lote BA sobre 11c7bae): la celda usa la misma
+                   etiqueta que el menú «Nuevo» de esta pantalla («Valor de
+                   cadena»), no el identificador crudo («REG_SZ»). -->
               <template #body-cell-type="props">
-                <q-td :props="props">{{ props.row.type }}</q-td>
+                <q-td :props="props">{{ etiquetaTipoValor(props.row.type) }}</q-td>
               </template>
               <template #body-cell-data="props">
                 <q-td :props="props" class="mono">
@@ -546,6 +549,20 @@ const registryValueTypes = computed(() => [
   { label: t("registryManager.typeMultiString"), type: "REG_MULTI_SZ" },
   { label: t("registryManager.typeExpandString"), type: "REG_EXPAND_SZ" },
 ]);
+
+// Tipos que se leen pero no se crean desde el menú «Nuevo».
+const tiposSoloLectura = computed(() => [
+  { label: t("registryManager.typeBinary"), type: "REG_BINARY" },
+]);
+
+// Un tipo que no está en la lista (REG_NONE, REG_LINK…) queda con su
+// identificador: es el nombre técnico que muestra el propio regedit.
+function etiquetaTipoValor(tipo: string) {
+  const o = [...registryValueTypes.value, ...tiposSoloLectura.value].find(
+    (x) => x.type === tipo,
+  );
+  return o ? o.label : tipo;
+}
 
 // 🔴 V2-G06 (tanda wf_f8895506-9ae sobre 3fc50c0): con 25 % a 1024 px el panel medía
 // 207 px y las claves raíz piden 254: se cortaban y su menú quedaba fuera.
