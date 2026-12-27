@@ -148,12 +148,20 @@ function entroConPuntero(marco, seEscuchaba) {
   if (marcoPorTeclado(marco)) return false;
   if (!seEscuchaba) return marco.matches(":hover");
   if (performance.now() - ultimoPunteroEnMarco < VENTANA_TAB_MS) return true;
-  // Un clic sobre un `embed` (visor de PDF) o un iframe anidado no llega al
-  // documento de adentro: ahí sí decide el `:hover`, pero el de ESE elemento.
+  // Un clic sobre un `embed` o un iframe anidado no llega al documento de
+  // adentro: ahí sí decide el `:hover`, pero el de ESE elemento.
   try {
-    return !!marco.contentDocument.querySelector(
-      "embed:hover, object:hover, iframe:hover",
-    );
+    const doc = marco.contentDocument;
+    // 🔴 V2-G15 (sondas d6 sobre 925fae1): el visor de PDF es un documento que
+    // no es HTML y no expone su `embed` ni su `:hover`, así que un clic con el
+    // ratón solo se tomaba por teclado y encendía el anillo (y el escudo):
+    // 186-191 cuadros con capa tras el clic, 4 de 4 bloques. Ahí decide el
+    // `:hover` del MARCO, como en un marco de otro origen. Los reportes HTML con
+    // un `embed` adentro siguen con la regla de arriba.
+    if (doc.contentType && !/html|xml/i.test(doc.contentType)) {
+      return marco.matches(":hover");
+    }
+    return !!doc.querySelector("embed:hover, object:hover, iframe:hover");
   } catch (e) {
     return marco.matches(":hover");
   }
