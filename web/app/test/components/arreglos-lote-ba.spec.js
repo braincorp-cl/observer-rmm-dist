@@ -354,3 +354,12 @@ describe("lote BA en /automation (los dos casos que esperaban a la tabla virtual
     );
   });
 });
+
+describe("regresión G06 sobre b016fbc: valor del Registro a 1024", () => {
+  it("la columna Tipo pliega entre palabras en vez de ensanchar la tabla", () => {
+    const src = lee("components/agents/remotebg/RegistryManager.vue");
+    const col = src.split('name: "type",')[1].split("},")[0];
+    expect(col).toMatch(/white-space: normal; overflow-wrap: normal;/);
+    expect(col).not.toMatch(/white-space: nowrap/);
+  });
+});

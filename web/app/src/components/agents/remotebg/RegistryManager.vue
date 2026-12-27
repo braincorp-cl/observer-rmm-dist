@@ -525,8 +525,11 @@ const columns = computed<QTableColumn[]>(() => [
     label: t("registryManager.colType"),
     field: "type",
     align: "left",
-    style: "width: 160px; max-width: 160px; white-space: nowrap;",
-    headerStyle: "width: 160px; max-width: 160px;",
+    // 🔴 050 V2-G06 (regresión sobre b016fbc): con la etiqueta traducida
+    // («Valor de cadena expandible») y `nowrap`, la columna se ensanchaba y la
+    // tabla pasaba 26 px del panel a 1024. Pliega entre palabras, sin partirlas.
+    style: "max-width: 160px; white-space: normal; overflow-wrap: normal;",
+    headerStyle: "max-width: 160px;",
   },
   {
     name: "data",
