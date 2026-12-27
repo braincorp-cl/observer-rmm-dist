@@ -1605,6 +1605,15 @@ svg.q-spinner
 .q-inner-loading__label
   color: var(--obs-text)
 
+// 🔴 V2-G15 (tanda d6 sobre 11a98a5): la barra de carga de Quasar (4 px arriba,
+// z-index $z-max = 9998) se pintaba ENCIMA de la capa del anillo (9400) y le
+// tapaba la banda externa del lado superior a todo anillo que cayera en y=0..3:
+// el marco a pantalla completa de las vistas de reporte (anillo hacia adentro,
+// CLAMP_B = 6) mientras el reporte se genera. Ahora la barra queda justo debajo
+// de la capa del anillo: donde se cruzan, gana el anillo; en el resto se ve igual.
+body .q-loading-bar
+  z-index: 9399
+
 // ---------------------------------------------------------------------------
 // V2-G15 — Anillo de foco: lo dibuja `boot/anillo-foco.js`, NO este archivo
 // ---------------------------------------------------------------------------

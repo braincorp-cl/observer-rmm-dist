@@ -59,6 +59,11 @@ describe("V2-G15 (tanda d4): escudo sobre los marcos que la página no puede obs
     expect(f).toContain("marco.parentNode.insertBefore(e, marco);");
     expect(f).toContain('escudo.addEventListener("contextmenu", (ev) => ev.preventDefault());');
   });
+  it("(d7) la barra de carga queda debajo de la capa del anillo (9400)", () => {
+    const css = lee("css/app.sass");
+    expect(css).toMatch(/body \.q-loading-bar\n  z-index: 9399\n/);
+    expect(f).toContain('const Z_NORMAL = "9400";');
+  });
   it("(d6) el clic con el ratón en el visor de PDF (documento no HTML) lo decide el :hover del marco", () => {
     expect(f).toMatch(/if \(doc\.contentType && !\/html\|xml\/i\.test\(doc\.contentType\)\) \{\s*return marco\.matches\(":hover"\);/);
     expect(f).toContain('return !!doc.querySelector("embed:hover, object:hover, iframe:hover");');
