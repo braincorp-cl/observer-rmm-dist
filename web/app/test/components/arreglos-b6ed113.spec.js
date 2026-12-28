@@ -41,11 +41,5 @@ describe("V2-G05: los mosaicos del mapa van en grises (decisión del usuario 23-
   });
 });
 
-describe("V2-G08: las plantillas curadas no cortan el mensaje ni el detalle con «...»", () => {
-  const f = readFileSync(resolve(SRC, "../../../api/observerrmm/ee/reporting/management/commands/load_curated_reports.py"), "utf8");
-  it("Panel de Alertas y Estado de Chequeos muestran el texto entero, con quiebre", () => {
-    expect(f).not.toMatch(/\|\s*truncate\(/);
-    expect(f).toContain("<td style=\"overflow-wrap:anywhere\">{{ a.message or '—' }}</td>");
-    expect(f).toContain("<td style=\"overflow-wrap:anywhere\">{{ c.more_info or '—' }}</td>");
-  });
-});
+// Las aserciones sobre load_curated_reports.py salieron de release/v2 junto con el backend
+// (G10, commit 15e8782): ese cambio viaja en el parche para main, con sus pruebas.

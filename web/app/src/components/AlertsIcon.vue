@@ -29,13 +29,22 @@
             }}</q-item-label>
             <!-- V2-G08: el mensaje no tiene cota; con lines="1" se cortaba con
                  elipsis sin forma de leerlo. Pliega y el menú queda acotado. -->
-            <q-item-label style="overflow-wrap: break-word; max-width: 60ch">
+            <!-- 050 (pasada final, V2-G07): la lista de IP del aviso de
+                 desinstalación manual («…,169.254.84.146,…») es una sola
+                 palabra para el navegador, y `overflow-wrap: break-word` la
+                 partía dentro de un número. Pliega solo tras cada coma (<wbr>
+                 entre trozos, texto escapado por Vue); un token que no quepa
+                 queda entero, con scroll propio (.obs-campana__mensaje). -->
+            <q-item-label class="obs-campana__mensaje">
               <q-icon
                 size="xs"
                 :class="`text-${alertIconColor(alert.severity)}`"
                 :name="alert.severity"
-              ></q-icon>
-              {{ alert.message }}
+              ></q-icon> <template
+                v-for="(trozo, i) in trozosTrasComa(alert.message)"
+                :key="i"
+                ><wbr v-if="i" />{{ trozo }}</template
+              >
             </q-item-label>
           </q-item-section>
 
@@ -84,6 +93,7 @@ import { mapState } from "vuex";
 import mixins from "@/mixins/mixins";
 import AlertsOverview from "@/components/modals/alerts/AlertsOverview.vue";
 import { getTimeLapse } from "@/utils/format";
+import { trozosTrasComa } from "@/utils/cortes";
 
 export default {
   name: "AlertsIcon",
@@ -91,6 +101,8 @@ export default {
   setup() {
     return {
       getTimeLapse,
+      // 050 (pasada final, V2-G07): el mensaje pliega solo tras una coma.
+      trozosTrasComa,
     };
   },
   data() {

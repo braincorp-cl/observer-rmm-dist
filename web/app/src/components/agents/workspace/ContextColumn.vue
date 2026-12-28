@@ -330,7 +330,7 @@ watch(
 // 🔴 050 (G05, 19.a corrida): esta clase pintaba el ROTULO COMPLETO del
 // q-item-label en --q-negative, y el q-item es `clickable` (@click=open), o sea
 // color de estado sobre el rotulo de un control de navegacion. Medido en el DOM:
-// texto «1 chequeo fallando», rgb(197,40,45) claro y rgb(242,90,95) oscuro, sin
+// texto «1 chequeo fallando», el rojo negativo de cada tema (claro y oscuro), sin
 // fondo ni borde propios, rect [90,236,253,14] contenido en el del control
 // [60,207,295,51], sin rotulo accesible propio. Tres de seis criticos lo
 // cazaron; la clausula del 2026-10-14 lo nombra: «viola si la superficie propia

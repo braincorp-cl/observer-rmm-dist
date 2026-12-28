@@ -114,10 +114,15 @@ describe("tema del usuario en las vistas fuera de MainLayout", () => {
     expect($q.loadingBar.setDefaults).toHaveBeenCalled();
   });
 
-  it("toda vista de reportería de nivel superior aplica el tema al montar", () => {
+  // 050 (pasada final, V2-P09): siguen aplicando el tema del usuario, pero el
+  // recordado en el navegador, sin GET /core/dashinfo/ (la v1 no lo pide).
+  it("toda vista de reportería de nivel superior aplica el tema recordado, sin pedir dashinfo", () => {
     const rutas = leer("router/routes.js");
     const vistas = [...rutas.matchAll(/import\("@\/(ee\/reporting\/views\/[^"]+\.vue)"\)/g)].map((m) => m[1]);
     expect(vistas.length).toBeGreaterThanOrEqual(2);
-    for (const v of vistas) expect(leer(v), v).toMatch(/useTemaDelUsuario\(\)/);
+    for (const v of vistas) {
+      expect(leer(v), v).toMatch(/useTemaRecordado\(\)/);
+      expect(leer(v), v).not.toMatch(/useTemaDelUsuario\(\)|fetchDashboardInfo|getDashInfo|axios/);
+    }
   });
 });

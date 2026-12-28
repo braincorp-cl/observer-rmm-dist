@@ -300,6 +300,129 @@ function cromo(oscuro: boolean): monaco.editor.IStandaloneThemeData["colors"] {
       "--q-negative",
       oscuro ? "#F25A5F" : "#C5282D",
     ),
+    ...cromoDeWidgets(oscuro),
+  };
+}
+
+/**
+ * 050 (pasada final, V2-G02): el cromo de los widgets del editor. La pasada
+ * final midió fuera del set el widget de sugerencias (fila elegida con el azul
+ * de selección de lista de vs/vs-dark y la coincidencia en celeste), las marcas
+ * de espacio en blanco (gris al 16-20 %) y el ícono de plegado de la canaleta
+ * (gris de íconos de vs/vs-dark): ninguno es sintaxis (`span.mtk*`), así que la
+ * exención no los cubre. Ninguno estaba en el tema y Monaco los derivaba de sus
+ * propios defaults.
+ *
+ * Se cubren también los colores de los que esos derivan (`list.*`, el primer
+ * plano de los widgets y de los íconos) y los widgets hermanos que comparten la
+ * misma derivación —la ficha flotante, el menú contextual, la pareja de
+ * corchetes, las sombras—, para que el próximo widget que se abra no traiga de
+ * nuevo un color de vs-dark. La fila elegida va en --obs-selected y la
+ * coincidencia en --obs-text sobre --obs-text-2 (Monaco ya la pone en negrita):
+ * la misma envolvente de capas contra la que se calcularon las reglas de
+ * sintaxis, y ningún teal donde no hay acción (G05).
+ */
+// Los `symbolIcon.*Foreground` que registra Monaco 0.50.
+const ICONOS_DE_SIMBOLO = [
+  "array", "boolean", "class", "color", "constant", "constructor",
+  "enumerator", "enumeratorMember", "event", "field", "file", "folder",
+  "function", "interface", "key", "keyword", "method", "module", "namespace",
+  "null", "number", "object", "operator", "package", "property", "reference",
+  "snippet", "string", "struct", "text", "typeParameter", "unit", "variable",
+];
+
+function cromoDeWidgets(
+  oscuro: boolean,
+): monaco.editor.IStandaloneThemeData["colors"] {
+  const texto = token("--obs-text", oscuro ? "#E6EDF5" : "#16202E");
+  const texto2 = token("--obs-text-2", oscuro ? "#C3D2E3" : "#33445A");
+  const muted = token("--obs-muted", oscuro ? "#8FA3BC" : "#52647A");
+  const borde = token("--obs-border", oscuro ? "#1E2D42" : "#D3DCE7");
+  const superficie = token("--obs-surface", oscuro ? "#131F31" : "#FFFFFF");
+  const elevada = token("--obs-raised", oscuro ? "#17253A" : "#F6F8FB");
+  const elegida = token("--obs-selected", oscuro ? "#132A34" : "#EEF8FA");
+  const hover = token("--obs-hover", oscuro ? "#E6EDF50F" : "#0A16280A");
+  const sombra = token("--obs-shadow", "#00000059");
+  const tenue = token("--obs-faint", oscuro ? "#8497B0" : "#52647A");
+  return {
+    // Primeros planos base de los widgets y de los codicon. `disabledForeground`
+    // es el de una acción apagada (la flecha de detalles del widget de
+    // sugerencias, medida como gris al 50 %).
+    foreground: texto,
+    descriptionForeground: muted,
+    disabledForeground: tenue,
+    errorForeground: token("--q-negative", oscuro ? "#F25A5F" : "#C5282D"),
+    "editorWidget.foreground": texto,
+    "icon.foreground": texto2,
+    // Buscador (Ctrl+F): campo, opciones activas (mayúsculas, palabra, regex)
+    // y botones; los defaults eran el azul de foco de vs/vs-dark.
+    "input.border": borde,
+    "input.placeholderForeground": muted,
+    "inputOption.activeBorder": muted,
+    "inputOption.activeBackground": elegida,
+    "inputOption.activeForeground": texto,
+    "inputOption.hoverBackground": hover,
+    "toolbar.hoverBackground": hover,
+    "toolbar.activeBackground": elegida,
+    // Barra de progreso del widget de sugerencias mientras carga.
+    "progressBar.background": muted,
+    // Widget de sugerencias (Ctrl+Espacio y al teclear).
+    "editorSuggestWidget.background": superficie,
+    "editorSuggestWidget.border": borde,
+    "editorSuggestWidget.foreground": texto2,
+    "editorSuggestWidget.selectedBackground": elegida,
+    "editorSuggestWidget.selectedForeground": texto,
+    "editorSuggestWidget.selectedIconForeground": texto,
+    "editorSuggestWidget.highlightForeground": texto,
+    "editorSuggestWidget.focusHighlightForeground": texto,
+    "editorSuggestWidgetStatus.foreground": muted,
+    // Ícono de tipo de cada sugerencia (función, variable, clase...): Monaco
+    // los pinta en morado, celeste, naranjo; el glifo ya distingue el tipo y
+    // ese color no comunica estado (G05). Van en el neutro de los íconos.
+    ...Object.fromEntries(
+      ICONOS_DE_SIMBOLO.map((s) => [`symbolIcon.${s}Foreground`, texto2]),
+    ),
+    // Listas (de ellas derivan el widget de sugerencias y la paleta de comandos).
+    "list.activeSelectionBackground": elegida,
+    "list.activeSelectionForeground": texto,
+    "list.activeSelectionIconForeground": texto,
+    "list.inactiveSelectionBackground": elevada,
+    "list.inactiveSelectionForeground": texto,
+    "list.focusBackground": elegida,
+    "list.focusForeground": texto,
+    "list.hoverBackground": hover,
+    "list.hoverForeground": texto,
+    "list.highlightForeground": texto,
+    "list.focusHighlightForeground": texto,
+    // Ficha flotante (hover): su barra de estado se derivaba aclarando u
+    // oscureciendo el fondo, un color que no es de nadie.
+    "editorHoverWidget.background": superficie,
+    "editorHoverWidget.border": borde,
+    "editorHoverWidget.foreground": texto,
+    "editorHoverWidget.highlightForeground": texto,
+    "editorHoverWidget.statusBarBackground": elevada,
+    // Menú contextual del editor.
+    "menu.background": superficie,
+    "menu.foreground": texto,
+    "menu.border": borde,
+    "menu.selectionBackground": elegida,
+    "menu.selectionForeground": texto,
+    "menu.separatorBackground": borde,
+    // Marcas de espacio en blanco: tenues, como las de vs/vs-dark, con el
+    // token de borde.
+    "editorWhitespace.foreground": borde,
+    // Chevrones de plegado de la canaleta: el mismo neutro que los números de
+    // línea inactivos.
+    "editorGutter.foldingControlForeground": muted,
+    // Pareja de corchetes bajo el cursor: el relleno es la capa de selección,
+    // que ya está en la envolvente de la sintaxis; el borde, el de los
+    // resaltes del buscador.
+    "editorBracketMatch.background": elegida,
+    "editorBracketMatch.border": muted,
+    "editorLink.activeForeground": texto,
+    // Sombras de los widgets y de la barra de desplazamiento.
+    "widget.shadow": sombra,
+    "scrollbar.shadow": sombra,
   };
 }
 

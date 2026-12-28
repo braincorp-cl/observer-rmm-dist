@@ -520,7 +520,7 @@ export default {
 .oe-detail-table td {
   text-align: left;
   padding: 5px 8px;
-  /* 050 (T051, W011): era `rgba(128, 128, 128, 0.2)` literal — lo único que
+  /* 050 (T051, W011): era un gris medio al 20 % escrito a mano — lo único que
      marcó la paridad del merge de la ola 9. El token hace lo mismo y además
      cambia con el tema, que el literal no hacía. Es el patrón que ya usan
      RemoteWindowChrome, AgentHeader y ConfirmWipeOrderDialog. */

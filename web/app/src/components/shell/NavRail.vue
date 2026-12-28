@@ -50,6 +50,8 @@
       <NavMenu />
       <q-space />
       <!-- 050 (T032): Ajustes al pie del riel, como en la maqueta. -->
+      <!-- 050 (pasada final, V2-S04): el riel apunta a /settings/general, con
+           la sección en la URL; en la ruta la sección es obligatoria. -->
       <q-btn
         flat
         round
@@ -59,7 +61,7 @@
         :class="{ 'obs-rail__mgr--active': route.name === 'Settings' }"
         :aria-label="$t('nav.globalSettings')"
         :aria-current="route.name === 'Settings' ? 'page' : undefined"
-        :to="{ name: 'Settings' }"
+        :to="{ name: 'Settings', params: { section: 'general' } }"
       >
         <q-tooltip anchor="center right" self="center left">{{
           $t("nav.globalSettings")

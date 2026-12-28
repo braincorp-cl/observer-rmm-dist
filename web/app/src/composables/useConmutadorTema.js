@@ -1,6 +1,7 @@
 import { computed } from "vue";
 import { useQuasar } from "quasar";
 import axios from "axios";
+import { recordarTemaDelUsuario } from "@/utils/tema-recordado";
 
 /**
  * 050: el conmutador claro/oscuro de la barra superior (MainLayout).
@@ -73,6 +74,9 @@ export function useConmutadorTema() {
   function alternarTema() {
     const nuevo = !$q.dark.isActive;
     $q.dark.set(nuevo);
+    // 050 (pasada final, V2-P09): la próxima vista de reportería abre ya en este
+    // tema, sin esperar al siguiente getDashInfo.
+    recordarTemaDelUsuario({ dark_mode: nuevo });
     return guardar(nuevo);
   }
 

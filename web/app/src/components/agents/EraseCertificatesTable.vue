@@ -12,19 +12,23 @@
     :loading-label="$t('erase.certificates.loading')"
     @row-click="onRowClick"
   >
-    <!-- 050 (V2-G15): cabecera ordenable como q-btn para que entre al TAB. -->
+    <!-- 050 (pasada final, V2-S02): la cabecera ordenable era un q-btn dentro
+         del th. Pintaba el rótulo con la letra y la tinta del botón (14 px y
+         la tinta de texto principal) y la fila medía 41 px, en vez del th 1c de
+         la flota (12 px, tinta secundaria, 28 px). Ahora es el mismo q-th de
+         la flota y de /lost-equipment; el clic ordena como en cualquier th
+         ordenable de Quasar. V2-G15 se conserva: el th ordenable es parada de
+         TAB y Enter o Espacio llaman al mismo props.sort (patrón de
+         AuditManager). -->
     <template v-slot:header-cell="props">
-      <q-th :props="props">
-        <q-btn
-          v-if="props.col.sortable"
-          flat
-          dense
-          no-caps
-          :label="props.col.label"
-          @click.stop="props.sort(props.col)"
-        />
-        <template v-else>{{ props.col.label }}</template>
-      </q-th>
+      <q-th
+        :props="props"
+        :tabindex="props.col.sortable ? 0 : undefined"
+        :role="props.col.sortable ? 'button' : undefined"
+        @keydown.enter.prevent="props.col.sortable && props.sort(props.col)"
+        @keydown.space.prevent="props.col.sortable && props.sort(props.col)"
+        >{{ props.col.label }}</q-th
+      >
     </template>
     <template v-slot:body-cell-kind="props">
       <q-td :props="props">

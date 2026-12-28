@@ -177,7 +177,7 @@ async function onSubmit() {
 </script>
 
 <style lang="sass" scoped>
-// 050 (T049, V2-G02): el lienzo del acceso venía de tres rgba() literales del
+// 050 (T049, V2-G02): el lienzo del acceso venía de tres colores con alfa del
 // tema anterior a la paleta 1c. Queda el mismo gesto — degradado horizontal de
 // tres paradas en las mismas posiciones, bordes hundidos y centro elevado —
 // escrito con tokens: sigue al tema y ningún hex vive fuera de

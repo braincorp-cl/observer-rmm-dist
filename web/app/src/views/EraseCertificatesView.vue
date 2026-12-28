@@ -78,6 +78,9 @@
         </q-input>
       </div>
 
+      <!-- 050 (pasada final, V2-P03 I5): «Filas por página» con las opciones
+           de v1, 25, 50 y Todas (0). Con 100 en lugar de Todas, más de 100
+           ingresos ya no cabían en una sola página. -->
       <q-table
         dense
         flat
@@ -87,7 +90,7 @@
         :filter="intakeSearch"
         :columns="intakeColumns"
         :loading="loading"
-        :rows-per-page-options="[25, 50, 100]"
+        :rows-per-page-options="[25, 50, 0]"
         :no-data-label="$t('erase.view.noIntakes')"
         :loading-label="$t('erase.certificates.loading')"
       >

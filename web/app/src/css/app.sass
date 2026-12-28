@@ -1821,3 +1821,109 @@ body .q-table th.sorted .q-table__sort-icon
 @media (min-width: 1440px)
   .row > .q-option-group.obs-tarea-shells
     grid-template-columns: repeat(3, max-content)
+
+// 050 pasada final (F1)
+// 050 (pasada final, V2-G07): mensaje de una alerta en el menú de la campana. La
+// lista de IP del aviso de desinstalación manual («…,169.254.84.146,…») se
+// partía dentro de un número: `overflow-wrap: break-word` (y el `anywhere` que
+// `.q-menu .q-item__section--main` le hereda) parten la palabra que no cabe.
+// Ahora pliega entre palabras y tras cada coma (<wbr> que pone AlertsIcon.vue);
+// una palabra que no quepa en 60ch queda entera y el rótulo tiene scroll
+// propio, como .obs-prosa-tokens.
+.q-item__label.obs-campana__mensaje
+  max-width: 60ch
+  white-space: normal
+  overflow-wrap: normal
+  overflow-x: auto
+  @include obs-rastro-scroll
+
+// 050 pasada final (F2)
+// 050 (pasada final, V2-G02): CheckGraph. Las cajas HTML de ApexCharts (tooltip
+// del punto, insignias de los ejes x/y y sus flechas) traen colores fijos en su
+// hoja (gris claro con borde azul grisáceo, o negro al 70 % con borde al 50 % en
+// el tema oscuro) que no son token. ApexCharts inyecta su hoja en <head> en
+// tiempo de ejecución, después de esta: el prefijo `body` le gana por
+// especificidad y no por orden. Los colores del SVG salen de temaDelGrafico()
+// (CheckGraph.vue), leídos del tema vivo.
+body .obs-check-graph
+  // Grupos del SVG (svg, g, foreignObject): no pintan, cada forma trae su color;
+  // sin esto computan el negro inicial. Mismo gesto que los grupos de Leaflet.
+  svg.apexcharts-svg, svg.apexcharts-svg g, svg.apexcharts-svg foreignObject
+    fill: none
+  // El rectángulo de selección/zoom (0×0 mientras no se usa, y en este gráfico
+  // ambos están apagados) nace con el gris casi blanco por defecto de ApexCharts.
+  svg.apexcharts-svg > rect
+    fill: var(--obs-selected)
+  .apexcharts-tooltip
+    background: var(--obs-surface)
+    color: var(--obs-text)
+    border: 1px solid var(--obs-border)
+    box-shadow: 2px 2px 6px -4px var(--obs-shadow)
+  .apexcharts-tooltip .apexcharts-tooltip-title
+    background: var(--obs-raised)
+    border-bottom: 1px solid var(--obs-border)
+  .apexcharts-xaxistooltip, .apexcharts-yaxistooltip
+    background: var(--obs-surface)
+    color: var(--obs-text)
+    border: 1px solid var(--obs-border)
+  // Flechas: `:after` es el relleno de la insignia y `:before`, su borde.
+  .apexcharts-xaxistooltip-bottom:after
+    border-bottom-color: var(--obs-surface)
+  .apexcharts-xaxistooltip-bottom:before
+    border-bottom-color: var(--obs-border)
+  .apexcharts-xaxistooltip-top:after
+    border-top-color: var(--obs-surface)
+  .apexcharts-xaxistooltip-top:before
+    border-top-color: var(--obs-border)
+  .apexcharts-yaxistooltip-left:after
+    border-left-color: var(--obs-surface)
+  .apexcharts-yaxistooltip-left:before
+    border-left-color: var(--obs-border)
+  .apexcharts-yaxistooltip-right:after
+    border-right-color: var(--obs-surface)
+  .apexcharts-yaxistooltip-right:before
+    border-right-color: var(--obs-border)
+// 050 (pasada final, V2-G02): el sobrerrótulo de un q-item («Sin equipo
+// asociado» en el menú de la campana) quedaba en el negro al 70 % de Quasar en
+// tema claro. Mismo token que ya lleva en oscuro (.q-list--dark, más arriba).
+.q-item__label--overline, .q-item--dark .q-item__label--overline
+  color: var(--obs-text-2)
+// 050 (pasada final, V2-G02): el borde de un q-field contorneado o estándar FUERA
+// de las páginas y los diálogos (el filtro del árbol de clientes, 58 superficies)
+// quedaba en el negro al 24 % de Quasar en tema claro, y su hover en negro puro.
+// Mismo token que ese borde ya tiene dentro de .obs-ws/.obs-page y de los
+// diálogos (--obs-border). `:where()` no suma especificidad: el reposo empata con
+// la regla de Quasar (gana por orden) y las reglas de página, diálogo y tema
+// oscuro siguen mandando donde ya mandaban. El hover se limita a esos mismos
+// campos: dentro de una página o un diálogo el borde no cambiaba al pasar y así
+// sigue.
+.q-field--outlined:where(:not(.q-field--dark)) .q-field__control:before,
+.q-field--standard:where(:not(.q-field--dark)) .q-field__control:before
+  border-color: var(--obs-border)
+.q-field--outlined:where(:not(.q-field--dark, .obs-ws *, .obs-page *, .q-dialog *)) .q-field__control:hover:before,
+.q-field--standard:where(:not(.q-field--dark, .obs-ws *, .obs-page *, .q-dialog *)) .q-field__control:hover:before
+  border-color: var(--obs-text)
+// 050 (pasada final, V2-G02): el canto inferior de un q-btn `push` (los botones
+// de Procesos, el refresco del historial) era negro al 15 %. Es la misma sombra
+// de profundidad: token de sombra al 14 %, el mismo aspecto.
+.q-btn--push:before
+  border-bottom-color: var(--obs-shadow-2)
+// 050 (pasada final, V2-G04): leaflet.css pone `mix-blend-mode: plus-lighter` a
+// cada mosaico del mapa, y axe-core 4.10 no conoce ese modo de mezcla: al
+// componer los colores de la atribución («Leaflet | © OpenStreetMap
+// contributors») su tabla de mezclas no tiene la función y la regla
+// color-contrast aborta con «ih[r] is not a function» en todo subárbol que la
+// contiene. La bandera SVG del prefijo no es la causa (ya va oculta, y quitarla
+// del DOM o cambiar el prefijo no cambia nada; medido). `plus-lighter` sólo
+// tapa la costura de 1 px que Chromium deja entre mosaicos a escala
+// fraccionaria; los dos mapas (AgentLocationDialog y LostCaseTimelineDialog)
+// quedan siempre a zoom entero (zoomSnap por defecto), así que en reposo se ven
+// igual. Durante la animación del zoom puede asomar esa costura.
+body .leaflet-container img.leaflet-tile
+  mix-blend-mode: normal
+// 050 (pasada final, V2-G02): Monaco pinta el campo del buscador deshabilitado
+// (el de reemplazo, mientras está plegado) con un gris fijo de su hoja
+// (findInput.css), no con un color del tema, así que monaco-tema.ts no lo
+// alcanza. El prefijo `body` le gana a `.vs-dark .monaco-findInput.disabled`.
+body .monaco-editor .monaco-findInput.disabled
+  background-color: var(--obs-raised)

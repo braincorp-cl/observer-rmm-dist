@@ -131,7 +131,12 @@
             <q-item-section>{{ $t("nav.userAdministration") }}</q-item-section>
           </q-item>
           <!-- core settings -->
-          <q-item clickable v-close-popup :to="{ name: 'Settings' }">
+          <!-- 050 (pasada final, V2-S04): la sección va en la URL. -->
+          <q-item
+            clickable
+            v-close-popup
+            :to="{ name: 'Settings', params: { section: 'general' } }"
+          >
             <q-item-section>{{ $t("nav.globalSettings") }}</q-item-section>
           </q-item>
           <!-- code sign -->

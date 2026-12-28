@@ -87,9 +87,12 @@
           @click="verDatos = !verDatos"
         />
       </div>
+      <!-- 050 (pasada final, V2-G02): la clave cambia con el tema y recrea el
+           gráfico con los colores del tema nuevo (ver temaDelGrafico). -->
       <apexchart
         ref="chart"
         v-if="showChart"
+        :key="claveTema"
         class="q-pt-md"
         type="line"
         height="70%"
@@ -123,6 +126,50 @@ import { getCssVar } from "quasar";
 // seguían al tema). Mismo patrón que AgentLocationDialog/LostCaseTimelineDialog.
 function obsToken(name) {
   return getComputedStyle(document.body).getPropertyValue(name).trim();
+}
+
+// 050 (pasada final, V2-G02): con `theme.mode: "dark"` ApexCharts pone su propio
+// fondo gris al <svg> y su texto casi blanco, y ninguno de los dos es token. Además
+// todo se leía UNA vez al crear el diálogo: si el tema cambiaba con el historial
+// abierto, el gráfico quedaba pintado con el tema anterior (fondo oscuro y texto
+// claro en tema claro, serie con el gris de texto del otro tema). Acá van todos
+// los colores que ApexCharts pinta en el SVG, leídos de los tokens del tema vivo;
+// el watcher de `$q.dark.isActive` los vuelve a leer y recrea el gráfico. Las
+// cajas HTML (tooltips del punto y de los ejes, con sus flechas) siguen al tema
+// por CSS, en app.sass.
+export function temaDelGrafico(oscuro) {
+  const borde = obsToken("--obs-border");
+  const muted = obsToken("--obs-muted");
+  return {
+    chart: {
+      background: "transparent",
+      foreColor: obsToken("--obs-text-2"),
+    },
+    // 050 (V2-G05): la serie es un dato, no una acción: token neutro.
+    colors: [obsToken("--obs-text-2")],
+    grid: { borderColor: borde },
+    xaxis: {
+      axisBorder: { color: borde },
+      axisTicks: { color: borde },
+      crosshairs: {
+        stroke: { color: muted },
+        fill: { type: "solid", color: muted },
+      },
+    },
+    yaxis: { crosshairs: { stroke: { color: muted } } },
+    theme: { mode: oscuro ? "dark" : "light" },
+    tooltip: { theme: oscuro ? "dark" : "light" },
+  };
+}
+
+// Mezcla en profundidad sólo objetos planos; arreglos y funciones se reemplazan.
+function mezclar(base, extra) {
+  const plano = (v) => v && typeof v === "object" && !Array.isArray(v);
+  const out = { ...base };
+  for (const [k, v] of Object.entries(extra)) {
+    out[k] = plano(v) && plano(base[k]) ? mezclar(base[k], v) : v;
+  }
+  return out;
 }
 
 // 050 (V2-G01): el formatter del tooltip concatena HTML; los valores crudos
@@ -200,8 +247,6 @@ export default {
             enabled: false,
           },
         },
-        // 050 (V2-G05): la serie es un dato, no una acción: token neutro.
-        colors: [obsToken("--obs-text-2")],
         stroke: {
           width: 3,
         },
@@ -223,13 +268,14 @@ export default {
         noData: {
           text: "",
         },
-        theme: {
-          mode: this.$q.dark.isActive ? "dark" : "light",
-        },
       },
+      claveTema: 0,
     };
   },
   computed: {
+    temaOscuro() {
+      return this.$q.dark.isActive;
+    },
     esScript() {
       return this.check && this.check.check_type === "script";
     },
@@ -417,6 +463,56 @@ export default {
     onHide() {
       this.$emit("hide");
     },
+    // Líneas de umbral (cpuload, memory, diskspace). Los colores se leen al
+    // llamarla: el watcher del tema la vuelve a llamar (pasada final, V2-G02).
+    anotacionesDeUmbral() {
+      const anotaciones = { position: "front", yaxis: [] };
+      const cNegative = getCssVar("negative");
+      const cWarning = getCssVar("warning");
+      const cOnBrand = obsToken("--obs-on-brand");
+      const linea = (y, color, texto) => ({
+        y,
+        strokeDashArray: 0,
+        borderColor: color,
+        label: {
+          position: "left",
+          offsetX: 100,
+          borderColor: color,
+          style: {
+            color: cOnBrand,
+            background: color,
+          },
+          text: texto,
+        },
+      });
+
+      // add error threshold line if exists
+      if (this.check.error_threshold) {
+        anotaciones.yaxis.push(
+          linea(this.check.error_threshold, cNegative, this.$t("checkGraph.errorThreshold")),
+        );
+      }
+
+      // add warning threshold line depending on check type
+      if (this.check.warning_threshold) {
+        anotaciones.yaxis.push(
+          linea(this.check.warning_threshold, cWarning, this.$t("checkGraph.warningThreshold")),
+        );
+      }
+      return anotaciones;
+    },
+  },
+  watch: {
+    // 050 (pasada final, V2-G02): con el historial abierto, un cambio de tema
+    // relee los tokens y recrea el gráfico (la clave del <apexchart> cambia).
+    temaOscuro(oscuro) {
+      let opciones = mezclar(this.chartOptions, temaDelGrafico(oscuro));
+      if (opciones.annotations) {
+        opciones = { ...opciones, annotations: this.anotacionesDeUmbral() };
+      }
+      this.chartOptions = opciones;
+      this.claveTema += 1;
+    },
   },
   mounted() {
     this.chartOptions.noData.text = this.$t("checkGraph.noData");
@@ -427,52 +523,7 @@ export default {
       this.check.check_type === "memory" ||
       this.check.check_type === "diskspace"
     ) {
-      this.chartOptions["annotations"] = {
-        position: "front",
-        yaxis: [],
-      };
-
-      const cNegative = getCssVar("negative");
-      const cWarning = getCssVar("warning");
-      const cOnBrand = obsToken("--obs-on-brand");
-
-      // add error threshold line if exists
-      if (this.check.error_threshold) {
-        this.chartOptions["annotations"]["yaxis"].push({
-          y: this.check.error_threshold,
-          strokeDashArray: 0,
-          borderColor: cNegative,
-          label: {
-            position: "left",
-            offsetX: 100,
-            borderColor: cNegative,
-            style: {
-              color: cOnBrand,
-              background: cNegative,
-            },
-            text: this.$t("checkGraph.errorThreshold"),
-          },
-        });
-      }
-
-      // add warning threshold line depending on check type
-      if (this.check.warning_threshold) {
-        this.chartOptions["annotations"]["yaxis"].push({
-          y: this.check.warning_threshold,
-          strokeDashArray: 0,
-          borderColor: cWarning,
-          label: {
-            position: "left",
-            offsetX: 100,
-            borderColor: cWarning,
-            style: {
-              color: cOnBrand,
-              background: cWarning,
-            },
-            text: this.$t("checkGraph.warningThreshold"),
-          },
-        });
-      }
+      this.chartOptions["annotations"] = this.anotacionesDeUmbral();
 
       // Set yaxis options
       this.chartOptions["yaxis"] = {
@@ -568,6 +619,13 @@ export default {
         },
       };
     }
+
+    // 050 (pasada final, V2-G02): los colores del tema van al final, sobre el
+    // eje y y el tooltip que se acaban de armar.
+    this.chartOptions = mezclar(
+      this.chartOptions,
+      temaDelGrafico(this.$q.dark.isActive),
+    );
 
     this.getChartData();
   },

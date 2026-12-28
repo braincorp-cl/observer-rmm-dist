@@ -25,8 +25,17 @@ const routes = [
         },
       },
       {
+        // 050 (pasada final, V2-S04): /settings a secas mostraba General sin
+        // la sección en la URL. Redirige a /settings/general. Un `redirect`
+        // de la ruta no deja /settings en el historial, así que el botón atrás
+        // vuelve a la página anterior y no rebota a General.
+        path: "settings",
+        redirect: { name: "Settings", params: { section: "general" } },
+      },
+      {
         // 050 (T032): Ajustes globales como página, con la sección en la URL.
-        path: "settings/:section?",
+        // V2-S04: la sección es obligatoria; la ruta sin sección es la de arriba.
+        path: "settings/:section",
         name: "Settings",
         component: () => import("@/views/SettingsView.vue"),
         meta: {

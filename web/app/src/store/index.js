@@ -4,6 +4,7 @@ import axios from "axios";
 import { formatDate } from "@/utils/format";
 import { applyLocale } from "@/boot/i18n";
 import { colorDeBarraDeCarga } from "@/utils/barra-carga";
+import { recordarTemaDelUsuario } from "@/utils/tema-recordado";
 
 export default function () {
   const Store = new createStore({
@@ -281,6 +282,9 @@ export default function () {
           commit("SET_CLIENT_SPLITTER", data.client_tree_splitter);
         }
         Dark.set(data.dark_mode);
+        // 050 (pasada final, V2-P09): las vistas de reportería leen este tema
+        // recordado en vez de pedir otra vez /core/dashinfo/.
+        recordarTemaDelUsuario(data);
         // i18n (feature 010): aplica el idioma del usuario al cargar dashinfo (RN-01).
         // Precedencia: preferencia del usuario -> default del servidor (env-config.js) -> en.
         applyLocale(

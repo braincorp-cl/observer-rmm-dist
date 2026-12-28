@@ -17,8 +17,8 @@
     🔑 Y aquí vive el arranque de tema. `fetchDashboardInfo()` + `$q.dark.set()`
     es lo que hace que los tokens --obs-* resuelvan al tema del usuario. Sin esa
     llamada la ventana se queda en claro pase lo que pase, que es exactamente
-    por qué `WebVNC` salía con `bg_body rgb(238,242,247)` y `dark=false` cuando
-    las otras iban en `rgb(15,26,42)`. Ponerlo en el chrome y no en cada vista
+    por qué `WebVNC` salía con el fondo de página claro y `dark=false` cuando
+    las otras iban con el oscuro. Ponerlo en el chrome y no en cada vista
     es lo que impide que la próxima ventana remota nazca con el mismo defecto.
   -->
   <div class="obs-page obs-remote">

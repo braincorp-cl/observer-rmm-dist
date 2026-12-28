@@ -212,6 +212,11 @@ function newFolder(node: QTreeFileNode) {
       model: "",
       isValid: (val) => val.length > 0,
       type: "text",
+      // 050 (pasada final, V2-G01): el nombre de la carpeta es una ruta
+      // relativa (clase 5) y en la rejilla sale en Mono; el valor que se
+      // teclea va también en Mono (enmiendas 2026-12-09 b C y 2026-12-18).
+      // `inputClass` alcanza solo el <input>: el título queda en Archivo.
+      inputClass: "mono",
     },
     cancel: true,
     persistent: true,
@@ -240,6 +245,10 @@ function sendRename(node: FileSystemNodeTable) {
       model: node.name,
       isValid: (val) => val.length > 0,
       type: "text",
+      // 050 (pasada final, V2-G01): «observer-logo.png» salía en Mono en la
+      // celda Nombre y en Archivo en este input. Es la misma ruta (clase 5):
+      // Mono en las dos ranuras.
+      inputClass: "mono",
     },
     cancel: true,
     persistent: true,

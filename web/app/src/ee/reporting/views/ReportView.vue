@@ -29,7 +29,7 @@ import { ref, onBeforeUnmount } from "vue";
 import { useRoute } from "vue-router";
 import { useQuasar } from "quasar";
 import { useReportTemplates } from "../api/reporting";
-import { useTemaDelUsuario } from "@/composables/useTemaDelUsuario";
+import { useTemaRecordado } from "@/composables/useTemaDelUsuario";
 
 // ui imports
 import ReportDependencyPrompt from "../components/ReportDependencyPrompt.vue";
@@ -54,7 +54,9 @@ const $q = useQuasar();
 // 050 (V2-G15): la vista monta fuera de MainLayout (pantalla completa, se abre
 // con window.open): sin esto una recarga dura la dejaba en claro con el tema
 // oscuro guardado.
-useTemaDelUsuario();
+// 050 (pasada final, V2-P09): el tema sale del recordado en este navegador y no
+// de GET /core/dashinfo/, que la v1 no pide al ver un reporte.
+useTemaRecordado();
 
 // logic
 const dependsOn = props.dependsOn || [];

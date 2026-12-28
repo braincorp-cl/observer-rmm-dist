@@ -32,6 +32,11 @@ export default defineConfig({
       // cliente a mano. Es `^quasar$` exacto para no tocar `quasar/lang/es`,
       // `quasar/wrappers` ni `quasar/src/...`.
       { find: /^quasar$/, replacement: "quasar/dist/quasar.client.js" },
+      // 050 (pasada final, V2-G02): monaco-editor sólo publica el campo
+      // "module", que el Vite de vitest no usa para resolver: sin esto ninguna
+      // prueba puede importar src/utils/monaco-tema.ts, ni siquiera con el
+      // módulo simulado por vi.mock (la resolución falla antes).
+      { find: /^monaco-editor$/, replacement: "monaco-editor/esm/vs/editor/editor.main.js" },
     ],
   },
   define: {
