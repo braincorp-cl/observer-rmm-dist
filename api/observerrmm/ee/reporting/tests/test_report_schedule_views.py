@@ -178,39 +178,6 @@ class TestRunReportHistoryView:
         assert response.status_code == 400
         assert response.data == "Report format is incorrect."
 
-    # 050: `{}` respondía 500 (KeyError sobre «format»); un cuerpo que no es un
-    # objeto JSON, también. Ahora es un 400 que dice qué falta.
-    @pytest.mark.parametrize(
-        "payload, expected",
-        [
-            ({}, "'format' is required: one of pdf, html or plaintext."),
-            ({"format": None}, "'format' is required: one of pdf, html or plaintext."),
-            ([], "'format' is required: one of pdf, html or plaintext."),
-            ("pdf", "'format' is required: one of pdf, html or plaintext."),
-            ({"format": ["pdf"]}, "Report format is incorrect."),
-            ({"format": ""}, "Report format is incorrect."),
-        ],
-    )
-    @patch("ee.reporting.views.normalize_asset_url")
-    def test_run_history_with_empty_or_invalid_body(
-        self, mock_normalize, authenticated_client, report_history, payload, expected
-    ):
-        url = f"/reporting/history/{report_history.id}/run/"
-        response = authenticated_client.post(url, payload, format="json")
-
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert response.data == expected
-        mock_normalize.assert_not_called()
-
-    def test_run_history_without_body_is_400(
-        self, authenticated_client, report_history
-    ):
-        url = f"/reporting/history/{report_history.id}/run/"
-        response = authenticated_client.post(url)
-
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert response.data == "'format' is required: one of pdf, html or plaintext."
-
 
 @pytest.mark.django_db
 class TestReportSchedulesViewsUnauthorized:

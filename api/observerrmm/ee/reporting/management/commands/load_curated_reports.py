@@ -641,39 +641,12 @@ def _hist(df, x, title, tickangle=0):
         "font": _FONT,
     }
     if tickangle:
-        # 050 (V2-G08, tanda wf_f8e61594-a7f): con margen fijo, un rótulo inclinado
-        # largo se salía por la izquierda de la tarjeta. automargin hace crecer el
-        # margen hasta que el rótulo entra entero.
-        layout["xaxis"] = {"tickangle": tickangle, "automargin": True}
+        layout["xaxis"] = {"tickangle": tickangle}
     return {
         "chartType": "histogram",
         "outputType": "image",
         "options": {"data_frame": df, "x": x, "color_discrete_sequence": ["#0E8FA8"]},
         "layout": layout,
-    }
-
-
-def _barras_h(df, y, title):
-    """Barras horizontales a doble ancho, para categorías de nombre largo (sistema
-    operativo): el rótulo se lee entero en horizontal, sin girarlo ni cortarlo."""
-    return {
-        "chartType": "histogram",
-        "outputType": "image",
-        "options": {"data_frame": df, "y": y, "color_discrete_sequence": ["#0E8FA8"]},
-        "layout": {
-            "title": {"text": title},
-            "width": 880,
-            "height": 320,
-            "margin": {"t": 40, "b": 45, "l": 15, "r": 15},
-            "xaxis_title": "Cantidad",
-            "yaxis_title": "",
-            "yaxis": {"automargin": True},
-            "showlegend": False,
-            "bargap": 0.3,
-            "paper_bgcolor": "white",
-            "plot_bgcolor": "#f8fbfc",
-            "font": _FONT,
-        },
     }
 
 
@@ -711,7 +684,7 @@ ALERTAS = (
       <td>{{ a.alert_type }}</td>
       <td>{{ a.agent__site__client__name or '—' }}</td><td>{{ a.agent__site__name or '—' }}</td>
       <td><b>{{ a.agent__hostname or '—' }}</b></td>
-      <td style="overflow-wrap:anywhere">{{ a.message or '—' }}</td>
+      <td>{{ (a.message or '—') | truncate(80) }}</td>
       <td>{% if a.alert_time %}{{ a.alert_time.astimezone(ZoneInfo('America/Santiago')).strftime('%d-%m-%Y %H:%M') }}{% else %}—{% endif %}</td>
     </tr>
   {% endfor %}
@@ -775,7 +748,7 @@ CHEQUEOS = (
   {% for c in data_sources.fallando %}
     <tr><td>{{ c.agent__site__client__name or '—' }}</td><td>{{ c.agent__site__name or '—' }}</td>
       <td><b>{{ c.agent__hostname or '—' }}</b></td><td>{{ c.assigned_check__check_type or '—' }}</td>
-      <td style="overflow-wrap:anywhere">{{ c.more_info or '—' }}</td>
+      <td>{{ (c.more_info or '—') | truncate(70) }}</td>
       <td>{% if c.last_run %}{{ c.last_run.astimezone(ZoneInfo('America/Santiago')).strftime('%d-%m-%Y %H:%M') }}{% else %}—{% endif %}</td></tr>
   {% endfor %}
   </tbody>
@@ -882,8 +855,8 @@ FLOTA_VARS = _dash_vars(
             "data_sources.agents", "status", "Estado de la flota", _AGENT_MAP
         ),
         "plataforma": _pie("data_sources.agents", "plat", "Por plataforma"),
-        "so": _barras_h(
-            "data_sources.agents", "operating_system", "Por sistema operativo"
+        "so": _hist(
+            "data_sources.agents", "operating_system", "Por sistema operativo", -30
         ),
         "cliente": _hist(
             "data_sources.agents", "site__client__name", "Por cliente", -30
@@ -906,8 +879,6 @@ PARCHES = (
   {% if charts.sev %}<div class="chart-card">{{ charts.sev }}</div>{% endif %}
   {% if charts.cliente %}<div class="chart-card">{{ charts.cliente }}</div>{% endif %}
 </div>
-{% set sin_sev = (up | length) - (data_sources.updates_sev | length) %}
-{% if sin_sev > 0 %}<p style="font-size:12px;color:#5c6b73;margin:4px 0 0;">Sin severidad declarada: {{ sin_sev }} de {{ up | length }} (fuera del gr&aacute;fico por severidad).</p>{% endif %}
 <div class="section-title">Pendientes por cliente</div>
 <table class="report-table" style="max-width: 560px;">
   <thead><tr><th>Cliente</th><th>Pendientes</th><th>Equipos</th></tr></thead>
@@ -936,19 +907,10 @@ PARCHES_VARS = _dash_vars(
                 "agent__site__name",
                 "agent__site__client__name",
             ],
-        },
-        "updates_sev": {
-            "model": "winupdate",
-            "filter": {"installed": False, "severity__gt": ""},
-            "only": ["severity"],
-        },
+        }
     },
     {
-        # 050 (V2-G08, tanda wf_f8e61594-a7f): con severidad nula, plotly armaba una
-        # porción por fila (rótulos 0, 1, 2, …): 415 entradas de leyenda para 612
-        # parches. La torta va sobre los que traen severidad; los demás se cuentan
-        # en la nota de la plantilla.
-        "sev": _pie("data_sources.updates_sev", "severity", "Pendientes por severidad"),
+        "sev": _pie("data_sources.updates", "severity", "Pendientes por severidad"),
         "cliente": _hist(
             "data_sources.updates",
             "agent__site__client__name",

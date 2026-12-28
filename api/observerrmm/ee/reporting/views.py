@@ -2,7 +2,6 @@ import json
 import os
 import shutil
 import uuid
-from collections.abc import Mapping
 from typing import Any, Dict, List, Literal, Optional, Union
 
 from django.conf import settings as djangosettings
@@ -486,13 +485,7 @@ class RunReportHistory(APIView):
     def post(self, request, pk: int) -> Response:
         history = get_object_or_404(ReportHistory, pk=pk)
 
-        # 050: un cuerpo vacío (`{}`), uno que no es un objeto JSON o uno sin
-        # «format» respondía 500 (KeyError o TypeError fuera del try). Esta vista
-        # no tiene formato por defecto, así que se pide explícito con un 400.
-        data = request.data
-        format = data.get("format") if isinstance(data, Mapping) else None
-        if format is None:
-            return notify_error("'format' is required: one of pdf, html or plaintext.")
+        format = request.data["format"]
 
         if format not in ("pdf", "html", "plaintext"):
             return notify_error("Report format is incorrect.")
