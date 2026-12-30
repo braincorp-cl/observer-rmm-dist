@@ -77,12 +77,16 @@
                    texto que escribió una persona; el valor de una clave de texto
                    libre (motivo, nota, comentario) va en Archivo.
                    🔴 (tanda wf_1cd2b637-25a sobre 518b384, enmienda 2026-12-19 c): la
-                   clave es el rótulo de su valor y va en Archivo. -->
+                   clave es el rótulo de su valor y va en Archivo.
+                   🔴 (tanda d8 wf_e275f4fa-f5b sobre 1256953, enmiendas 2026-11-20 B y
+                   2026-12-19 c): solo va en Mono un valor de la lista cerrada
+                   (identificador generado, marca ISO, hash); un enumerado
+                   («method: overwrite_3pass»), un nombre o un texto libre van en Archivo. -->
               <div v-if="hasDetail(ev)" class="text-caption text-grey-7">
                 {{ rotulo("detail")
                 }}<template v-for="par in detailPares(ev)" :key="par.clave"
                   ><span>{{ par.prefijo }}</span
-                  ><span :class="{ mono: !par.libre }">{{
+                  ><span :class="{ mono: par.mono }">{{
                     par.valor
                   }}</span></template
                 >
@@ -162,8 +166,19 @@ import { formatDate } from "@/utils/format";
 
 // Mismo orden que `CustodyEventKind` en el modelo, menos `received`: ese lo
 // escribe el servidor al crear el acta y el backend rechaza un segundo.
-// Claves del detalle cuyo valor lo escribe una persona: texto libre, Archivo.
-const TEXTO_LIBRE = /^(reason|motivo|note|notes|nota|notas|comment|comentario|description|descripcion|observaciones?)$/i;
+// Valores del detalle que son de la lista cerrada de Mono (V2-G01): identificadores
+// GENERADOS (clase 10: id, serie, asset tag, hash, número de guía), por el nombre
+// de la clave, o por su forma: marca de tiempo ISO (clase 8), hash hexadecimal o
+// UUID. Todo lo demás —un enumerado, un nombre, un texto libre— va en Archivo.
+const CLAVE_IDENTIFICADOR =
+  /(^|_)(id|uuid|serial|serie|serial_number|asset_tag|tag|hash|sha1|sha256|md5|guia|tracking|ip|mac)$/i;
+const VALOR_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+const VALOR_HEX = /^(?:[0-9a-f]{16,}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
+export function valorDetalleEnMono(clave, valor) {
+  const v = String(valor ?? "");
+  return CLAVE_IDENTIFICADOR.test(clave) || VALOR_ISO.test(v) || VALOR_HEX.test(v);
+}
 
 const KINDS = [
   "relocated",
@@ -269,7 +284,7 @@ export default {
           clave: k,
           prefijo: `${i ? " · " : ""}${k}: `,
           valor: v,
-          libre: TEXTO_LIBRE.test(k),
+          mono: valorDetalleEnMono(k, v),
         })),
     };
   },

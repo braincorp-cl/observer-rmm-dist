@@ -1472,11 +1472,17 @@ export default {
     // V2-G06 (lote AY sobre 59f2e38): un token con «=», «<» o «>» no se parte, pero
     // tampoco se monta sobre las columnas vecinas: va en .obs-token-entero, entero y
     // con scroll propio cuando no cabe en los 260 px de la descripción.
+    // 050 (d8, V2-G07): el navegador también ofrece un salto junto a una raya
+    // pegada a la palabra («—si es por volumen—») y dejaba «—» al final de una
+    // línea y «si» al comienzo de la otra. Un token con raya pegada va entero.
     function trozosTexto(txt) {
       return String(txt ?? "")
         .split(/(\s+)/)
         .filter((x) => x !== "")
-        .map((x) => ({ s: x, nw: /[=<>]/.test(x) && !/\s/.test(x) }));
+        .map((x) => ({
+          s: x,
+          nw: (/[=<>]/.test(x) || /\S[—–]|[—–]\S/.test(x)) && !/\s/.test(x),
+        }));
     }
 
     // 050 (V2-G09, lote BA sobre 11c7bae): shell y plataformas son conjuntos
