@@ -307,3 +307,37 @@ describe("V2-P03 I5 · Ingresos: «Filas por página» de v1", () => {
     );
   });
 });
+
+describe("V2-G09 (d8): el título de Renombrar en Recursos no deja el tipo crudo", () => {
+  const src = readFileSync(resolve(SRC, "ee/reporting/components/ReportAssets.vue"), "utf8");
+  it("usa una clave por tipo y no interpola node.type", () => {
+    expect(src).not.toMatch(/enterNewName"?, \{ type: node\.type \}/);
+    expect(src).toContain('"reporting.assets.enterNewFolderName"');
+    expect(src).toContain('"reporting.assets.enterNewFileName"');
+  });
+  it("las dos claves existen en es y en en", () => {
+    const es = JSON.parse(readFileSync(resolve(SRC, "i18n/es.json"), "utf8")).reporting.assets;
+    const en = JSON.parse(readFileSync(resolve(SRC, "i18n/en.json"), "utf8")).reporting.assets;
+    expect(es.enterNewFileName).toBe("Ingresa un nuevo nombre de archivo");
+    expect(es.enterNewFolderName).toBe("Ingresa un nuevo nombre de carpeta");
+    expect(en.enterNewFileName).toBe("Enter a new file name");
+    expect(en.enterNewFolderName).toBe("Enter a new folder name");
+  });
+});
+
+describe("V2-G05 (d8): el KPI de chequeos no va en rojo si solo hay advertencias", () => {
+  const src = readFileSync(resolve(SRC, "views/DashboardView.vue"), "utf8");
+  it("rojo solo con un chequeo en error; si no, ámbar", () => {
+    expect(src).toContain("const checksError = n((x) => x.checks && x.checks.failing > 0);");
+    expect(src).toContain(
+      'numClass: checksError > 0 ? "obs-fleet__kpi-num--neg" : tone(checks, "obs-fleet__kpi-num--warn")',
+    );
+  });
+});
+
+describe("V2-G02 (d8): text-grey-8 también se remapea a token fuera del espacio de agente", () => {
+  it("la regla global cubre text-grey-8", () => {
+    const sass = readFileSync(resolve(SRC, "css/app.sass"), "utf8");
+    expect(sass).toContain(".text-grey-6, .text-grey-7, .text-grey-8\n  color: var(--obs-muted) !important");
+  });
+});

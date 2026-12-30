@@ -1021,13 +1021,16 @@ export default {
       const online = n((x) => x.status === "online");
       // Mismo criterio que el filtro is:checksfailing de AgentTable (error o advertencia).
       const checks = n((x) => x.checks && x.checks.has_failing_checks);
+      // 050 (d8, V2-G05): el número iba en rojo aunque solo hubiera advertencias.
+      // Rojo si algún equipo tiene un chequeo en error; ámbar si solo hay advertencias.
+      const checksError = n((x) => x.checks && x.checks.failing > 0);
       const patches = n((x) => x.has_patches_pending);
       const reboot = n((x) => x.needs_reboot);
       const actions = a.reduce((t, x) => t + (parseInt(x.pending_actions_count) || 0), 0);
       const tone = (v, cls) => (v > 0 ? cls : "");
       return [
         { key: "online", label: "fleet.kpiOnline", value: online, of: this.$t("fleet.ofTotal", { n: a.length }), active: s.includes("is:online") },
-        { key: "checks", label: "fleet.kpiChecks", value: checks, of: this.$t("fleet.agentsUnit"), numClass: tone(checks, "obs-fleet__kpi-num--neg"), active: s.includes("is:checksfailing") },
+        { key: "checks", label: "fleet.kpiChecks", value: checks, of: this.$t("fleet.agentsUnit"), numClass: checksError > 0 ? "obs-fleet__kpi-num--neg" : tone(checks, "obs-fleet__kpi-num--warn"), active: s.includes("is:checksfailing") },
         { key: "patches", label: "fleet.kpiPatches", value: patches, of: this.$t("fleet.agentsUnit"), numClass: tone(patches, "obs-fleet__kpi-num--warn"), active: s.includes("is:patchespending") },
         { key: "reboot", label: "fleet.kpiReboot", value: reboot, of: this.$t("fleet.agentsUnit"), numClass: tone(reboot, "obs-fleet__kpi-num--warn"), active: s.includes("is:rebootneeded") },
         { key: "actions", label: "fleet.kpiActions", value: actions, of: this.$t("fleet.queuedUnit"), active: s.includes("is:actionspending") },

@@ -240,7 +240,13 @@ function newFolder(node: QTreeFileNode) {
 
 function sendRename(node: FileSystemNodeTable) {
   $q.dialog({
-    title: t("reporting.assets.enterNewName", { type: node.type }),
+    // 050 (d8, V2-G09): el tipo llegaba crudo del árbol («file», «folder») y el
+    // título decía «Ingresa un nuevo nombre de file». Una clave por tipo.
+    title: t(
+      node.type === "folder"
+        ? "reporting.assets.enterNewFolderName"
+        : "reporting.assets.enterNewFileName",
+    ),
     prompt: {
       model: node.name,
       isValid: (val) => val.length > 0,
