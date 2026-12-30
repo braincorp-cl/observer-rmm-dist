@@ -341,3 +341,28 @@ describe("V2-G02 (d8): text-grey-8 también se remapea a token fuera del espacio
     expect(sass).toContain(".text-grey-6, .text-grey-7, .text-grey-8\n  color: var(--obs-muted) !important");
   });
 });
+
+describe("V2-G04 (d8): contraste del texto sobre ámbar y de la etiqueta enfocada", () => {
+  const sass = readFileSync(resolve(SRC, "css/app.sass"), "utf8");
+  it("chips y badges ámbar usan --obs-on-brand", () => {
+    expect(sass).toContain("body .q-chip.bg-warning, body .q-badge.bg-warning\n  color: var(--obs-on-brand) !important");
+  });
+  it("la etiqueta del campo enfocado usa la tinta secundaria", () => {
+    expect(sass).toContain(
+      "body .q-field--highlighted:not(.q-field--error) .q-field__label\n  color: var(--obs-text-2) !important",
+    );
+  });
+});
+
+describe("V2-G02 (d8): Monaco define los marcadores de snippet con tokens", () => {
+  it("snippetTabstop y snippetFinalTabstop están en el cromo", () => {
+    const ts = readFileSync(resolve(SRC, "utils/monaco-tema.ts"), "utf8");
+    for (const k of [
+      "editor.snippetTabstopHighlightBackground",
+      "editor.snippetTabstopHighlightBorder",
+      "editor.snippetFinalTabstopHighlightBackground",
+      "editor.snippetFinalTabstopHighlightBorder",
+    ])
+      expect(ts).toContain(`"${k}"`);
+  });
+});

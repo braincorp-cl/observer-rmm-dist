@@ -411,6 +411,12 @@ function cromoDeWidgets(
     // Marcas de espacio en blanco: tenues, como las de vs/vs-dark, con el
     // token de borde.
     "editorWhitespace.foreground": borde,
+    // 050 (d8, V2-G02): marcadores de los saltos de un snippet. Sin definir,
+    // Monaco pinta su gris por defecto (rgba(124,124,124,0.3)).
+    "editor.snippetTabstopHighlightBackground": elegida,
+    "editor.snippetTabstopHighlightBorder": borde,
+    "editor.snippetFinalTabstopHighlightBackground": elegida,
+    "editor.snippetFinalTabstopHighlightBorder": muted,
     // Chevrones de plegado de la canaleta: el mismo neutro que los números de
     // línea inactivos.
     "editorGutter.foldingControlForeground": muted,

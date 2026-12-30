@@ -1929,3 +1929,16 @@ body .leaflet-container img.leaflet-tile
 // alcanza. El prefijo `body` le gana a `.vs-dark .monaco-findInput.disabled`.
 body .monaco-editor .monaco-findInput.disabled
   background-color: var(--obs-raised)
+
+// 050 (d8, V2-G04): texto sobre fondo ámbar. text-color="black" (remapeado a
+// --obs-text) y text-color="white" dejaban el chip «Nadie tenía la sesión abierta»
+// en 1,36 (oscuro) y 2,76 (claro). --obs-on-brand es la pareja de contraste que
+// ya usa el primario: oscuro sobre el ámbar claro del tema oscuro, blanco sobre
+// el ámbar oscuro del tema claro.
+body .q-chip.bg-warning, body .q-badge.bg-warning
+  color: var(--obs-on-brand) !important
+// 050 (d8, V2-G04): la etiqueta flotante del campo enfocado salía en el primario
+// (3,15 en oscuro y 3,91 en claro, por debajo de 4,5). El foco ya lo marcan el
+// borde del campo y el anillo (V2-G15); la etiqueta pasa a la tinta secundaria.
+body .q-field--highlighted:not(.q-field--error) .q-field__label
+  color: var(--obs-text-2) !important
