@@ -1942,3 +1942,32 @@ body .q-chip.bg-warning, body .q-badge.bg-warning
 // borde del campo y el anillo (V2-G15); la etiqueta pasa a la tinta secundaria.
 body .q-field--highlighted:not(.q-field--error) .q-field__label
   color: var(--obs-text-2) !important
+// 050 (d8, V2-G04): el placeholder del buscador de Monaco («Find», «Find (⇅ for
+// history)») salía con el gris por defecto de Chromium en los dos temas: 2,73 en
+// oscuro y 4,18 en claro sobre --obs-field, el fondo del campo. En monaco-tema.ts
+// `input.placeholderForeground` ya era --obs-muted, pero el editor standalone no
+// la consume: la regla `::placeholder` que la lee es del workbench de VS Code y
+// no viene en monaco-editor. Mismo token, puesto desde acá (cubre buscar,
+// reemplazar y la paleta de comandos, que usan el mismo campo).
+body .monaco-editor .monaco-inputbox .input::placeholder
+  color: var(--obs-muted)
+  opacity: 1
+// 050 (d8, V2-G02): la selección de texto dentro de ese campo era la del
+// navegador. `selection.background` está en el registro de Monaco, pero tampoco
+// la consume el editor standalone (también es del workbench). Va el par de la
+// consola para texto sobre gris medio (.bg-grey con texto blanco ⇒
+// --obs-on-brand): la selección se distingue del campo en los dos temas y el
+// texto seleccionado queda sobre 6:1.
+body .monaco-editor .monaco-inputbox .input::selection
+  background-color: var(--obs-muted)
+  color: var(--obs-on-brand)
+// 050 (d8, V2-G04): la opción ELEGIDA y ENFOCADA de un q-select abierto, en claro.
+// El texto iba en el primario y el velo de foco de Quasar (`.q-focus-helper`) se
+// tiñe con currentColor, o sea con ese mismo primario, más dos capas de
+// --obs-text encima: medido en píxeles, 3,8 (los críticos midieron 4,3). Con la
+// tinta del tema el velo la sigue y queda el mismo gris de foco que el resto de
+// las opciones, así que el indicador de foco no cambia. Es lo que ya pasaba en
+// oscuro, donde `.q-item--dark` deja toda opción en --obs-text. El !important le
+// gana a `text-<color>` de un q-select con la prop `color`.
+body.desktop .q-menu .q-item--active.q-manual-focusable--focused
+  color: var(--obs-text) !important

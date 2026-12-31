@@ -59,9 +59,11 @@ describe("V2-G01: valores dentro de textos", () => {
     }
   });
   it("clase 16: el valor de una clave de texto libre del detalle de custodia va en Archivo", () => {
+    // d8 (fc50d47): la regla pasó de «Mono salvo texto libre» a «Mono solo
+    // para la lista cerrada»; un texto libre sigue en Archivo.
     const s = fuente("components/agents/AssetCustodyTimeline.vue");
-    expect(s).toMatch(/const TEXTO_LIBRE = \/\^\(reason\|motivo\|note/);
-    expect(s).toMatch(/<span :class="\{ mono: !par\.libre \}">/);
+    expect(s).toContain("export function valorDetalleEnMono(clave, valor)");
+    expect(s).toMatch(/<span :class="\{ mono: par\.mono \}">/);
   });
 });
 

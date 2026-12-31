@@ -38,6 +38,9 @@ const TOKENS = {
     "--obs-field": "#273447", "--obs-hover": "rgba(230, 237, 245, 0.06)",
     "--obs-shadow": "rgba(0, 0, 0, 0.35)", "--obs-on-brand": "#04222A",
     "--obs-focus": "#E6EDF5", "--q-negative": "#F25A5F", "--q-warning": "#FFC15E",
+    // 050 (d8): el censo de Monaco usa también el primario (enlace, botón) y el
+    // color de información (subrayado de diagnóstico).
+    "--q-primary": "#14A5C0", "--q-info": "#6C8CFF",
   },
   light: {
     "--obs-text": "#16202E", "--obs-text-2": "#33445A", "--obs-muted": "#52647A",
@@ -46,6 +49,7 @@ const TOKENS = {
     "--obs-field": "#F2F4F7", "--obs-hover": "rgba(10, 22, 40, 0.04)",
     "--obs-shadow": "rgba(0, 0, 0, 0.35)", "--obs-on-brand": "#FFFFFF",
     "--obs-focus": "#16202E", "--q-negative": "#C5282D", "--q-warning": "#8A5A00",
+    "--q-primary": "#0A7186", "--q-info": "#3F5FD1",
   },
 };
 

@@ -85,7 +85,8 @@ describe("V2-G01: mensaje de un evento de Windows y cadena de custodia", () => {
   it("las claves del detalle de custodia son rótulos", () => {
     const s = lee("components/agents/AssetCustodyTimeline.vue");
     expect(s).toContain("<span>{{ par.prefijo }}</span");
-    expect(s).toContain(':class="{ mono: !par.libre }"');
+    // d8 (fc50d47): el valor va en Mono solo si es de la lista cerrada.
+    expect(s).toContain(':class="{ mono: par.mono }"');
   });
 });
 

@@ -357,6 +357,12 @@ function cromoDeWidgets(
     // Buscador (Ctrl+F): campo, opciones activas (mayúsculas, palabra, regex)
     // y botones; los defaults eran el azul de foco de vs/vs-dark.
     "input.border": borde,
+    // 🪤 050 (d8, V2-G04): en el editor standalone esta clave NO pinta nada.
+    // La regla `::placeholder` que la consume vive en el workbench de VS Code,
+    // no en monaco-editor 0.50 (ningún CSS ni JS de `esm/` la referencia), así
+    // que el placeholder del buscador salía con el gris por defecto de Chromium
+    // en los dos temas. El color real lo pone app.sass; esta clave queda por si
+    // una versión futura la consume, con el mismo token.
     "input.placeholderForeground": muted,
     "inputOption.activeBorder": muted,
     "inputOption.activeBackground": elegida,
@@ -429,6 +435,150 @@ function cromoDeWidgets(
     // Sombras de los widgets y de la barra de desplazamiento.
     "widget.shadow": sombra,
     "scrollbar.shadow": sombra,
+    ...cromoDelCenso(oscuro),
+  };
+}
+
+/**
+ * 050 (d8, V2-G02): censo del registro de colores de monaco-editor 0.50
+ * (`registerColor(` en `esm/`, 379 ids) contra este tema, midiendo en la preview
+ * los valores que Monaco resuelve de verdad (`style.monaco-colors`). Aquí van
+ * los que seguían con su valor de fábrica, o derivados con alfa, y que SÍ se ven
+ * en los editores de la consola: minimapa y regla de vista general (el
+ * resaltado de búsqueda del minimapa era el naranjo de fábrica en los dos
+ * temas), guías de sangría, subrayados de diagnóstico (TypeScript para deno,
+ * JSON en reportería), vistazo de definición y referencias, enlaces y código en
+ * las fichas flotantes, mensajes de validación del buscador, paleta de comandos
+ * (F1), cabecera fija al desplazarse y el botón de línea larga.
+ *
+ * Criterios, los mismos del resto del archivo:
+ *  - lo que se pinta DEBAJO de la sintaxis va a una capa que ya está en la
+ *    envolvente de las reglas (`--obs-selected`, `--obs-hover`, `--obs-raised`
+ *    o el fondo del editor), para no abrir un par nuevo de G04;
+ *  - marcas del minimapa y de la regla sin significado de estado, en la rampa
+ *    neutra (lo buscado y lo seleccionado en --obs-muted, el resto más tenue);
+ *  - error, advertencia e información con los colores de estado del proyecto
+ *    (G05: el color significa lo que dice);
+ *  - ningún teal salvo donde hay acción: el enlace y el botón.
+ * Lo que quedó sin cubrir, y por qué, está en el informe de la tanda d8.
+ */
+function cromoDelCenso(
+  oscuro: boolean,
+): monaco.editor.IStandaloneThemeData["colors"] {
+  const texto = token("--obs-text", oscuro ? "#E6EDF5" : "#16202E");
+  const texto2 = token("--obs-text-2", oscuro ? "#C3D2E3" : "#33445A");
+  const muted = token("--obs-muted", oscuro ? "#8FA3BC" : "#52647A");
+  const borde = token("--obs-border", oscuro ? "#1E2D42" : "#D3DCE7");
+  const superficie = token("--obs-surface", oscuro ? "#131F31" : "#FFFFFF");
+  const elevada = token("--obs-raised", oscuro ? "#17253A" : "#F6F8FB");
+  const elegida = token("--obs-selected", oscuro ? "#132A34" : "#EEF8FA");
+  const hover = token("--obs-hover", oscuro ? "#E6EDF50F" : "#0A16280A");
+  const fondo = token(
+    oscuro ? "--obs-deep" : "--obs-field",
+    oscuro ? "#0A1220" : "#F2F4F7",
+  );
+  const negativo = token("--q-negative", oscuro ? "#F25A5F" : "#C5282D");
+  const aviso = token("--q-warning", oscuro ? "#FFC15E" : "#8A5A00");
+  const info = token("--q-info", oscuro ? "#6C8CFF" : "#3F5FD1");
+  const primario = token("--q-primary", oscuro ? "#14A5C0" : "#0A7186");
+  const sobreMarca = token("--obs-on-brand", oscuro ? "#04222A" : "#FFFFFF");
+  return {
+    // Minimapa (canvas): coincidencias del buscador, selección y apariciones
+    // de lo seleccionado. Los de advertencia e información derivan de
+    // editorWarning/editorInfo, que se definen más abajo.
+    "minimap.findMatchHighlight": muted,
+    "minimap.selectionHighlight": muted,
+    "minimap.selectionOccurrenceHighlight": borde,
+    "minimap.errorHighlight": negativo,
+    // Regla de vista general (canvas a la derecha, junto a la barra): su borde
+    // y las marcas de búsqueda, selección, apariciones y pareja de corchetes.
+    "editorOverviewRuler.border": borde,
+    "editorOverviewRuler.findMatchForeground": muted,
+    "editorOverviewRuler.selectionHighlightForeground": muted,
+    "editorOverviewRuler.wordHighlightForeground": muted,
+    "editorOverviewRuler.wordHighlightStrongForeground": texto2,
+    "editorOverviewRuler.rangeHighlightForeground": borde,
+    "editorOverviewRuler.bracketMatchForeground": muted,
+    "editorOverviewRuler.errorForeground": negativo,
+    // Velos bajo el texto: ámbito de «buscar en la selección», símbolo bajo la
+    // ficha flotante, apariciones de escritura (TypeScript) y línea plegada
+    // (esta última era --obs-selected al 30 %, derivada con alfa).
+    "editor.findRangeHighlightBackground": hover,
+    "editor.hoverHighlightBackground": hover,
+    "editor.wordHighlightStrongBackground": elegida,
+    "editor.foldBackground": elegida,
+    // Cabecera fija al desplazarse dentro de un bloque: la línea bajo el
+    // puntero. La sintaxis se pinta encima, y --obs-raised está en la envolvente.
+    "editorStickyScrollHover.background": elevada,
+    // 🪤 Guías de sangría: el tema base vs/vs-dark define DIRECTO las claves
+    // numeradas, así que `editorIndentGuide.background` (más arriba) no llegaba
+    // a la guía: se dibujaba con el gris de fábrica. Las numeradas 2 a 6 son
+    // transparentes.
+    "editorIndentGuide.background1": borde,
+    "editorIndentGuide.activeBackground1": muted,
+    // Subrayados de diagnóstico y sus derivados (íconos de la ficha flotante,
+    // widget de F8, minimapa y regla de advertencia e información, carácter
+    // unicode ambiguo). Pista = tres puntos tenues.
+    "editorError.foreground": negativo,
+    "editorWarning.foreground": aviso,
+    "editorInfo.foreground": info,
+    "editorHint.foreground": muted,
+    // Cabecera del widget de F8 (ir al siguiente problema): era el color de
+    // estado al 10 %, derivado con alfa. Lleva el texto del mensaje encima.
+    "editorMarkerNavigationError.headerBackground": elevada,
+    "editorMarkerNavigationWarning.headerBackground": elevada,
+    "editorMarkerNavigationInfo.headerBackground": elevada,
+    // Bombilla de acciones rápidas: un ícono más, con el neutro de los codicon.
+    "editorLightBulb.foreground": texto2,
+    "editorLightBulbAutoFix.foreground": texto2,
+    // Vistazo de definición y de referencias (Alt+F12, Mayús+F12). El editor
+    // incrustado usa el fondo del editor principal: un fondo propio sumado al
+    // velo de línea actual saldría de la envolvente de la sintaxis.
+    "peekView.border": borde,
+    "peekViewTitle.background": elevada,
+    "peekViewTitleLabel.foreground": texto,
+    "peekViewTitleDescription.foreground": muted,
+    "peekViewEditor.background": fondo,
+    "peekViewEditor.matchHighlightBackground": elegida,
+    "peekViewResult.background": superficie,
+    "peekViewResult.fileForeground": texto,
+    "peekViewResult.lineForeground": texto2,
+    "peekViewResult.matchHighlightBackground": elegida,
+    "peekViewResult.selectionBackground": elegida,
+    "peekViewResult.selectionForeground": texto,
+    "tree.indentGuidesStroke": borde,
+    "tree.inactiveIndentGuidesStroke": borde,
+    // Texto enriquecido de la ficha flotante, del detalle de una sugerencia y
+    // de las pistas de parámetros: enlaces (acción, van en el primario) y
+    // código en línea.
+    "textLink.foreground": primario,
+    "textLink.activeForeground": primario,
+    "textCodeBlock.background": elevada,
+    // Atajos de teclado en la paleta de comandos y en el menú de acciones.
+    "keybindingLabel.background": elevada,
+    "keybindingLabel.foreground": texto2,
+    "keybindingLabel.border": borde,
+    "keybindingLabel.bottomBorder": borde,
+    // Grupos de la paleta de comandos («usados recientemente»).
+    "pickerGroup.foreground": muted,
+    "pickerGroup.border": borde,
+    // Mensajes bajo un campo: expresión regular inválida en el buscador y
+    // «no se puede editar» en un editor de solo lectura. El estado lo marca el
+    // borde; el texto va en la tinta del tema sobre la superficie.
+    "inputValidation.infoBackground": superficie,
+    "inputValidation.infoBorder": muted,
+    "inputValidation.infoForeground": texto,
+    "inputValidation.warningBackground": superficie,
+    "inputValidation.warningBorder": aviso,
+    "inputValidation.warningForeground": texto,
+    "inputValidation.errorBackground": superficie,
+    "inputValidation.errorBorder": negativo,
+    "inputValidation.errorForeground": texto,
+    // Botón «mostrar más» de una línea demasiado larga (un base64 incrustado
+    // en un script) y botón de insertar del selector de color: acciones.
+    "button.background": primario,
+    "button.foreground": sobreMarca,
+    "button.hoverBackground": primario,
   };
 }
 
