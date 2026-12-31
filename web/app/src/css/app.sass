@@ -1971,3 +1971,28 @@ body .monaco-editor .monaco-inputbox .input::selection
 // gana a `text-<color>` de un q-select con la prop `color`.
 body.desktop .q-menu .q-item--active.q-manual-focusable--focused
   color: var(--obs-text) !important
+// 050 (sondas d9 sobre 05488a2, V2-G04, fork G): con el puntero encima de un
+// campo relleno o standout, el velo --obs-hover aclara el fondo y la etiqueta en
+// --obs-muted bajaba a 4,13 en oscuro («Plantilla de rutas» y «Motivo» del
+// Wipe). Con el puntero encima la etiqueta toma --obs-text-2, igual que cuando
+// el campo está resaltado. La etiqueta de error conserva su color.
+body .q-field--filled:not(.q-field--error) .q-field__control:hover .q-field__label,
+body .q-field--standout:not(.q-field--error) .q-field__control:hover .q-field__label
+  color: var(--obs-text-2)
+// Y un q-btn plano o delineado con texto de color se tapaba a sí mismo con el
+// puntero encima: el velo de Quasar se tiñe con currentColor (15 %), así que el
+// primario quedaba sobre su propio tinte, a 3,84 en oscuro y 4,33 en claro
+// («Agregar» de la tarea). Velo neutro del tema: en claro la tinta del texto al
+// 6 %; en oscuro el fondo profundo al 50 %, que oscurece en vez de aclarar. Sin
+// las capas :before y :after, que suman negro y blanco encima. Los botones sin
+// color (texto neutro) no cambian.
+body.desktop .q-btn--flat:is(.text-primary, .text-secondary, .text-accent, .text-positive, .text-negative, .text-info, .text-warning).q-hoverable:hover > .q-focus-helper,
+body.desktop .q-btn--outline:is(.text-primary, .text-secondary, .text-accent, .text-positive, .text-negative, .text-info, .text-warning).q-hoverable:hover > .q-focus-helper
+  background: var(--obs-text)
+  opacity: .06
+  &:before, &:after
+    opacity: 0
+body.desktop.body--dark .q-btn--flat:is(.text-primary, .text-secondary, .text-accent, .text-positive, .text-negative, .text-info, .text-warning).q-hoverable:hover > .q-focus-helper,
+body.desktop.body--dark .q-btn--outline:is(.text-primary, .text-secondary, .text-accent, .text-positive, .text-negative, .text-info, .text-warning).q-hoverable:hover > .q-focus-helper
+  background: var(--obs-deep)
+  opacity: .5
