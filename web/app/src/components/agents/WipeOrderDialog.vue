@@ -266,7 +266,10 @@
             <tr v-for="r in resultRows" :key="r.path">
               <td class="text-left oe-path">{{ r.path }}</td>
               <td class="text-left">{{ r.status }}</td>
-              <td class="text-right mono">{{ r.bytes }}</td>
+              <!-- V2-G01 (lote BB): el «—» de un dato ausente va en Archivo. -->
+              <td class="text-right" :class="{ mono: r.bytes !== '—' }">
+                {{ r.bytes }}
+              </td>
             </tr>
           </tbody>
         </q-markup-table>

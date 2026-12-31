@@ -231,7 +231,13 @@
               <q-td key="desc" :props="props">
                 <span class="obs-mgr__cat"><template v-for="(t, i) in trozosTexto(props.row.description)" :key="i"><span v-if="t.nw" class="obs-nowrap obs-token-entero">{{ t.s }}</span><template v-else>{{ t.s }}</template></template></span>
               </q-td>
-              <q-td key="args" :props="props" class="mono">
+              <!-- V2-G01 (lote BB): sin argumentos la celda muestra «—», que es
+                   interfaz y va en Archivo. -->
+              <q-td
+                key="args"
+                :props="props"
+                :class="{ mono: props.row.args.length > 0 }"
+              >
                 <span
                   class="obs-mgr__args"
                   :title="props.row.args.join(' ')"

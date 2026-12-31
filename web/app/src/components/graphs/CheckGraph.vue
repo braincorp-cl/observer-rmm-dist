@@ -365,7 +365,11 @@ export default {
             : this.$t("checkGraph.colResult"),
           field: "resultado",
           align: "left",
-          classes: "mono",
+          // V2-G01 (lote BB sobre fc50d47): solo el ping guarda salida cruda
+          // (clase 16, enmienda 2026-12-17). El servicio guarda su frase
+          // (`more_info`) y el registro de eventos «Events Found:N»: frase con
+          // número, en Archivo. CPU, memoria y disco no guardan resultado.
+          classes: this.check.check_type === "ping" ? "mono" : "",
         },
       ];
     },

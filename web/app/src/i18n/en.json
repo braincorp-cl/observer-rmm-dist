@@ -2125,6 +2125,7 @@
     "emailCustom": "Custom emails",
     "emailRecipients": "Email recipients",
     "emailRecipientsHint": "Press Enter after typing each email",
+    "emailQueued": "The script is now running. The results will be emailed when it finishes.",
     "selectCustomField": "Select custom field",
     "saveAllOutput": "Save all output",
     "runAsUser": "Run As User",

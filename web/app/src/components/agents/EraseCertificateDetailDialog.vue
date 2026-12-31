@@ -252,6 +252,10 @@ export default {
       // filas sin que el diálogo tenga que ramificar por versión del esquema.
       const d = c.data ?? {};
       const eq = d.equipment ?? {};
+      // V2-G01 (lote BB sobre fc50d47): el esquema 1 guardaba el HOSTNAME en
+      // `equipment.model` (no había casilla de hostname). Leerlo como modelo lo
+      // pintaba en Mono bajo «Modelo»; en el v1 va a su fila, en Archivo.
+      const esquemaV1 = d.schema === "observer-erase-cert/1";
       const conc = d.concurrence ?? {};
       return [
         {
@@ -284,12 +288,12 @@ export default {
         {
           key: "equipment_model",
           label: t("erase.detail.model"),
-          value: eq.model || eq.make_model || dash,
+          value: esquemaV1 ? dash : eq.model || eq.make_model || dash,
         },
         {
           key: "equipment_hostname",
           label: t("erase.detail.hostname"),
-          value: eq.hostname || dash,
+          value: eq.hostname || (esquemaV1 ? eq.model : "") || dash,
         },
         // RF-09. El origen es de DONDE VINO el medio, no donde se almacenó: lo
         // compone el servidor desde el acta, y queda vacío si no consta.

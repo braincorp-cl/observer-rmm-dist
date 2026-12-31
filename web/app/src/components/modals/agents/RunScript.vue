@@ -199,13 +199,22 @@
           class="q-pl-md q-pr-md q-pt-none q-ma-none scroll"
           style="max-height: 50vh"
         >
-          <script-output-copy-clip
-            v-if="!state.run_on_server"
-            :label="$t('runScript.output')"
-            :data="ret"
-          />
-          <q-separator />
-          <pre v-if="!state.run_on_server">{{ ret }}</pre>
+          <!-- V2-G01/G09 (lote BB sobre fc50d47): con «Enviar resultados por
+               email» la API no devuelve salida sino su frase de confirmación en
+               inglés («… will now be run on …»), que caía en el <pre> en Mono.
+               Ahí va un aviso propio, traducido y en Archivo. -->
+          <div v-if="porCorreo" class="q-py-sm">
+            {{ $t("runScript.emailQueued") }}
+          </div>
+          <template v-else>
+            <script-output-copy-clip
+              v-if="!state.run_on_server"
+              :label="$t('runScript.output')"
+              :data="ret"
+            />
+            <q-separator />
+            <pre v-if="!state.run_on_server">{{ ret }}</pre>
+          </template>
           <q-card-section v-if="state.run_on_server" class="scroll">
             <div>
               {{ $t("runScript.runTime") }}
@@ -321,6 +330,8 @@ const state = ref({
 });
 
 const ret = ref(null);
+// La salida de la última ejecución se fue por correo (no hay salida que mostrar).
+const porCorreo = ref(false);
 const loading = ref(false);
 const maximized = ref(false);
 
@@ -328,6 +339,7 @@ async function sendScript() {
   ret.value = null;
   loading.value = true;
 
+  porCorreo.value = state.value.output === "email";
   ret.value = await runScript(props.agent.agent_id, state.value);
   loading.value = false;
   if (state.value.output === "forget") {

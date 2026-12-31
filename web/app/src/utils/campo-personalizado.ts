@@ -1,8 +1,9 @@
 // V2-G01 (enmiendas 2026-12-19 c y 2026-12-20): el valor de un campo personalizado, y
 // su valor por defecto en la tabla de Ajustes y en el aviso «Valor por defecto: …».
-// La familia la decide el TIPO del campo: un número, una fecha con hora o una casilla es
-// dato (Mono); un texto o una opción de lista lo escribe una persona (Archivo), y una
-// fecha sin hora también va en Archivo. En un campo de TEXTO decide el valor: una IP,
+// La familia la decide el TIPO del campo: un número o una fecha con hora es dato (Mono);
+// un texto o una opción de lista lo escribe una persona (Archivo), y una fecha sin hora
+// y la casilla («Sí»/«No», enmienda 2026-12-20; lote BB sobre fc50d47) también van en
+// Archivo. En un campo de TEXTO decide el valor: una IP,
 // MAC, versión, URL o ruta es de la lista cerrada y va en Mono (tanda wf_2adccb51-c98
 // sobre 1e65e64); en una frase, solo esos trozos (ValorCampo.vue).
 const FECHA_SOLA = /^\d{4}-\d{2}-\d{2}$/;
@@ -82,6 +83,6 @@ export function trozosTexto(valor: unknown): Trozo[] {
 
 export function valorEnMono(tipo: string, valor: unknown): boolean {
   if (tipo === "text") return esDedicado(valor);
-  if (tipo === "single" || tipo === "multiple") return false;
+  if (tipo === "single" || tipo === "multiple" || tipo === "checkbox") return false;
   return !FECHA_SOLA.test(String(valor ?? "").trim());
 }

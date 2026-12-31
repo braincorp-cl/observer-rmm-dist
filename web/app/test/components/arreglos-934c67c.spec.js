@@ -34,7 +34,7 @@ describe("V2-G01", () => {
   });
   it("clase 8: «Emitido» de /verificar lleva el valor en Mono", () => {
     const s = fuente("views/VerifyCertificateView.vue");
-    expect(s).toMatch(/<i18n-t keypath="erase\.verify\.issuedAtLine"[\s\S]*?<span class="mono">\{\{ formatearFecha\(resultado\.issued_at\) \}\}<\/span>/);
+    expect(s).toMatch(/<i18n-t keypath="erase\.verify\.issuedAtLine"[\s\S]*?<span :class="\{ mono: !!resultado\.issued_at \}">\{\{\s*formatearFecha\(resultado\.issued_at\)\s*\}\}<\/span>/);
   });
   it("clase 16: el detalle crudo de custodia va en Mono (la nota libre, desde 7cd15f3, en Archivo)", () => {
     const s = fuente("components/agents/AssetCustodyTimeline.vue");

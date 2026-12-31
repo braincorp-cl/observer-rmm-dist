@@ -2125,6 +2125,7 @@
     "emailCustom": "Emails personalizados",
     "emailRecipients": "Destinatarios de email",
     "emailRecipientsHint": "Presiona Enter después de escribir cada email",
+    "emailQueued": "El script quedó en ejecución. Los resultados llegarán por email al terminar.",
     "selectCustomField": "Seleccionar campo personalizado",
     "saveAllOutput": "Guardar toda la salida",
     "runAsUser": "Ejecutar como usuario",

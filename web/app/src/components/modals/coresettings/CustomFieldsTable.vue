@@ -106,8 +106,10 @@
             <q-icon v-if="props.row.hide_in_summary" name="check" />
           </q-td>
           <!-- default value -->
-          <!-- Lote BA (dudoso): el booleano salía como «true»/«false» en inglés. -->
-          <q-td v-if="props.row.type === 'checkbox'" class="mono">
+          <!-- Lote BA (dudoso): el booleano salía como «true»/«false» en inglés.
+               V2-G01 (lote BB, enmienda 2026-12-20): «Sí»/«No» es una palabra de
+               interfaz y la casilla va en Archivo. -->
+          <q-td v-if="props.row.type === 'checkbox'">
             {{
               props.row.default_value_bool
                 ? $t("customFieldsTable.boolYes")

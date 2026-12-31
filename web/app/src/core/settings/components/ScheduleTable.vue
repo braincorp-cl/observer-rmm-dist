@@ -79,6 +79,17 @@
               @keydown.enter.prevent="openEditScheduleForm(row)"
               >{{ col.value }}</span
             >
+            <!-- V2-G01 (lote BB sobre fc50d47): días y semanas del mes trozo a
+                 trozo; el número u ordinal («1», «3ª») en Mono y la palabra
+                 («Última», «Todos los días») y la coma en Archivo. -->
+            <template v-else-if="TROZADAS.includes(col.name)"
+              ><template
+                v-for="(tr, i) in trozosOrdinales(col.value)"
+                :key="i"
+                ><span v-if="tr.mono" class="mono">{{ tr.s }}</span
+                ><template v-else>{{ tr.s }}</template></template
+              ></template
+            >
             <template v-else>{{ col.value }}</template>
           </q-td>
         </q-tr>
@@ -103,14 +114,21 @@ import { until } from "@vueuse/shared";
 
 const { t } = useI18n();
 
-// 050 (T034, G01): la hora y los días y semanas del mes son valores (JetBrains
-// Mono), también «1, Última» o «1ª, 3ª»; solo la frase sin números («Todos los días») queda en Archivo.
+// 050 (T034, G01): la hora va entera en JetBrains Mono.
 function monoCell(col: { name: string; value: unknown }) {
-  if (col.name === "run_time") return true;
-  return (
-    ["monthly_days_of_month", "monthly_weeks_of_month"].includes(col.name) &&
-    /\d/.test(String(col.value ?? ""))
-  );
+  return col.name === "run_time";
+}
+
+// V2-G01 (lote BB sobre fc50d47, aclaración 2026-10-27): en días y semanas del mes
+// el número u ordinal numérico es valor (clase 15, Mono) y «Última» o «Todos los días»
+// son palabras (Archivo). La celda «1, Última» antes iba entera en Mono porque tenía
+// un dígito; ahora cada trozo lleva su familia.
+const TROZADAS = ["monthly_days_of_month", "monthly_weeks_of_month"];
+function trozosOrdinales(valor: unknown) {
+  return String(valor ?? "")
+    .split(/(,\s*)/)
+    .filter((x) => x !== "")
+    .map((x) => ({ s: x, mono: /\d/.test(x) }));
 }
 
 const columns = computed<QTableColumn[]>(() => {

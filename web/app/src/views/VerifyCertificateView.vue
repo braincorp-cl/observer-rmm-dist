@@ -104,11 +104,22 @@
                    detalle del certificado de la consola. -->
               <i18n-t keypath="erase.verify.issuedAtLine" tag="span">
                 <template #value>
-                  <span class="mono">{{ formatearFecha(resultado.issued_at) }}</span>
+                  <!-- Lote BB: sin fecha queda «—», que va en Archivo. -->
+                  <span :class="{ mono: !!resultado.issued_at }">{{
+                    formatearFecha(resultado.issued_at)
+                  }}</span>
                 </template>
               </i18n-t>
               <br />
-              {{ $t("erase.verify.kindLine", { value: resultado.kind }) }}
+              <!-- Lote BB: el tipo llega como enumerado de la API
+                   («remote_destruction»); se muestra con su etiqueta. -->
+              {{
+                $t("erase.verify.kindLine", {
+                  value: resultado.kind
+                    ? $t(`erase.kind.${resultado.kind}`)
+                    : dash,
+                })
+              }}
             </div>
             <q-chip
               v-for="v in veredictos"
@@ -168,8 +179,11 @@ const veredictos = [
   { clave: "chain_intact", etiqueta: "erase.verify.chainIntact" },
 ];
 
+// Marcador de ausencia por binding: el gate i18n (no-raw-text) marca literales sueltos.
+const dash = "—";
+
 function formatearFecha(valor) {
-  if (!valor) return "—";
+  if (!valor) return dash;
   return new Date(valor).toLocaleString();
 }
 

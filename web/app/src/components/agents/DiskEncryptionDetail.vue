@@ -98,11 +98,15 @@
       </template>
 
       <!-- V2-G01 clase 11 (porcentaje medido en su celda): va en mono. La
-           plantilla de celda propia se salta el `classes` de la columna, así
-           que la clase tiene que ir acá, en el `q-td` que esta plantilla rinde.
-           Medidos «100%» y «47%» en Archivo en `td.q-td:nth-of-type(6)`. -->
+           columna no declara `classes`, así que la clase va acá. 🪤 Un `q-td`
+           con `:props` SÍ aplica el `classes` de su columna (QTd usa
+           `col.__tdClass`), también dentro de una plantilla de celda propia.
+           El «—» de un dato ausente es interfaz y queda en Archivo (lote BB). -->
       <template v-slot:body-cell-encryption_percentage="props">
-        <q-td :props="props" class="mono">
+        <q-td
+          :props="props"
+          :class="{ mono: props.row.encryption_percentage != null }"
+        >
           {{ percentText(props.row.encryption_percentage) }}
         </q-td>
       </template>
@@ -272,10 +276,9 @@ export default {
         classes: "mono",
       },
       {
-        // V2-G01 clase 12: código numérico crudo devuelto por el agente.
-        // 🔴 Anotado aparte como defecto de producto: al operador el número no
-        // le dice nada, debería decir «TPM» o «clave de recuperación».
-        classes: "mono",
+        // V2-G01 (lote BB sobre fc50d47): desde el lote BA cada código pasa por
+        // su etiqueta («TPM», «Contraseña numérica»), que es interfaz y va en
+        // Archivo. Ya no es el código crudo de la clase 12: la columna no pide Mono.
         name: "key_protector_types",
         label: t("diskEncryption.volProtectorTypes"),
         field: "key_protector_types",

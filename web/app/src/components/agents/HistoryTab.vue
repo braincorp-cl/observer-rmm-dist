@@ -151,7 +151,10 @@ export default {
       {
         name: "command",
         // 046 (UI-D01): un comando es dato (mono); el nombre de un script, no.
-        classes: (row) => (row.type === "script_run" ? "" : "mono"),
+        // V2-G01 (lote BB sobre fc50d47): en `task_run` el backend guarda el
+        // NOMBRE de la tarea (`command=task.name`), que elige una persona: va en
+        // Archivo. Mono solo para el comando literal de `cmd_run`.
+        classes: (row) => (row.type === "cmd_run" ? "mono" : ""),
         label: t("agentTabs.history.colCommand"),
         field: (row) =>
           row.type === "script_run" ? row.script_name : row.command,
