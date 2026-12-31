@@ -22,13 +22,15 @@ describe("V2-G01 (d8): detalle de custodia en Mono solo con valores de la lista 
     expect(valorDetalleEnMono("method", "overwrite_3pass")).toBe(false);
     expect(valorDetalleEnMono("gestor", "Recicladora Sur")).toBe(false);
     expect(valorDetalleEnMono("reason", "traslado a bodega")).toBe(false);
-    expect(valorDetalleEnMono("passes", 3)).toBe(false);
   });
 
   it("un identificador generado, una marca ISO, un hash o un UUID van en Mono", () => {
     expect(valorDetalleEnMono("process_id", "PRC-2026-0042")).toBe(true);
     expect(valorDetalleEnMono("serial", "8CN5110GLS")).toBe(true);
     expect(valorDetalleEnMono("guia", "123456")).toBe(true);
+    expect(valorDetalleEnMono("orden", "990991")).toBe(true);
+    expect(valorDetalleEnMono("order", "OE-WO-0042")).toBe(true);
+    expect(valorDetalleEnMono("passes", 3)).toBe(true);
     expect(valorDetalleEnMono("at", "2026-12-30T14:05:00Z")).toBe(true);
     expect(valorDetalleEnMono("sello", "9f2c4b7a1e0d3c5b8a6f")).toBe(true);
     expect(

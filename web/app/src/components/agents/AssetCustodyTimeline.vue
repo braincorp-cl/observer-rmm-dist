@@ -167,17 +167,26 @@ import { formatDate } from "@/utils/format";
 // Mismo orden que `CustodyEventKind` en el modelo, menos `received`: ese lo
 // escribe el servidor al crear el acta y el backend rechaza un segundo.
 // Valores del detalle que son de la lista cerrada de Mono (V2-G01): identificadores
-// GENERADOS (clase 10: id, serie, asset tag, hash, número de guía), por el nombre
-// de la clave, o por su forma: marca de tiempo ISO (clase 8), hash hexadecimal o
-// UUID. Todo lo demás —un enumerado, un nombre, un texto libre— va en Archivo.
+// GENERADOS (clase 10: id, serie, asset tag, hash, número de guía o de orden), por
+// el nombre de la clave, o por su forma: marca de tiempo ISO (clase 8), hash
+// hexadecimal, UUID o un número solo, que en la ranura de valor de un par
+// «clave: valor» es un conteo, un id o un número de configuración (clases 3, 10 y
+// 15 B; enmiendas 2026-12-18 b y 2026-12-19 c). Todo lo demás —un enumerado, un
+// nombre, un texto libre— va en Archivo.
 const CLAVE_IDENTIFICADOR =
-  /(^|_)(id|uuid|serial|serie|serial_number|asset_tag|tag|hash|sha1|sha256|md5|guia|tracking|ip|mac)$/i;
+  /(^|_)(id|uuid|serial|serie|serial_number|asset_tag|tag|hash|sha1|sha256|md5|guia|tracking|orden|order|ip|mac)$/i;
 const VALOR_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 const VALOR_HEX = /^(?:[0-9a-f]{16,}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const VALOR_NUMERO = /^-?\d+(?:[.,]\d+)?$/;
 
 export function valorDetalleEnMono(clave, valor) {
   const v = String(valor ?? "");
-  return CLAVE_IDENTIFICADOR.test(clave) || VALOR_ISO.test(v) || VALOR_HEX.test(v);
+  return (
+    CLAVE_IDENTIFICADOR.test(clave) ||
+    VALOR_ISO.test(v) ||
+    VALOR_HEX.test(v) ||
+    VALOR_NUMERO.test(v)
+  );
 }
 
 const KINDS = [
