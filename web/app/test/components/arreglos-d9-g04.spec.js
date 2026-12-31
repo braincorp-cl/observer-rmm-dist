@@ -30,6 +30,12 @@ describe("V2-G04 (d9): estados con el puntero encima", () => {
     expect(SASS.slice(oscuro)).toMatch(/background: var\(--obs-deep\)\n {2}opacity: \.5/);
   });
 
+  it("V2-G02: el velo de un campo relleno enfocado en oscuro es --obs-hover", () => {
+    expect(SASS).toMatch(
+      /body\.body--dark \.q-field\.q-field--filled\.q-field--highlighted \.q-field__control:before\n {2}background: var\(--obs-hover\)/,
+    );
+  });
+
   it("sin colores literales en las reglas nuevas", () => {
     const nuevo = SASS.slice(SASS.indexOf("050 (sondas d9 sobre 05488a2, V2-G04"));
     expect(nuevo).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);

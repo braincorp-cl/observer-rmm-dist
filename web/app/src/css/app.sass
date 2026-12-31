@@ -1996,3 +1996,12 @@ body.desktop.body--dark .q-btn--flat:is(.text-primary, .text-secondary, .text-ac
 body.desktop.body--dark .q-btn--outline:is(.text-primary, .text-secondary, .text-accent, .text-positive, .text-negative, .text-info, .text-warning).q-hoverable:hover > .q-focus-helper
   background: var(--obs-deep)
   opacity: .5
+// 050 (sondas d9 sobre 05488a2, V2-G02, fork B): un campo relleno ENFOCADO en
+// oscuro dejaba su velo en el blanco al 10 % de Quasar
+// (`.q-field--filled.q-field--dark.q-field--highlighted`), fuera del set de
+// tokens: la regla de arriba (fondo y línea de hover) no cubre --highlighted y
+// la de Quasar gana por especificidad. Mismo velo --obs-hover que con el
+// puntero encima. En claro Quasar ya pinta el negro al 12 %, que es
+// --obs-shadow-3.
+body.body--dark .q-field.q-field--filled.q-field--highlighted .q-field__control:before
+  background: var(--obs-hover)
