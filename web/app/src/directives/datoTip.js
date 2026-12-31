@@ -66,6 +66,17 @@ function aplicar(el, binding) {
   if (texto) el.setAttribute("aria-label", texto);
   else el.removeAttribute("aria-label");
   el.setAttribute("data-obs-dato-tip", "");
+  // 🔴 050 (sondas d9 sobre 05488a2, V2-G15, fork D): el ancla típica es un
+  // `q-icon`, que Quasar pinta con aria-hidden="true". Enfocable y oculto es un
+  // control que el teclado alcanza y el lector de pantalla calla (medido: los
+  // 4 glifos de estado del árbol de la flota, tabindex=0 y aria-hidden). Con
+  // dato, el ancla deja de estar oculta y pasa a ser una imagen con nombre.
+  if (texto && el.getAttribute("aria-hidden") === "true") {
+    el.removeAttribute("aria-hidden");
+    const rol = el.getAttribute("role");
+    if (!rol || rol === "presentation" || rol === "none")
+      el.setAttribute("role", "img");
+  }
   if (
     binding.arg !== "padre" &&
     !binding.modifiers.rodante &&

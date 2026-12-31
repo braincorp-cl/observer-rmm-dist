@@ -406,12 +406,66 @@ export function crearRejilla(ctx) {
    * deja de ser alcanzable. Se la trae al primer índice visible, que es el dato
    * que entrega el propio evento del scroller.
    */
+  //
+  // 🔴 050 (sondas d9 sobre 05488a2, V2-G15, fork D): y el «primer índice
+  // visible» NO es `from`. `from` es el primero RENDERIZADO, que incluye el
+  // margen que Quasar dibuja por encima de la vista. Medido en la flota tras
+  // 2.500 px de rueda: el TAB dejaba el foco en la fila 38, visible 0 %, sin
+  // anillo, 6 de 6 (tres recorridos por tema). El primero a la vista es
+  // `index`, el que el scroller calcula para su borde superior; y, ya con el
+  // DOM puesto, la primera fila ENTERA dentro del scroller y bajo la cabecera
+  // pegajosa. Mientras el foco está DENTRO de la tabla no se afina: ahí manda
+  // el teclado.
   function alDesplazarVirtual(det) {
     if (!det || ctx.leerMoviendo()) return;
     const { from, to } = det;
     if (typeof from !== "number" || typeof to !== "number") return;
+    const arriba = Math.max(
+      from,
+      Math.min(to, typeof det.index === "number" ? det.index : from),
+    );
     const f = ctx.leerFoco();
-    if (f < from || f > to) ctx.fijarFoco(from);
+    if (f < from || f > to) ctx.fijarFoco(arriba);
+    ctx.alSiguienteCuadro(() => afinarParada(arriba, to));
+  }
+
+  function focoDentro() {
+    const r = raiz();
+    const a = document.activeElement;
+    return r !== document && !!a && a !== document.body && r.contains(a);
+  }
+
+  /** La fila del índice está dibujada y se ve ENTERA (scroller, cabecera, ventana). */
+  function filaEntera(idx) {
+    if (typeof idx !== "number" || idx < 0) return false;
+    const host = buscarHost(idx);
+    const fila = host && (host.closest("tr") || host);
+    if (!fila) return false;
+    const r = fila.getBoundingClientRect();
+    if (!r.height) return false;
+    let arriba = 0;
+    let abajo = window.innerHeight || 0;
+    const sc = fila.closest(".q-table__middle");
+    if (sc) {
+      const rs = sc.getBoundingClientRect();
+      arriba = Math.max(arriba, rs.top);
+      abajo = Math.min(abajo, rs.bottom);
+      const cab = sc.querySelector("thead");
+      if (cab) arriba = Math.max(arriba, cab.getBoundingClientRect().bottom);
+    }
+    return r.top >= arriba - 1 && r.bottom <= abajo + 1;
+  }
+
+  function afinarParada(arriba, to) {
+    if (ctx.leerMoviendo() || focoDentro()) return;
+    if (filaEntera(ctx.leerFoco())) return;
+    const tope = Math.min(to, arriba + 6);
+    for (let i = arriba; i <= tope; i++) {
+      if (filaEntera(i)) {
+        ctx.fijarFoco(i);
+        return;
+      }
+    }
   }
 
   return { mover, enfocar, alEntrarFoco, alTecla, alDesplazarVirtual };

@@ -640,6 +640,30 @@ function noSenalaNingunLugar(r) {
   );
 }
 
+// 🔴 050 (sondas d9 sobre 05488a2, V2-G15, fork D): un th ordenable (parada de
+// TAB) que quedaba a medias fuera del scroller horizontal de su tabla recibía
+// el foco SIN desplazarse: Chrome solo desplaza al enfocar cuando el control
+// está entero fuera de la vista. Medido en /erase-intake: a 1440x900 «Emitido»
+// en el TAB 28 con el 3,3 % visible, scrollLeft 0 y el anillo en 5x28 px; a
+// 1280x800 el de «Verificación» recortado a 21 px. Diez tablas tienen th
+// enfocables, así que se atiende una vez acá. Solo el `scrollLeft` del
+// scroller de la tabla, nunca el `scrollTop`: el vertical es del scroller
+// virtual y moverlo recicla filas. El margen deja sitio a las dos bandas.
+const MARGEN_TH = 4;
+function asomarThEnHorizontal(ev) {
+  const el = ev && ev.target;
+  if (!el || !el.matches || !el.matches("th[tabindex]")) return;
+  const sc = el.closest(".q-table__middle");
+  if (!sc) return;
+  const r = el.getBoundingClientRect();
+  const rs = sc.getBoundingClientRect();
+  if (r.left < rs.left + MARGEN_TH || r.width + 2 * MARGEN_TH > rs.width) {
+    sc.scrollLeft -= rs.left + MARGEN_TH - r.left;
+  } else if (r.right > rs.right - MARGEN_TH) {
+    sc.scrollLeft += r.right - rs.right + MARGEN_TH;
+  }
+}
+
 function ocultar() {
   objetivo = null;
   vistoVisible = false;
@@ -898,6 +922,8 @@ export default () => {
     },
     true,
   );
+  // Va ANTES de `alEnfocar`: primero se asoma el th y después se pinta.
+  document.addEventListener("focusin", asomarThEnHorizontal, true);
   document.addEventListener("focusin", alEnfocar, true);
   // 🔴 V2-G15 (tanda wf_167e1de3-173 sobre 934c67c): al volver con TAB desde la barra del
   // navegador a un control de la página (no a un iframe), el TAB se pulsa
