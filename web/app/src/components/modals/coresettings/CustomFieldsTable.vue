@@ -107,9 +107,12 @@
           </q-td>
           <!-- default value -->
           <!-- Lote BA (dudoso): el booleano salía como «true»/«false» en inglés.
-               V2-G01 (lote BB, enmienda 2026-12-20): «Sí»/«No» es una palabra de
-               interfaz y la casilla va en Archivo. -->
-          <q-td v-if="props.row.type === 'checkbox'">
+               V2-G01 (decisión del usuario 2027-01-01, tras la tanda d9 sobre
+               05488a2): la casilla predeterminada EN SU CELDA es clase 15 y va en
+               Mono, como dice su letra. El lote BB la había pasado a Archivo con la
+               enmienda 2026-12-20, que solo rige el aviso del campo (ahí sigue en
+               Archivo: `valorEnMono("checkbox")` da false). -->
+          <q-td v-if="props.row.type === 'checkbox'" class="mono">
             {{
               props.row.default_value_bool
                 ? $t("customFieldsTable.boolYes")

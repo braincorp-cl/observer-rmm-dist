@@ -40,15 +40,16 @@ describe("lote BB: Mono solo para la lista cerrada", () => {
     );
   });
 
-  it("campos personalizados: la casilla va en Archivo", () => {
+  // Decisión del usuario 2027-01-01 (tanda d9): en el AVISO la casilla sigue en
+  // Archivo (enmienda 2026-12-20), pero en su CELDA de la tabla es clase 15 (Mono).
+  it("campos personalizados: la casilla va en Archivo en el aviso y en Mono en su celda", () => {
     expect(valorEnMono("checkbox", true)).toBe(false);
     expect(valorEnMono("checkbox", "true")).toBe(false);
     expect(valorEnMono("number", "587")).toBe(true);
     expect(valorEnMono("datetime", "2026-12-31T10:00")).toBe(true);
     expect(valorEnMono("date", "2026-12-31")).toBe(false);
     const s = fuente("components/modals/coresettings/CustomFieldsTable.vue");
-    expect(s).toContain("<q-td v-if=\"props.row.type === 'checkbox'\">");
-    expect(s).not.toContain("<q-td v-if=\"props.row.type === 'checkbox'\" class=\"mono\">");
+    expect(s).toContain("<q-td v-if=\"props.row.type === 'checkbox'\" class=\"mono\">");
   });
 
   it("programaciones: días y semanas del mes van trozo a trozo", () => {

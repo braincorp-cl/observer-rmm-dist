@@ -264,21 +264,43 @@ export default {
     }
 
     // Estado y última respuesta frescos sin recargar todo: la cabecera muestra
-    // "hace N s" (UI-E06) y el agente hace check-in cada ~50 s; cada 5 s la cabecera
-    // se pone al día. Solo la misma GET del detalle, sin tocar badges ni secciones.
+    // "hace N s" (UI-E06) y el agente hace check-in cada ~50 s; la cabecera se pone
+    // al día con la misma GET del detalle, sin tocar badges ni secciones.
+    // 🔴 050 (tanda d9 sobre 05488a2, V2-P11, decisión del usuario 2027-01-01): con
+    // el sondeo cada 5 s el lag es la espera hasta el siguiente sondeo MÁS lo que
+    // tarda la GET, y una GET de 5,03 s dio un check-in visto a los [6,249; 6,506] s,
+    // sobre el tope de 6 s (en la sonda d9 otra tardó 7,5 s). Ahora cada 2,5 s y
+    // con hasta 2 GET en vuelo, así que la siguiente cubre un pico aislado. Como
+    // se solapan, una respuesta VIEJA que llega tarde no pisa a una más nueva.
+    const SONDEO_MS = 2500;
+    const EN_VUELO_MAX = 2;
+    let enVuelo = 0;
+    let ultimoPedido = 0;
+    let ultimoAplicado = 0;
     const poll = setInterval(async () => {
       const id = route.params.agent_id;
       if (!agent.value || !id || document.hidden) return;
+      if (enVuelo >= EN_VUELO_MAX) return;
+      const n = ++ultimoPedido;
+      enVuelo++;
       try {
         const data = await fetchAgent(id);
-        if (data && agent.value && route.params.agent_id === id) {
+        if (
+          data &&
+          agent.value &&
+          route.params.agent_id === id &&
+          n > ultimoAplicado
+        ) {
+          ultimoAplicado = n;
           agent.value.last_seen = data.last_seen;
           agent.value.status = data.status;
         }
       } catch (e) {
         console.error(e);
+      } finally {
+        enVuelo--;
       }
-    }, 5000);
+    }, SONDEO_MS);
     onBeforeUnmount(() => clearInterval(poll));
 
     // Elegir otro equipo en la columna superpuesta la cierra.
