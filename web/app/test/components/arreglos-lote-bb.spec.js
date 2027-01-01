@@ -66,8 +66,9 @@ describe("lote BB: Mono solo para la lista cerrada", () => {
   });
 
   it("el «—» de un dato ausente no va en Mono", () => {
+    // Lote BC: Mono solo si es un tamaño (esTamano excluye el «—»).
     expect(fuente("components/agents/WipeOrderDialog.vue")).toContain(
-      ":class=\"{ mono: r.bytes !== '—' }\"",
+      ':class="{ mono: esTamano(r.bytes) }"',
     );
     expect(fuente("components/scripts/ScriptManager.vue")).toContain(
       ':class="{ mono: props.row.args.length > 0 }"',
@@ -91,7 +92,7 @@ describe("lote BB: Mono solo para la lista cerrada", () => {
   // (sin fabricante ni hostname); el del ingreso trae modelo de hardware.
   it("certificado de esquema 1: el hostname no se pinta como modelo", () => {
     const s = fuente("components/agents/EraseCertificateDetailDialog.vue");
-    expect(s).toContain('d.schema === "observer-erase-cert/1" && !eq.make && !eq.hostname;');
+    expect(s).toMatch(/d\.schema === "observer-erase-cert\/1" &&\s*c\.kind !== "physical_destruction" &&\s*!eq\.make &&\s*!eq\.hostname;/);
     expect(s).toContain("value: modeloEsHostname ? dash : eq.model || eq.make_model || dash,");
     expect(s).toContain('value: eq.hostname || (modeloEsHostname ? eq.model : "") || dash,');
   });

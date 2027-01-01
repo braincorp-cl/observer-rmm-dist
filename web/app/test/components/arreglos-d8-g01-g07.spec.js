@@ -42,7 +42,10 @@ describe("V2-G01 (d8): detalle de custodia en Mono solo con valores de la lista 
     const s = fuente("components/agents/AssetCustodyTimeline.vue");
     expect(s).toContain(':class="{ mono: par.mono }"');
     expect(s).not.toContain("!par.libre");
-    expect(s).not.toContain("TEXTO_LIBRE");
+    // Lote BC: vuelve una clave de texto libre, pero como EXCEPCIÓN de la lista
+    // cerrada (CLAVE_TEXTO_LIBRE ⇒ Archivo), no como «Mono salvo texto libre».
+    expect(s).not.toMatch(/\bTEXTO_LIBRE\.test/);
+    expect(s).toContain("if (CLAVE_TEXTO_LIBRE.test(clave)) return false;");
   });
 });
 

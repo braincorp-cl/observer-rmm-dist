@@ -641,7 +641,12 @@ export default {
             // (winsvc), se declara igual que en ping y script.
             if (this.guardaResumen)
               formatted += this.rotuloDeSalida(this.$t("checkGraph.colResult")) + ": ";
-            formatted += escapeHtml(this.results[dataPointIndex].results);
+            // 050 (lote BC sobre 2f82ace, V2-G01): el mismo «Events Found:N» que
+            // la tabla parte, partido también acá: el conteo en Mono.
+            const par = this.conteoDeEventos(this.results[dataPointIndex].results);
+            formatted += par
+              ? escapeHtml(par.rotulo) + '<span class="mono">' + par.n + "</span>"
+              : escapeHtml(this.results[dataPointIndex].results);
           }
 
           return formatted;

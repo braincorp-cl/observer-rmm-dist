@@ -8,11 +8,16 @@
 // sobre 1e65e64); en una frase, solo esos trozos (ValorCampo.vue).
 const FECHA_SOLA = /^\d{4}-\d{2}-\d{2}$/;
 
-// El valor ENTERO es una ruta: C:\carpeta, \\servidor\recurso, /opt/x, ~/x, o un token con
-// «\» («Files\app.exe»). Una ruta de Windows puede llevar espacios; un archivo seguido de
-// palabras («C:\a.xlsx es la ficha») ya es una frase: ahí la ruta se marca token a token.
+// El valor ENTERO es una ruta: C:\carpeta, \\servidor\recurso, /opt/x, ~/x, %VAR%\x, o un
+// token con «\» que termina en un archivo con extensión («Files\app.exe»). Una ruta de
+// Windows puede llevar espacios; un archivo seguido de palabras («C:\a.xlsx es la ficha») ya
+// es una frase: ahí la ruta se marca token a token.
+// 050 (lote BC sobre 2f82ace, V2-G01): «cualquier token con \» tomaba por ruta un usuario
+// de dominio («CORP\jperez», «.\Administrador»), que es un nombre y va en Archivo
+// (enmienda 2026-11-20 B). Sin raíz, la ruta relativa tiene que terminar en extensión.
 const RUTA_WIN = /^(?:[A-Za-z]:[\\/]|\\\\[^\\\s])(?!.*\.\w{1,5}\s)/;
-const RUTA_TOKEN = /^(?:~?\/[^\s/]+(?:\/\S*)?|[^\s\\]+\\\S+)$/;
+const RUTA_TOKEN =
+  /^(?:~?\/[^\s/]+(?:\/\S*)?|%\w+%\\\S*|[^\s\\]+(?:\\[^\s\\]+)*\\[^\s\\]*\.\w{1,5})$/;
 
 export function esRuta(valor: unknown): boolean {
   const v = String(valor ?? "").trim();

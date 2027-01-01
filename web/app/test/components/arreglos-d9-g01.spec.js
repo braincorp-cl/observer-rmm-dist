@@ -35,8 +35,8 @@ describe("V2-G01 d9: «Events Found:N» en CheckGraph", () => {
 
 describe("V2-G01 d9: modelo del certificado de esquema 1", () => {
   // Misma regla que el componente, sobre los dos documentos reales del esquema 1.
-  const regla = (eq) => {
-    const modeloEsHostname = !eq.make && !eq.hostname;
+  const regla = (eq, kind = "remote_destruction") => {
+    const modeloEsHostname = kind !== "physical_destruction" && !eq.make && !eq.hostname;
     return {
       modelo: modeloEsHostname ? "—" : eq.model || eq.make_model || "—",
       hostname: eq.hostname || (modeloEsHostname ? eq.model : "") || "—",
@@ -48,8 +48,11 @@ describe("V2-G01 d9: modelo del certificado de esquema 1", () => {
   it("orden de wipe sin fabricante: el model guardaba el hostname", () => {
     expect(regla({ model: "DESKTOP-8I6R7NF" })).toEqual({ modelo: "—", hostname: "DESKTOP-8I6R7NF" });
   });
+  it("una destrucción física con solo el modelo no lo toma por hostname (lote BC)", () => {
+    expect(regla({ model: "ProOne 400" }, "physical_destruction")).toEqual({ modelo: "ProOne 400", hostname: "—" });
+  });
   it("el componente usa esa misma condición", () => {
     const s = fuente("components/agents/EraseCertificateDetailDialog.vue");
-    expect(s).toContain('d.schema === "observer-erase-cert/1" && !eq.make && !eq.hostname;');
+    expect(s).toMatch(/d\.schema === "observer-erase-cert\/1" &&\s*c\.kind !== "physical_destruction" &&\s*!eq\.make &&\s*!eq\.hostname;/);
   });
 });

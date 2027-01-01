@@ -177,19 +177,27 @@ import { formatDate } from "@/utils/format";
 // («weight_kg: 12,5») NO es de la lista: un peso o una medida física va en
 // Archivo, también si es entero. Un decimal va en Mono solo si la clave dice que
 // es un tamaño de datos o una duración.
+// 050 (lote BC sobre 2f82ace): la clave de un identificador también puede terminar en
+// _number/_no/_num («tracking_number», «serial_no»); y una clave de TEXTO LIBRE
+// (motivo, nota, descripción) va en Archivo aunque su valor sea solo dígitos o empiece
+// con una marca de tiempo: lo escribió una persona.
 const CLAVE_IDENTIFICADOR =
-  /(^|_)(id|uuid|serial|serie|serial_number|asset_tag|tag|hash|sha1|sha256|md5|guia|tracking|orden|order|ip|mac)$/i;
+  /(^|_)(id|uuid|serial|serie|serial_number|asset_tag|tag|hash|sha1|sha256|md5|guia|tracking|orden|order|ip|mac)(_(number|no|num|nro))?$/i;
+const CLAVE_TEXTO_LIBRE =
+  /(^|_)(reason|motivo|note|notes|nota|notas|comment|comentario|description|descripcion|observacion|observaciones)$/i;
 const CLAVE_MEDIDA_FISICA =
   /(^|_)(kg|g|gr|lb|lbs|oz|cm|mm|m|in|weight|peso|alto|ancho|largo|height|width|length|depth|temp|temperatura|celsius)$/i;
 const CLAVE_TAMANO_O_DURACION =
   /(^|_)(bytes|kb|mb|gb|tb|kib|mib|gib|tib|size|capacity|capacidad|tamano|seconds|secs|segundos|ms|min|minutes|minutos|duration|duracion|elapsed)$/i;
-const VALOR_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+const VALOR_ISO =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/;
 const VALOR_HEX = /^(?:[0-9a-f]{16,}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 const VALOR_ENTERO = /^-?\d+$/;
 const VALOR_DECIMAL = /^-?\d+[.,]\d+$/;
 
 export function valorDetalleEnMono(clave, valor) {
   const v = String(valor ?? "");
+  if (CLAVE_TEXTO_LIBRE.test(clave)) return false;
   if (CLAVE_IDENTIFICADOR.test(clave)) return true;
   if (CLAVE_MEDIDA_FISICA.test(clave)) return false;
   return (

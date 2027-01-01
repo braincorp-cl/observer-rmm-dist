@@ -260,9 +260,13 @@ export default {
       // fabricante y modelo de hardware (id 2 de staging: HP / ProOne 400).
       // Tomarlo por hostname dejaba «Modelo: —» y un modelo (clase 7) en
       // Archivo bajo «Nombre de red del equipo». Solo es hostname si no hay
-      // fabricante ni hostname propio.
+      // fabricante ni hostname propio, y nunca en una destrucción física (el
+      // acta del ingreso, aunque el operador llenara solo el modelo; lote BC).
       const modeloEsHostname =
-        d.schema === "observer-erase-cert/1" && !eq.make && !eq.hostname;
+        d.schema === "observer-erase-cert/1" &&
+        c.kind !== "physical_destruction" &&
+        !eq.make &&
+        !eq.hostname;
       const conc = d.concurrence ?? {};
       return [
         {

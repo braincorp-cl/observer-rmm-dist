@@ -267,7 +267,9 @@
               <td class="text-left oe-path">{{ r.path }}</td>
               <td class="text-left">{{ r.status }}</td>
               <!-- V2-G01 (lote BB): el «—» de un dato ausente va en Archivo. -->
-              <td class="text-right" :class="{ mono: r.bytes !== '—' }">
+              <!-- Lote BC sobre 2f82ace (V2-G01): Mono solo si es un tamaño; un
+                   texto del agente en `bytes` («N/A», un error) va en Archivo. -->
+              <td class="text-right" :class="{ mono: esTamano(r.bytes) }">
                 {{ r.bytes }}
               </td>
             </tr>
@@ -452,6 +454,11 @@ export default {
         }));
     });
 
+    // Un tamaño en bytes (número, con o sin separadores o unidad) va en Mono.
+    function esTamano(b) {
+      return b !== "—" && /^\d[\d.,\s]*(?:[KMGT]i?B|B)?$/i.test(String(b).trim());
+    }
+
     function statusColor(status) {
       return STATUS_COLOR[status] ?? "grey";
     }
@@ -607,6 +614,7 @@ export default {
     }
 
     return {
+      esTamano,
       show,
       overwriteDefensible,
       selectedTemplate,
