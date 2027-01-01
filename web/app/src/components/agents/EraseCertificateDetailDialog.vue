@@ -252,10 +252,17 @@ export default {
       // filas sin que el diálogo tenga que ramificar por versión del esquema.
       const d = c.data ?? {};
       const eq = d.equipment ?? {};
-      // V2-G01 (lote BB sobre fc50d47): el esquema 1 guardaba el HOSTNAME en
-      // `equipment.model` (no había casilla de hostname). Leerlo como modelo lo
-      // pintaba en Mono bajo «Modelo»; en el v1 va a su fila, en Archivo.
-      const esquemaV1 = d.schema === "observer-erase-cert/1";
+      // V2-G01 (lote BB sobre fc50d47): el esquema 1 de la orden de WIPE
+      // guardaba el HOSTNAME en `equipment.model`, sin fabricante ni casilla de
+      // hostname (`erase/services.py`, «Antes esto ponía model =
+      // agent_hostname»). Ese va a la fila del hostname, en Archivo.
+      // 🔴 (tanda d9 sobre 05488a2): pero el esquema 1 del ingreso SÍ trae
+      // fabricante y modelo de hardware (id 2 de staging: HP / ProOne 400).
+      // Tomarlo por hostname dejaba «Modelo: —» y un modelo (clase 7) en
+      // Archivo bajo «Nombre de red del equipo». Solo es hostname si no hay
+      // fabricante ni hostname propio.
+      const modeloEsHostname =
+        d.schema === "observer-erase-cert/1" && !eq.make && !eq.hostname;
       const conc = d.concurrence ?? {};
       return [
         {
@@ -288,12 +295,12 @@ export default {
         {
           key: "equipment_model",
           label: t("erase.detail.model"),
-          value: esquemaV1 ? dash : eq.model || eq.make_model || dash,
+          value: modeloEsHostname ? dash : eq.model || eq.make_model || dash,
         },
         {
           key: "equipment_hostname",
           label: t("erase.detail.hostname"),
-          value: eq.hostname || (esquemaV1 ? eq.model : "") || dash,
+          value: eq.hostname || (modeloEsHostname ? eq.model : "") || dash,
         },
         // RF-09. El origen es de DONDE VINO el medio, no donde se almacenó: lo
         // compone el servidor desde el acta, y queda vacío si no consta.

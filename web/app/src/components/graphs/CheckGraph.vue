@@ -109,7 +109,24 @@
           flat
           :pagination="{ rowsPerPage: 25 }"
           :rows-per-page-options="[25, 50, 100]"
-        />
+        >
+          <!-- 050 (tanda d9 sobre 05488a2, V2-G01): «Events Found:N» del
+               registro de eventos es un par «rótulo: valor» con un conteo
+               (enmiendas 2026-12-18 b y 2026-12-19 c): el rótulo en Archivo y
+               el número en Mono. El lote BB lo había dejado entero en Archivo
+               como frase. -->
+          <template #body-cell-resultado="props">
+            <q-td :props="props">
+              <template v-if="conteoDeEventos(props.value)"
+                >{{ conteoDeEventos(props.value).rotulo
+                }}<span class="mono">{{
+                  conteoDeEventos(props.value).n
+                }}</span></template
+              >
+              <template v-else>{{ props.value }}</template>
+            </q-td>
+          </template>
+        </q-table>
         <div v-if="guardaResumen" class="text-caption obs-text-muted q-mt-sm">
           {{ $t("checkGraph.serverCut", { n: LARGO_SERVIDOR }) }}
         </div>
@@ -367,8 +384,9 @@ export default {
           align: "left",
           // V2-G01 (lote BB sobre fc50d47): solo el ping guarda salida cruda
           // (clase 16, enmienda 2026-12-17). El servicio guarda su frase
-          // (`more_info`) y el registro de eventos «Events Found:N»: frase con
-          // número, en Archivo. CPU, memoria y disco no guardan resultado.
+          // (`more_info`), en Archivo. El registro de eventos guarda «Events
+          // Found:N»: rótulo en Archivo y conteo en Mono, en el slot de la
+          // tabla (tanda d9). CPU, memoria y disco no guardan resultado.
           classes: this.check.check_type === "ping" ? "mono" : "",
         },
       ];
@@ -411,6 +429,13 @@ export default {
     },
   },
   methods: {
+    /** «Events Found:N» del chequeo de eventos ⇒ { rotulo, n }; otro texto ⇒ null. */
+    conteoDeEventos(v) {
+      if (this.check.check_type !== "eventlog" || typeof v !== "string")
+        return null;
+      const m = /^(Events Found:\s*)(\d+)$/.exec(v);
+      return m ? { rotulo: m[1], n: m[2] } : null;
+    },
     rotuloDeSalida(rotulo) {
       return this.$t("checkGraph.colFirstChars", { col: rotulo, n: this.LARGO_SERVIDOR });
     },

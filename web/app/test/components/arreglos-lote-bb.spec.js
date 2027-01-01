@@ -86,10 +86,12 @@ describe("lote BB: Mono solo para la lista cerrada", () => {
     }
   });
 
+  // Tanda d9 sobre 05488a2: la regla se acota al esquema 1 de la orden de wipe
+  // (sin fabricante ni hostname); el del ingreso trae modelo de hardware.
   it("certificado de esquema 1: el hostname no se pinta como modelo", () => {
     const s = fuente("components/agents/EraseCertificateDetailDialog.vue");
-    expect(s).toContain('const esquemaV1 = d.schema === "observer-erase-cert/1";');
-    expect(s).toContain("value: esquemaV1 ? dash : eq.model || eq.make_model || dash,");
-    expect(s).toContain('value: eq.hostname || (esquemaV1 ? eq.model : "") || dash,');
+    expect(s).toContain('d.schema === "observer-erase-cert/1" && !eq.make && !eq.hostname;');
+    expect(s).toContain("value: modeloEsHostname ? dash : eq.model || eq.make_model || dash,");
+    expect(s).toContain('value: eq.hostname || (modeloEsHostname ? eq.model : "") || dash,');
   });
 });
